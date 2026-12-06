@@ -1,0 +1,17 @@
+{
+  "friedman_RF_stat": 3.5,
+  "friedman_RF_p": 0.1738,
+  "mean_ranks_RF": {
+    "L1-Logistic (Embedded)": 1.75,
+    "NSB-FSA v2 (30-seed)": 2.75,
+    "mRMR (Filter)": 1.5
+  },
+  "friedman_Time_stat": 3.5,
+  "friedman_Time_p": 0.1738,
+  "mean_ranks_Time": {
+    "L1-Logistic (Embedded)": 1.75,
+    "NSB-FSA v2 (30-seed)": 1.5,
+    "mRMR (Filter)": 2.75
+  },
+  "nemenyi_CD_0.05": 1.6568
+}

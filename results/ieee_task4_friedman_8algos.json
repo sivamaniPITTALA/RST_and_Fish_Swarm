@@ -1,0 +1,25 @@
+{
+  "stat_R": 21.916,
+  "p_R": 0.0013,
+  "ranks_R": {
+    "Concrete-L0": 2.625,
+    "DIPC-SR": 2.625,
+    "JMI": 2.625,
+    "MOEA-NSGA2": 5.5,
+    "NSB-FSA v2": 6.5,
+    "PSO-MG": 6.0,
+    "RFSA-MG": 2.125
+  },
+  "stat_Acc": 2.911,
+  "p_Acc": 0.8199,
+  "ranks_Acc": {
+    "Concrete-L0": 3.125,
+    "DIPC-SR": 3.625,
+    "JMI": 3.5,
+    "MOEA-NSGA2": 4.5,
+    "NSB-FSA v2": 5.125,
+    "PSO-MG": 4.5,
+    "RFSA-MG": 3.625
+  },
+  "CD_0.05": 4.505
+}

@@ -1,0 +1,7 @@
+Comparison,Metric,Mean_Diff,Raw_p,Holm_Adjusted_p,Significant_0.05
+NSB-FSA v2 vs Concrete-L0,Time (ms),97.81,0.125,0.75,False
+NSB-FSA v2 vs DIPC-SR,Time (ms),1279.98,0.125,0.75,False
+NSB-FSA v2 vs JMI,Time (ms),1602.17,0.125,0.75,False
+NSB-FSA v2 vs PSO-MG,Time (ms),1076.63,0.125,0.75,False
+NSB-FSA v2 vs RFSA-MG,Time (ms),797.24,0.125,0.75,False
+NSB-FSA v2 vs MOEA-NSGA2,Time (ms),32.22,0.625,0.75,False

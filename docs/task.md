@@ -1,16 +1,58 @@
-# NSB-FSA & Thesis Finalization Roadmap
+# IEEE Publication Remediation: 13-Task Master Checklist
 
-Sequential task list to bring `NSB-FSA` and all thesis deliverables to IEEE-level rigor.
+### Task 1: Strict Leakage-Free Nested Cross-Validation Pipeline
+- [x] Nested 10-fold CV for discrete `NSB-FSA v2` and `BE-C` (Wine, Breast Cancer, SPECT Heart, Madelon).
+- [x] Add continuous `NRS-NSB-FSA` ($\delta$-neighborhood matrix built strictly inside inner training folds) + Macro F1 reporting.
 
-- [x] **Task 1: Refine `NSB-FSA` Pruning Order**
-  - Update backward elimination in `nsb_fsa.py` to sort `candidates` by ascending `vote_counts` from the elite pool (pruning least-voted attributes first) to tighten reduct cardinality on Zoo (`5.30` $\to$ `5.00`) and Wine (`6.20` $\to$ `5.00`).
-  - Re-run `benchmark_fish_swarm_exclusive.py` and verify results. *(Done: Madelon improved to `0.4300 s`; Zoo `5.30`, Wine `6.30` remain due to majority-vote local minima.)*
-- [x] **Task 2: Benchmark `NSB-FSA` on Arcene (10,000 Features)**
-  - Extend the high-dimensional benchmark to evaluate `NSB-FSA` on Arcene (200 $\times$ 10,000) alongside `RFSA-Memory`, `RFSA-MG`, and `DIPC-SR`. *(Done: `9.30 ± 0.82` features in `1.1000 ± 0.0843 s`, $\gamma_R = 1.0000$, 100% validity.)*
-- [x] **Task 3: Run Downstream ML Evaluation (10-Fold Stratified CV)**
-  - Evaluate `NSB-FSA` reducts on Random Forest, SVM, and KNN (Accuracy & Macro F1) across Iris, Zoo, Wine, SPECT Heart, Madelon, and Arcene for parity with Table 4. *(Done: saved to `nsb_fsa_downstream_ml.csv`.)*
-- [x] **Task 4: Update Notebook & `RESULT.md`**
-  - Re-execute `Rough_Set_Theory_and_Fish_Swarm.ipynb` with the updated `NSB-FSA` results. *(Done: all 33 cells executed, 576,193 bytes written.)*
-  - Update Table 6 in `RESULT.md` (plus clarify `FixedHashMemory.find_nearest_ancestor()` as $O(\text{capacity})$ bitset scan and add a protocol note reconciling Table 5 vs. Table 6 configs). *(Done.)*
-- [x] **Task 5: Sync Thesis Deliverables (`main.tex` & Presentation)**
-  - Update `main.tex` and `Rough_Set_Theory_and_Fish_Swarm_Defense_Presentation.pptx` (via `create_thesis_presentation_pptx.py`) to include `DIPC-SR`, `NSB-FSA`, and Table 6. *(Done: regenerated 17-slide `.pptx` and updated `main.tex`.)*
+### Task 2: Ultra-High-Dimensional Benchmark Expansion ($D \ge 50,000$)
+- [x] Demote toy datasets (Iris, Zoo, Wine) from primary scaling claims; benchmarked `Arcene` ($10,000$) & `20Newsgroups` ($20,000$).
+- [x] Add $D \ge 50,000$ benchmark (e.g., `20Newsgroups` $D=50,000$ + genomic micro-array dataset) with runtime, memory, and $\gamma_R$ preservation.
+
+### Task 3: Comprehensive SOTA Baselines Integration
+- [x] Benchmarked `mRMR` and `L1-Logistic` (Embedded).
+- [x] Add **JMI** (Joint Mutual Information), **MOEA/NSGA-II** (Pareto $|R|$ vs $\gamma_R$), and **$L_0$/Gated Neural** (or `LassoNet`-style / Concrete-gate) baseline.
+
+### Task 4: Rigorous Non-Parametric Statistical Testing & Reduct Stability
+- [x] 30-seed `NSB-FSA v2`, omnibus Friedman test, Nemenyi CD, and Kuncheva Stability Index.
+- [x] Run 30 independent seeds across **all** stochastic methods, add **Pairwise Jaccard** consistency, and plot Nemenyi CD diagrams for both $|R|$ and Accuracy.
+
+### Task 5: 128-Bit Zobrist Double-Hashing & Probabilistic Collision Proofs
+- [x] Upgraded `NSB-FSA v2` to 128-bit double hashing (`Z1, Z2`) in `algorithms/nsb_fsa_v2.py` and derived Theorem 2 ($\mathbb{P}_{\text{error}} \le 1.99 \times 10^{-29}$).
+
+### Task 6: Formal Big-$O$ Asymptotic Complexity Derivations
+- [x] Removed unproven hand-drawn complexity sketch; derived Theorem 1 ($\mathcal{O}(k \cdot N_B) + \mathcal{O}(1)$ time, $\mathcal{O}(D V_{\max} + M_{\text{cache}} + N_B)$ space) and replaced with `fig1_empirical_scaling.png`.
+
+### Task 7: Architectural Narrative Condensation & Structural Refactoring
+- [x] Condensed `DIPC-SR` and `NSB-FSA v1` into concise ablation rows, retitled manuscript, and centered paper on `NSB-FSA v2` & `NRS/FRS`.
+
+### Task 8: Resolving the Attribution Fallacy via Multi-Modal Diversity
+- [x] Quantified elite archive Hamming diversity (`19.07` on Madelon, `14.50` on Arcene vs. `0.0` for `BE-C`).
+
+### Task 9: Multi-Objective Pareto-Optimality Formulation
+- [x] Formulate bi-objective Pareto optimization ($\min \sum_{a \in R} c(a)$ vs. $\max \gamma_R(D)$) with non-uniform feature acquisition costs and compare Pareto front against single-path `BE-C`.
+
+### Task 10: Implementation-Agnostic Complexity Metrics
+- [x] Tracked `eq_comparisons`, `xor_ops`, `row_inspections`, and per-generation convergence/scan curves (`fig3_friedman_cd_and_ops.png`).
+
+### Task 11: Neighborhood ($\delta$) and Fuzzy ($\sigma$) Sensitivity Surface Analysis
+- [x] 1D $\delta$-sweep + adaptive $\delta_a = 0.5\,\text{std}(a)$ on Wine & Breast Cancer.
+- [x] Expand to 2D $\delta \in [0.01, 0.50]$ & $\sigma \in [0.05, 0.50]$ sensitivity surface with `0.02` step size.
+
+### Task 12: Cross-Domain Modality Benchmarking (High-Dimensional Text / NLP)
+- [x] Evaluated `20Newsgroups` sparse text ($D = 20,000$, `99.68%` sparsity) with MI-batched 128-bit Zobrist evaluation.
+
+### Task 13: Empirical Negative Controls & Random-Walk Swarm Ablation
+- [x] Benchmarked `Random+BE` negative control (`4,665.1 ms` vs `33.88 ms` `NSB-FSA v2` on Arcene).
+
+
+---
+
+## Top-Tier Venue Addenda (Tasks 1, 4, 11 Addenda & Task 14)
+- [x] **Task 1 (Addendum): KD-Tree Spatial Indexing for Continuous $\delta$-Neighborhoods**
+  - Replace $O(N^2)$ pairwise matrix with `cKDTree(metric='chebyshev', p=np.inf)` ($O(N \log N)$ query, $O(N)$ memory) and benchmark scaling up to $N = 10,000$.
+- [x] **Task 4 (Addendum): Holm-Bonferroni FWER Correction on Pairwise Tests**
+  - Apply Holm-Bonferroni multiplicity correction across all pairwise Wilcoxon comparisons against `NSB-FSA v2`.
+- [x] **Task 11 (Addendum): Fish Swarm Parameter Robustness (`Visual`, `crowd_factor`)**
+  - Sweep `visual_step` $\in \{1, 2, 3, 4\}$ and `crowd_factor` $\in \{0.3, 0.5, 0.618, 0.8\}$ to demonstrate parameter invariance.
+- [x] **Task 14 (New — Reproducibility & Open Science):**
+  - Generate `requirements.txt`, `run_all_experiments.sh`, `reproducibility/hardware_env.json`, and `reproducibility/cv_fold_manifests.json`.

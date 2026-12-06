@@ -1,0 +1,4 @@
+Dataset,BE-C_|R|,BE-C_ms,BE-C_Diversity,Random+BE_|R|,Random+BE_ms,NSB-v2_|R|,NSB-v2_ms,NSB-v2_Elite_Hamming_Div
+SPECT Heart,16,5.36,0.0,16.40,5.84,16.00,9.5,1.07
+Madelon,12,12825.34,0.0,12.50,216.1,12.20,108.25,19.07
+Arcene,Infeasible,>30000,0.0,9.80,4665.11,9.20,33.88,14.5

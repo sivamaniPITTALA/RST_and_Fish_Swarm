@@ -1,0 +1,5 @@
+Dataset,Method,Mean_|R|,Kuncheva,Jaccard,RF_Acc_%,SVM_Acc_%,KNN_Acc_%
+Wine,NSB-FSA v2-Ens (M=5),5.6,0.1774,0.3687,93.89,93.89,93.89
+Breast Cancer,NSB-FSA v2-Ens (M=5),8.3,0.0643,0.203,94.38,96.31,94.03
+SPECT Heart,NSB-FSA v2-Ens (M=5),15.6,0.6335,0.7934,82.04,82.78,78.72
+Madelon,NSB-FSA v2-Ens (M=5),12.1,0.0509,0.039,51.42,50.38,51.69

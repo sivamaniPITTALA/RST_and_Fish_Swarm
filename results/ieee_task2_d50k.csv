@@ -1,0 +1,2 @@
+Dataset,Algorithm,|R|,Time_ms,Peak_Mem_MB,Gamma,Target_Gamma,Row_Scans,5Fold_LR_Acc_%
+20Newsgroups (2266x50000),NSB-Zobrist128 (MI-Batch),20000,62892.7,433.73,0.9695,0.9695,20394,82.92

@@ -1,0 +1,13 @@
+Dataset,Algorithm,Mean_|R|,Time_ms,RF_Acc_%,SVM_Acc_%
+Zoo,mRMR (Filter),5.0,17.31,96.0,95.05
+Zoo,L1-Logistic (Embedded),5.0,25.57,95.05,95.05
+Zoo,NSB-FSA v2 (30-seed),5.37,8.6,95.0,91.1
+Wine,mRMR (Filter),5.0,17.57,92.16,91.6
+Wine,L1-Logistic (Embedded),5.0,8.54,94.97,95.51
+Wine,NSB-FSA v2 (30-seed),5.87,9.95,91.03,90.48
+SPECT Heart,mRMR (Filter),16.0,104.99,83.14,84.26
+SPECT Heart,L1-Logistic (Embedded),16.0,5.8,82.01,84.27
+SPECT Heart,NSB-FSA v2 (30-seed),16.13,7.83,82.38,82.77
+Madelon,mRMR (Filter),12.0,3014.29,55.77,57.77
+Madelon,L1-Logistic (Embedded),12.0,1604.15,72.58,71.69
+Madelon,NSB-FSA v2 (30-seed),12.23,93.54,52.65,56.62

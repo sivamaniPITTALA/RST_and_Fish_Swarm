@@ -1,0 +1,5 @@
+Dataset,Method,Mean_|R|,Kuncheva,Jaccard,RF_Acc_%,RF_F1_%,SVM_Acc_%,SVM_F1_%,KNN_Acc_%
+Wine,NRS-NSB-FSA (delta=0.15),7.0,0.0547,0.3994,95.52,95.37,96.08,96.11,94.93
+Wine,NRS-NSB-FSA (Adaptive 0.5*std),5.5,0.0621,0.3141,94.97,94.96,96.67,96.66,96.11
+Breast Cancer,NRS-NSB-FSA (delta=0.15),20.9,0.7855,0.835,95.44,95.07,97.37,97.15,96.84
+Breast Cancer,NRS-NSB-FSA (Adaptive 0.5*std),9.2,0.1273,0.2508,96.14,95.82,95.43,95.07,94.73

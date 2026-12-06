@@ -1,0 +1,4 @@
+Comparison,Raw_p,Holm_Adjusted_p,Significant_0.05
+NSB-FSA v2 vs PSO-MG,0.002,0.0059,True
+NSB-FSA v2 vs DIPC-SR,0.002,0.0059,True
+NSB-FSA v2 vs RFSA-MG,0.0039,0.0059,True

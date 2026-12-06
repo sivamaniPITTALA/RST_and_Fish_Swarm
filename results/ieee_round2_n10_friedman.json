@@ -1,0 +1,20 @@
+{
+  "N_datasets": 10,
+  "stat_Time": 20.04,
+  "p_Time": 0.00017,
+  "ranks_Time": {
+    "DIPC-SR": 3.6,
+    "NSB-FSA v2": 1.1,
+    "PSO-MG": 2.4,
+    "RFSA-MG": 2.9
+  },
+  "stat_Acc": 5.536,
+  "p_Acc": 0.1365,
+  "ranks_Acc": {
+    "DIPC-SR": 1.85,
+    "NSB-FSA v2": 2.7,
+    "PSO-MG": 3.05,
+    "RFSA-MG": 2.4
+  },
+  "CD_0.05": 1.483
+}

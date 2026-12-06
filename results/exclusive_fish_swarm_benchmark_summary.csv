@@ -1,0 +1,25 @@
+Dataset,Algorithm,Size_Mean,Size_Std,Time_Mean,Time_Std,Final_Gamma,Validity
+Iris,DIPC-SR (Incremental+Trie),4.0,0.0,0.3029,0.9553,0.9133,100.0%
+Iris,NSB-FSA (Negative-State Boundary),4.0,0.0,0.0,0.0001,0.9133,100.0%
+Iris,RFSA-MG (Proposed Hybrid),4.0,0.0,0.0002,0.0002,0.9133,100.0%
+Iris,RFSA-Memory (Memoized),4.0,0.0,0.0002,0.0002,0.9133,100.0%
+Iris,RFSA-RST (Base),4.0,0.0,0.0003,0.0003,0.9133,100.0%
+Madelon,DIPC-SR (Incremental+Trie),12.0,0.0,6.0534,1.2638,1.0,100.0%
+Madelon,NSB-FSA (Negative-State Boundary),12.6,0.55,0.43,0.059,1.0,100.0%
+Madelon,RFSA-MG (Proposed Hybrid),11.8,0.45,3.6881,0.3024,1.0,100.0%
+Madelon,RFSA-Memory (Memoized),12.0,0.0,3.6358,0.2974,1.0,100.0%
+SPECT Heart,DIPC-SR (Incremental+Trie),16.0,0.0,0.0451,0.006,0.8165,100.0%
+SPECT Heart,NSB-FSA (Negative-State Boundary),16.0,0.0,0.0121,0.0012,0.8165,100.0%
+SPECT Heart,RFSA-MG (Proposed Hybrid),16.0,0.0,0.0138,0.0018,0.8165,100.0%
+SPECT Heart,RFSA-Memory (Memoized),16.0,0.0,0.0131,0.0018,0.8165,100.0%
+SPECT Heart,RFSA-RST (Base),16.0,0.0,0.0644,0.0051,0.8165,100.0%
+Wine,DIPC-SR (Incremental+Trie),5.0,0.0,0.3492,0.0092,1.0,100.0%
+Wine,NSB-FSA (Negative-State Boundary),6.3,0.82,0.0149,0.0017,1.0,100.0%
+Wine,RFSA-MG (Proposed Hybrid),5.0,0.0,0.0897,0.0113,1.0,100.0%
+Wine,RFSA-Memory (Memoized),5.0,0.0,0.0888,0.0113,1.0,100.0%
+Wine,RFSA-RST (Base),5.0,0.0,0.177,0.0272,1.0,100.0%
+Zoo,DIPC-SR (Incremental+Trie),5.0,0.0,0.1303,0.0091,1.0,100.0%
+Zoo,NSB-FSA (Negative-State Boundary),5.3,0.48,0.0115,0.0031,1.0,100.0%
+Zoo,RFSA-MG (Proposed Hybrid),5.0,0.0,0.027,0.0036,1.0,100.0%
+Zoo,RFSA-Memory (Memoized),5.0,0.0,0.0266,0.0036,1.0,100.0%
+Zoo,RFSA-RST (Base),5.0,0.0,0.0678,0.005,1.0,100.0%

@@ -1,0 +1,7 @@
+Dataset,Feature Subset,Feature Count,SVM Accuracy (%),SVM Macro F1 (%),Random Forest Acc (%),RF Macro F1 (%),KNN Accuracy (%),KNN Macro F1 (%)
+Madelon,Full Condition Set (C),500,59.23%,59.20%,61.69%,61.67%,55.92%,55.89%
+Madelon,DIPC-SR (Advanced),12,62.08%,62.01%,63.08%,63.06%,56.00%,55.97%
+Madelon,RFSA-MG (Proposed),12,50.54%,50.42%,50.15%,50.10%,50.31%,50.24%
+Arcene,Full Condition Set (C),10000,73.50%,73.03%,79.50%,79.08%,82.00%,81.34%
+Arcene,DIPC-SR (Advanced),10,74.00%,72.81%,78.00%,77.40%,75.00%,74.21%
+Arcene,RFSA-MG (Proposed),8,65.50%,64.27%,61.50%,59.73%,62.50%,60.61%

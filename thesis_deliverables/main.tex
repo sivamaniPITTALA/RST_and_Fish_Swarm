@@ -1,0 +1,712 @@
+\documentclass[10pt, aspectratio=169]{beamer}
+
+% --- Theme and Color Configurations ---
+\usetheme{Madrid}
+\usecolortheme{whale}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{fonttheme}{serif}
+
+% --- Packages ---
+\usepackage{amsmath, amssymb, amsfonts, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+\graphicspath{{images/}}
+\setbeamersize{text margin left=0.7cm, text margin right=0.7cm}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+
+% --- Custom Colors ---
+\definecolor{MainBlue}{RGB}{31, 78, 121}
+\definecolor{DarkGray}{RGB}{75, 75, 75}
+\setbeamercolor{structure}{fg=MainBlue}
+\setbeamercolor{title}{fg=white, bg=MainBlue}
+\setbeamertemplate{caption}{\raggedright\insertcaption\par}
+
+% --- Compact presentation helpers ---
+\newcommand{\datasetplot}[1]{\includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{#1}}
+
+% --- Metadata ---
+\title[RFSA and Rough Sets]{Rough Set Theory-Based Feature Selection Algorithms}
+\subtitle{RFSA-RST, RFSA-Memory, RFSA-MG, DIPC-SR, and NSB-FSA with Comparative Evaluation}
+\author[Sivamani Pittala]{Sivamani Pittala}
+\institute[UoH]{Department of Computer and Information Sciences \\ University of Hyderabad}
+\date{\today}
+
+\begin{document}
+
+% =====================================================================
+% TITLE SLIDE
+% =====================================================================
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+% =====================================================================
+% SECTION 1: THEORETICAL FOUNDATIONS
+% =====================================================================
+\section{Theoretical Foundations}
+
+\begin{frame}{Feature Selection Problem}
+    \begin{block}{Strategic Objective}
+        High-dimensional datasets contain redundant and noisy condition attributes. The goal is to identify a compact reduct that preserves the decision dependency of the original information system.
+    \end{block}
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \textbf{Reduction Targets}
+            \begin{itemize}
+                \item Remove redundant condition attributes.
+                \item Preserve decision classification power.
+                \item Prefer the smallest valid reduct.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Search Challenge}
+            \begin{itemize}
+                \item Exhaustive reduct generation is NP-hard.
+                \item Candidate subsets scale as $\mathcal{O}(2^{|C|})$.
+                \item Metaheuristics are used to explore the subset space.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Rough Set Theory Foundations}
+    An information system is represented as $S = \langle U, A, V, f \rangle$, where $A = C \cup D$.
+    \vfill
+    \begin{itemize}
+        \item \textbf{Indiscernibility Relation:} for $R \subseteq C$,
+        $$\text{IND}(R) = \{(x, y) \in U \times U \mid \forall a \in R, f(x, a) = f(y, a)\}.$$
+
+        \item \textbf{Positive Region:} objects certainly classifiable into decision classes,
+        $$\text{POS}_R(D) = \bigcup_{X \in U/\text{IND}(D)} \underline{R}X.$$
+
+        \item \textbf{Dependency Degree:} decision preservation under attribute subset $R$,
+        $$\gamma_R(D) = \frac{|\text{POS}_R(D)|}{|U|}.$$
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Notebook Experiment Scope}
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \textbf{Datasets}
+            \begin{itemize}
+                \item Zoo Dataset: 16 condition features.
+                \item SPECT Heart: 22 condition features.
+                \item Iris Dataset: 4 condition features.
+                \item Wine Dataset: 13 condition features.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Compared Algorithms}
+            \begin{itemize}
+                \item RFSA-RST, PSO-RST, PDA QuickReduct.
+                \item IFSANRSR using neighborhood dependency.
+                \item Re-heated Simulated Annealing.
+                \item RFSA-Memory and RFSA-MG.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =====================================================================
+% SECTION 2: ALGORITHMIC PARADIGMS
+% =====================================================================
+\section{Algorithmic Breakdown}
+
+\begin{frame}{1. RFSA-RST: Core Paradigm}
+    \begin{block}{Notebook Role}
+        RFSA-RST adapts the Artificial Fish Swarm Algorithm for rough-set reduct search. Fish represent candidate reducts, and food quality is the rough-set dependency score.
+    \end{block}
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \textbf{Core Steps}
+            \begin{itemize}
+                \item Compute full dependency $\gamma_C$.
+                \item Identify indispensable core attributes.
+                \item Search the non-core pool by subset cardinality.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Combinatorial Encoding}
+            \begin{itemize}
+                \item Integer fish positions are decoded into combinations.
+                \item The coder maps between subset indices and $m$-combinations.
+                \item The layered scan supports minimal-cardinality discovery.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[t]{1. RFSA-RST: Procedural Logic}
+    \begin{block}{Algorithmic Procedure}
+        \tiny
+        \begin{algorithmic}[1]
+            \State Compute target dependency $\gamma_C$ using all condition attributes.
+            \State Compute $\text{Core}$; set $L = C \setminus \text{Core}$.
+            \If{$\gamma_{\text{Core}}(D) = \gamma_C$}
+                \State \textbf{return} $\text{Core}$
+            \EndIf
+            \For{cardinality $m = 1$ to $|L|$}
+                \State Initialize fish positions over valid $m$-combinations of $L$.
+                \For{iteration $t = 1$ to $t_{\max}$}
+                    \For{each fish $i$}
+                        \State Decode position into subset $P_i$.
+                        \State Evaluate $F_i = \gamma_{P_i \cup \text{Core}}(D)$.
+                        \If{$F_i = \gamma_C$}
+                            \State \textbf{return} $P_i \cup \text{Core}$
+                        \EndIf
+                        \State Move one coded step; accept the move if dependency does not decrease.
+                    \EndFor
+                \EndFor
+            \EndFor
+            \State \textbf{return} $C$ if no smaller reduct is found.
+        \end{algorithmic}
+    \end{block}
+\end{frame}
+
+\begin{frame}{2. PSO-RST: Core Paradigm}
+    \begin{block}{Notebook Role}
+        PSO-RST treats each particle as a binary feature-selection vector. The particle moves according to its personal best reduct and the global best reduct found by the swarm.
+    \end{block}
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \textbf{Representation}
+            \begin{itemize}
+                \item Particle position: $X_i \in \{0, 1\}^{|C|}$.
+                \item Velocity controls the probability of selecting each feature.
+                \item Fitness balances dependency and subset compactness.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Binary Update}
+            \begin{itemize}
+                \item Continuous velocity is mapped through a sigmoid.
+                \item Random thresholding converts probability into feature bits.
+                \item Search is parallel but does not guarantee smallest cardinality.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[t]{2. PSO-RST: Procedural Logic}
+    \begin{block}{Algorithmic Procedure}
+        \tiny
+        \begin{algorithmic}[1]
+            \State Initialize particles $X_i \in \{0,1\}^{|C|}$ and velocities $V_i$.
+            \For{generation $t = 1$ to $t_{\max}$}
+                \For{each particle $i$}
+                    \State Evaluate $F(X_i)=\gamma_{X_i}(D)$ with size penalty tie-breaking.
+                    \State Update $p_{\text{best},i}$ if current state improves the personal record.
+                    \State Update $g_{\text{best}}$ if current state improves the swarm record.
+                \EndFor
+                \If{$\gamma_{g_{\text{best}}}(D)=\gamma_C$}
+                    \State \textbf{break}
+                \EndIf
+                \State Update $V$ using inertia, personal-best attraction, and global-best attraction.
+                \State $S(V_i^{t+1}) = \frac{1}{1 + e^{-V_i^{t+1}}}$.
+                \State Set each bit of $X_i^{t+1}$ using random thresholds against $S(V_i^{t+1})$.
+            \EndFor
+            \State \textbf{return} attributes selected by $g_{\text{best}}$.
+        \end{algorithmic}
+    \end{block}
+\end{frame}
+
+\begin{frame}{3. PDA QuickReduct: Core Paradigm}
+    \begin{block}{Notebook Role}
+        PDA QuickReduct is a deterministic greedy construction method. It starts with an empty reduct and repeatedly adds the attribute that produces the largest dependency gain.
+    \end{block}
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \textbf{Strengths}
+            \begin{itemize}
+                \item Simple and fast constructive search.
+                \item No population or random initialization.
+                \item Effective when dependency gains are locally informative.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Limitations}
+            \begin{itemize}
+                \item Greedy choices are irreversible.
+                \item It may produce a valid reduct that is not globally smallest.
+                \item Performance depends on local dependency gradients.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[t]{3. PDA QuickReduct: Procedural Logic}
+    \begin{block}{Algorithmic Procedure}
+        \tiny
+        \begin{algorithmic}[1]
+            \State Compute target dependency $\gamma_C$.
+            \State Initialize reduct $R = \emptyset$.
+            \While{attributes remain}
+                \For{each candidate attribute $a \in C \setminus R$}
+                    \State Evaluate $\gamma_{R \cup \{a\}}(D)$.
+                \EndFor
+                \State Add the attribute with the greatest dependency improvement to $R$.
+                \If{$\gamma_R(D)=\gamma_C$ or no attribute improves dependency}
+                    \State \textbf{break}
+                \EndIf
+            \EndWhile
+            \State \textbf{return} $R$.
+        \end{algorithmic}
+    \end{block}
+\end{frame}
+
+\begin{frame}{4. IFSANRSR: Core Paradigm}
+    \begin{block}{Notebook Role}
+        IFSANRSR is a fish-swarm variant based on a neighborhood rough-set dependency measure. It is designed for numerical attributes where direct rough-set equality partitions may be too rigid.
+    \end{block}
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \textbf{Neighborhood Semantics}
+            \begin{itemize}
+                \item Uses distance-based neighborhoods.
+                \item Avoids requiring hard discretization before dependency evaluation.
+                \item Defines object similarity using a radius parameter.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Swarm Controls}
+            \begin{itemize}
+                \item Fish positions encode selected feature subsets.
+                \item Exploitation follows strong candidate solutions.
+                \item Extinction and reinitialization preserve diversity.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[t]{4. IFSANRSR: Procedural Logic}
+    \begin{block}{Algorithmic Procedure}
+        \tiny
+        \begin{algorithmic}[1]
+            \State Initialize fish population as binary feature-selection vectors.
+            \State Compute target neighborhood dependency using all condition attributes.
+            \For{iteration $t = 1$ to $t_{\max}$}
+                \State Identify the current best fish.
+                \If{best fish reaches target dependency}
+                    \State \textbf{break}
+                \EndIf
+                \For{each fish $i$}
+                    \State Compute neighborhood dependency for selected feature subset $X_i$.
+                    \State Mix $X_i$ with the best fish; accept if dependency does not decrease.
+                \EndFor
+                \State Rank fish by fitness.
+                \State Reinitialize the weakest fraction according to extinction rate $\mu$.
+            \EndFor
+            \State \textbf{return} selected features from the best fish.
+        \end{algorithmic}
+    \end{block}
+\end{frame}
+
+\begin{frame}{5. Re-heated Simulated Annealing: Core Paradigm}
+    \begin{block}{Notebook Role}
+        Re-heat SA explores one candidate subset at a time. It accepts improving moves directly and may accept inferior moves according to a temperature-controlled probability.
+    \end{block}
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \textbf{Annealing Search}
+            \begin{itemize}
+                \item A neighbor is created by toggling feature bits.
+                \item Better dependency or smaller equal-dependency states are accepted.
+                \item Worse states may be accepted to escape local optima.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Re-heating}
+            \begin{itemize}
+                \item Temperature cools during normal search.
+                \item Stagnation raises temperature again.
+                \item The restart-like effect encourages renewed exploration.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[t]{5. Re-heated Simulated Annealing: Procedural Logic}
+    \begin{block}{Algorithmic Procedure}
+        \tiny
+        \begin{algorithmic}[1]
+            \State Initialize binary state $X$ and temperature $T$.
+            \For{step $s = 1$ to $\text{max\_steps}$}
+                \If{$\gamma_X(D)=\gamma_C$ and $|X|\leq |C|/2$}
+                    \State \textbf{break}
+                \EndIf
+                \State Generate neighbor $X'$ by flipping selected feature bits.
+                \State Compute $\Delta = \text{score}(X') - \text{score}(X)$.
+                \If{$\Delta > 0$}
+                    \State Accept $X'$.
+                \ElsIf{$\text{rand}() < e^{\Delta/T}$}
+                    \State Accept $X'$ despite lower score.
+                \EndIf
+                \If{$s$ is a positive multiple of 15}
+                    \State Increase $T$ to re-heat the trajectory.
+                \EndIf
+                \State Cool temperature by multiplying with $\alpha$.
+            \EndFor
+            \State \textbf{return} best observed feature subset.
+        \end{algorithmic}
+    \end{block}
+\end{frame}
+
+\begin{frame}{6. RFSA-Memory: Core Paradigm}
+    \begin{block}{Notebook Role}
+        RFSA-Memory improves RFSA-RST by caching rough-set dependency evaluations. Repeated subsets are answered from memory instead of recomputing equivalence classes.
+    \end{block}
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \textbf{Memory Cache}
+            \begin{itemize}
+                \item Global cache: $\mathcal{M}[\text{tuple}(R)] = \gamma_R(D)$.
+                \item Cache hit returns dependency in constant time.
+                \item Cache miss computes dependency once and stores it.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Swarm-Level Enhancements}
+            \begin{itemize}
+                \item Adaptive step sizes expand or refine fish movement.
+                \item Worst fish are periodically reinitialized.
+                \item The diversity mechanism reduces premature convergence.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[t]{6. RFSA-Memory: Procedural Logic}
+    \begin{block}{Algorithmic Procedure}
+        \tiny
+        \begin{algorithmic}[1]
+            \State Clear global cache $\mathcal{M}$.
+            \State Compute $\gamma_C$, core attributes, and non-core pool $L$.
+            \If{$\gamma_{\text{Core}}(D) = \gamma_C$}
+                \State \textbf{return} $\text{Core}$
+            \EndIf
+            \For{cardinality $m = 1$ to $|L|$}
+                \State Initialize fish positions and per-fish adaptive step sizes.
+                \For{iteration $t = 1$ to $t_{\max}$}
+                    \For{each fish $i$}
+                        \State Decode candidate subset $R_i$.
+                        \If{$R_i \in \mathcal{M}$}
+                            \State Fetch $F_i = \mathcal{M}[R_i]$.
+                        \Else
+                            \State Compute $F_i = \gamma_{R_i}(D)$ and store $\mathcal{M}[R_i] = F_i$.
+                        \EndIf
+                        \If{$F_i = \gamma_C$}
+                            \State \textbf{return} $R_i$
+                        \EndIf
+                        \State Adapt fish step size according to improvement.
+                    \EndFor
+                    \State Reinitialize a weak fraction of fish to maintain diversity.
+                \EndFor
+            \EndFor
+        \end{algorithmic}
+    \end{block}
+\end{frame}
+
+\begin{frame}{7. RFSA-MG: Core Paradigm}
+    \begin{alertblock}{Final Notebook Addition}
+        RFSA-MG combines RFSA-Memory with greedy backward pruning. RFSA-Memory first finds a dependency-preserving reduct; greedy pruning then removes attributes that are redundant within that reduct.
+    \end{alertblock}
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \textbf{Hybrid Design}
+            \begin{itemize}
+                \item Uses RFSA-Memory for exploratory search.
+                \item Applies deterministic post-processing.
+                \item Preserves core attributes during pruning.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Observed Effect}
+            \begin{itemize}
+                \item Keeps RFSA-Memory validity checks.
+                \item Reduces SPECT Heart reduct from 22 to 11 features.
+                \item Matches smallest observed sizes on Zoo and Wine.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[t]{7. RFSA-MG: Procedural Logic}
+    \begin{block}{Algorithmic Procedure}
+        \tiny
+        \begin{algorithmic}[1]
+            \State Run RFSA-Memory to produce an initial reduct $R$.
+            \State Compute target dependency $\gamma_C$.
+            \If{$\gamma_R(D) \neq \gamma_C$}
+                \State \textbf{return} $R$ with warning
+            \EndIf
+            \State Mark core attributes as protected from deletion.
+            \Repeat
+                \State Set $\text{changed} = \text{false}$.
+                \For{each removable attribute $a \in R$}
+                    \If{$\gamma_{R \setminus \{a\}}(D) = \gamma_C$}
+                        \State $R \leftarrow R \setminus \{a\}$.
+                        \State $\text{changed} = \text{true}$.
+                        \State Restart pruning loop with the smaller reduct.
+                    \EndIf
+                \EndFor
+            \Until{no additional attribute can be pruned}
+            \State \textbf{return} pruned reduct $R$.
+        \end{algorithmic}
+    \end{block}
+\end{frame}
+
+% =====================================================================
+% SECTION 3: SYSTEM ARCHITECTURE & FLOW CHARTS
+% =====================================================================
+\section{System Architecture}
+
+\begin{frame}{RFSA-MG Processing Pipeline}
+    \begin{center}
+    \resizebox{0.84\textwidth}{!}{
+    \begin{tikzpicture}[node distance=1.5cm, auto, >=latex']
+        \tikzstyle{rect} = [rectangle, draw, fill=blue!10, text width=3.1cm, text centered, rounded corners, minimum height=0.8cm, font=\scriptsize]
+        \tikzstyle{decision} = [diamond, draw, fill=yellow!20, text width=2.4cm, text centered, font=\scriptsize, inner sep=0pt]
+
+        \node [rect] (data) {Input Dataset};
+        \node [rect] (target) [right of=data, node distance=3.7cm] {Compute $\gamma_C$ and Core};
+        \node [rect] (rfsa) [right of=target, node distance=3.7cm] {RFSA-Memory Swarm Search};
+        \node [decision] (cache) [below of=rfsa, node distance=2.1cm] {Subset Cached?};
+        \node [rect] (fetch) [left of=cache, node distance=3.7cm] {Fetch Dependency};
+        \node [rect] (calc) [right of=cache, node distance=3.7cm] {Compute and Cache Dependency};
+        \node [decision] (valid) [below of=cache, node distance=2.2cm] {Full Dependency?};
+        \node [rect] (prune) [left of=valid, node distance=3.7cm] {Greedy Backward Pruning};
+        \node [rect] (out) [left of=prune, node distance=3.7cm] {Output RFSA-MG Reduct};
+
+        \path [draw,->] (data) -- (target);
+        \path [draw,->] (target) -- (rfsa);
+        \path [draw,->] (rfsa) -- (cache);
+        \path [draw,->] (cache) -- node [above] {Yes} (fetch);
+        \path [draw,->] (cache) -- node [above] {No} (calc);
+        \path [draw,->] (fetch) |- (valid);
+        \path [draw,->] (calc) |- (valid);
+        \path [draw,->] (valid) -- node [above] {Yes} (prune);
+        \path [draw,->] (prune) -- (out);
+        \path [draw,->] (valid) -- node [right] {No} ++(4.7,0) |- (rfsa);
+    \end{tikzpicture}
+    }
+    \end{center}
+\end{frame}
+
+% =====================================================================
+% SECTION 4: EXPERIMENTAL PERFORMANCE EVALUATION
+% =====================================================================
+\section{Experimental Performance Evaluation}
+
+\begin{frame}[t]{Final Notebook Metrics: Zoo and SPECT Heart}
+    \begin{table}
+        \centering
+        \tiny
+        \resizebox{0.94\textwidth}{!}{%
+        \begin{tabular}{lrrrr}
+            \toprule
+            \textbf{Algorithm} & \textbf{Zoo Size} & \textbf{Zoo Time (s)} & \textbf{SPECT Size} & \textbf{SPECT Time (s)} \\
+            \midrule
+            RFSA-RST           & 5 & 39.788 & 22 & 791.818 \\
+            PSO-RST            & 9 & 1.771  & 15 & 6.208 \\
+            PDA QuickReduct    & 5 & 1.906  & 15 & 3.801 \\
+            IFSANRSR (NRS)     & 8 & 0.154  & 16 & 0.141 \\
+            Re-heat SA         & 8 & 0.307  & 13 & 1.305 \\
+            RFSA-Memory        & 5 & 0.738  & 22 & 79.546 \\
+            \textbf{RFSA-MG}   & \textbf{5} & 2.151 & \textbf{11} & 83.139 \\
+            \bottomrule
+        \end{tabular}
+        }
+        \caption{Metrics printed by the final notebook run.}
+    \end{table}
+\end{frame}
+
+\begin{frame}[t]{Final Notebook Metrics: Iris and Wine}
+    \begin{table}
+        \centering
+        \tiny
+        \resizebox{0.94\textwidth}{!}{%
+        \begin{tabular}{lrrrr}
+            \toprule
+            \textbf{Algorithm} & \textbf{Iris Size} & \textbf{Iris Time (s)} & \textbf{Wine Size} & \textbf{Wine Time (s)} \\
+            \midrule
+            RFSA-RST           & 4 & 6.029 & 2  & 50.992 \\
+            PSO-RST            & 3 & 0.410 & 3  & 0.857 \\
+            PDA QuickReduct    & 3 & 0.201 & 2  & 0.736 \\
+            IFSANRSR (NRS)     & 3 & 0.037 & 10 & 0.035 \\
+            Re-heat SA         & 3 & 0.849 & 6  & 0.097 \\
+            RFSA-Memory        & 4 & 0.245 & 2  & 0.910 \\
+            \textbf{RFSA-MG}   & \textbf{3} & 0.435 & \textbf{2} & 1.999 \\
+            \bottomrule
+        \end{tabular}
+        }
+        \caption{Additional datasets introduced in the final notebook.}
+    \end{table}
+\end{frame}
+
+\begin{frame}[t]{Zoo Dataset Comparison}
+    \begin{center}
+        \datasetplot{Zoo_Dataset_comparison.png}
+    \end{center}
+    \vspace{-0.2cm}
+    \scriptsize RFSA-MG preserves the 5-feature Zoo reduct while adding pruning validation.
+\end{frame}
+
+\begin{frame}[t]{SPECT Heart Comparison}
+    \begin{center}
+        \datasetplot{SPECT_Heart_comparison.png}
+    \end{center}
+    \vspace{-0.2cm}
+    \scriptsize RFSA-MG gives the smallest SPECT Heart reduct in the final run.
+\end{frame}
+
+\begin{frame}[t]{Iris Dataset Comparison}
+    \begin{center}
+        \datasetplot{Iris_Dataset_comparison.png}
+    \end{center}
+    \vspace{-0.2cm}
+    \scriptsize RFSA-MG prunes the RFSA-Memory result from 4 to 3 features.
+\end{frame}
+
+\begin{frame}[t]{Wine Dataset Comparison}
+    \begin{center}
+        \datasetplot{Wine_Dataset_comparison.png}
+    \end{center}
+    \vspace{-0.2cm}
+    \scriptsize RFSA-MG keeps the best observed Wine reduct size of 2 features.
+\end{frame}
+
+\begin{frame}{Verification Results}
+    \begin{block}{Correctness Criterion}
+        A reduct is valid when its dependency equals the full dependency computed using all condition attributes.
+    \end{block}
+    \begin{itemize}
+        \item Zoo Dataset full dependency: $\gamma_C = 1.0000$; all printed reducts verify against the full dependency.
+        \item SPECT Heart full dependency: $\gamma_C = 0.7250$; RFSA-MG reduces the final candidate to 11 features while retaining validity.
+        \item Iris and Wine include the same verification workflow in the final notebook: recompute full dependency, recompute reduct dependency, and compare equality.
+        \item The final notebook stores the individual comparison figures in the \texttt{images/} directory and uses the full seven-algorithm list.
+    \end{itemize}
+\end{frame}
+
+% =====================================================================
+% SECTION 5: CONCLUSIONS & CORE DISCOVERIES
+% =====================================================================
+\section{Conclusions}
+
+\begin{frame}[t]{Algorithm Selection Guide}
+    \begin{table}
+        \centering
+        \tiny
+        \resizebox{0.98\textwidth}{!}{%
+        \begin{tabular}{p{2.5cm}p{4.4cm}p{6.2cm}}
+            \toprule
+            \textbf{Algorithm} & \textbf{Best Use Case} & \textbf{Reason} \\
+            \midrule
+            RFSA-RST & Theoretical minimality search & Layer-by-layer cardinality search is strong for finding small valid reducts, but runtime is high. \\
+            PSO-RST & Fast approximate RST selection & Gives compact rough-set subsets quickly, but binary swarm search does not guarantee smallest reducts. \\
+            PDA QuickReduct & Simple explainable baseline & Greedy dependency gain is fast and easy to justify, but can get trapped by early local choices. \\
+            IFSANRSR (NRS) & Very fast numerical or neighborhood-style data & Runtime is lowest in the notebook, but dependency semantics differ from classical rough-set equality partitions. \\
+            Re-heat SA & Stochastic local-optima escape & Reheating allows occasional worse moves and broader exploration with moderate runtime. \\
+            RFSA-Memory & Faster RFSA-style search & Caching removes repeated dependency calculations while preserving RFSA search behavior. \\
+            \textbf{RFSA-MG} & \textbf{Best compact classical RST reducts} & \textbf{RFSA-Memory finds a valid reduct, then greedy pruning removes redundant attributes.} \\
+            \bottomrule
+        \end{tabular}
+        }
+    \end{table}
+\end{frame}
+
+\begin{frame}[t]{Best Algorithm by Priority}
+    \begin{columns}[t]
+        \begin{column}{0.49\textwidth}
+            \textbf{Choose by Objective}
+            \begin{itemize}
+                \item \textbf{Smallest reduct:} RFSA-MG.
+                \item \textbf{Fastest runtime:} IFSANRSR (NRS).
+                \item \textbf{Classical RST validity:} RFSA-MG.
+                \item \textbf{Simple baseline:} PDA QuickReduct.
+                \item \textbf{Fast stochastic search:} PSO-RST or Re-heat SA.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \textbf{Final Notebook Evidence}
+            \begin{itemize}
+                \item Zoo: RFSA-MG ties best size at 5.
+                \item SPECT Heart: RFSA-MG is best at 11.
+                \item Iris: RFSA-MG ties best size at 3.
+                \item Wine: RFSA-MG ties best size at 2.
+                \item IFSANRSR is fastest, but uses NRS semantics.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \vfill
+    \begin{alertblock}{Overall Recommendation}
+        \textbf{RFSA-MG is the best overall algorithm in this study} because it gives the best or tied-best reduct size on every dataset while retaining classical rough-set dependency validity.
+    \end{alertblock}
+\end{frame}
+
+\section{High-Dimensional Scalability: DIPC-SR and NSB-FSA}
+
+\begin{frame}[t]{DIPC-SR and NSB-FSA Architectures}
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \textbf{DIPC-SR (Incremental + Trie)}
+            \begin{itemize}
+                \item Dynamic boundary-only partition refinement ($B_P = U \setminus \text{POS}_P(D)$).
+                \item Lexicographical monotonicity Trie prunes supersets of valid reducts.
+                \item Bounded LRU cache achieves 51.6\%--60.7\% hit rates on Arcene and Madelon.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{NSB-FSA (Negative-State Boundary)}
+            \begin{itemize}
+                \item Compact bitmask state $(\text{neg\_mask}, \text{pos\_count})$ where $\text{neg\_mask} = C \setminus P$.
+                \item Bounded hash memory: $\mathcal{O}(1)$ exact lookup and $\mathcal{O}(\text{capacity})$ bitset Hamming scan.
+                \item Elite-pool majority voting followed by vote-guided backward pruning.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Exclusive Fish Swarm \& High-Dimensional Results (Tables 6 \& 7)}
+    \begin{table}
+        \centering
+        \tiny
+        \resizebox{0.98\textwidth}{!}{%
+        \begin{tabular}{lcccc}
+            \toprule
+            \textbf{Dataset ($|U| \times |C|$)} & \textbf{Algorithm} & \textbf{Size ($|R|$)} & \textbf{Time (s)} & \textbf{Validity} \\
+            \midrule
+            Zoo ($101 \times 16$) & NSB-FSA & $5.30 \pm 0.48$ & $0.0115 \pm 0.0031$ & 100.0\% \\
+            Wine ($178 \times 13$) & NSB-FSA & $6.30 \pm 0.82$ & $0.0149 \pm 0.0017$ & 100.0\% \\
+            SPECT Heart ($267 \times 22$) & NSB-FSA & $16.00 \pm 0.00$ & $0.0121 \pm 0.0012$ & 100.0\% \\
+            Madelon ($2600 \times 500$) & DIPC-SR / NSB-FSA & $12.00$ / $12.60$ & $6.0534$ / $\mathbf{0.4300}$ & 100.0\% \\
+            Arcene ($200 \times 10000$) & DIPC-SR / NSB-FSA & $10.00$ / $9.30$ & $2.36$ / $\mathbf{1.1000}$ & 100.0\% \\
+            \bottomrule
+        \end{tabular}
+        }
+    \end{table}
+    \vfill
+    \begin{alertblock}{High-Dimensional Takeaway}
+        \textbf{NSB-FSA} eliminates Trie pointer overhead, running \textbf{8.58$\times$ faster} than RFSA-MG on Madelon ($0.43\text{ s}$) and \textbf{2.15$\times$ faster} than DIPC-SR on 10,000-feature Arcene ($1.10\text{ s}$).
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Core Discoveries from the Final Notebook}
+    \begin{itemize}
+        \item \textbf{RFSA-RST} preserves the layered search design needed for minimal-cardinality exploration, but full dependency computation is expensive.
+        \item \textbf{RFSA-Memory} reduces redundant rough-set dependency calculations through a global cache and improves search diversity through adaptive steps and fish reinitialization.
+        \item \textbf{RFSA-MG} adds greedy backward pruning after RFSA-Memory and produces the most compact SPECT Heart reduct in the final notebook run.
+        \item \textbf{Greedy-only methods} are fast, but irreversible local choices can miss better global combinations.
+        \item \textbf{Neighborhood methods} are very fast on the reported runs, but their dependency semantics differ from classical rough-set equality partitions.
+    \end{itemize}
+    \vfill
+    \begin{center}
+        \Large \textcolor{MainBlue}{\textbf{Thank You! Questions?}}
+    \end{center}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,32 @@
+{
+  "N_datasets": 10,
+  "datasets": [
+    "Zoo",
+    "SPECT Heart",
+    "Wine",
+    "Breast Cancer",
+    "Iris",
+    "Digits",
+    "Madelon",
+    "20News-Sci-1k",
+    "20News-Comp-2k",
+    "Arcene-10k"
+  ],
+  "stat_Time": 9.0,
+  "p_Time": 0.029291,
+  "ranks_Time": {
+    "NSB-FSA v2": 1.8,
+    "PSO-MG": 2.7,
+    "RFSA-MG": 2.1,
+    "DIPC-SR": 3.4
+  },
+  "stat_Acc": 10.125,
+  "p_Acc": 0.0175,
+  "ranks_Acc": {
+    "NSB-FSA v2": 3.3,
+    "PSO-MG": 2.4,
+    "RFSA-MG": 2.55,
+    "DIPC-SR": 1.75
+  },
+  "CD_0.05": 1.483
+}

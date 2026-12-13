@@ -218,6 +218,7 @@ class NSBFSAv2:
         crowd_factor: float = 0.618,
         seed: int = 42,
         verify_exact: bool = True,
+        uniform_voting: bool = False,
     ):
         self.evaluator = FastNSBEvaluator128(X, y, core_indices)
         self.core_indices = self.evaluator.core_indices
@@ -228,6 +229,7 @@ class NSBFSAv2:
         self.visual_step = visual_step
         self.crowd_factor = crowd_factor
         self.verify_exact = verify_exact
+        self.uniform_voting = uniform_voting
         self.rng = np.random.default_rng(seed)
         self.swarm_xor_ops = 0
         self.generation_trace: List[Dict[str, float]] = []
@@ -370,7 +372,7 @@ class NSBFSAv2:
         total_weight = 0.0
         for m in elite_pool:
             feats = mask_to_indices(m)
-            w = 1.0 / (max(1, len(feats)) ** 2)
+            w = 1.0 if self.uniform_voting else 1.0 / (max(1, len(feats)) ** 2)
             total_weight += w
             for f in feats:
                 vote_weights[f] = vote_weights.get(f, 0.0) + w

@@ -1,0 +1,9 @@
+Dataset,Method,Mean_|R|,Time_ms,Kuncheva,Jaccard,RF_Acc_%
+Wine,NSB-FSA v2 (5x Budget),5.8,17.17,0.0819,0.3361,92.68
+Wine,NSB-FSA v2-Ens (M=5),5.5,84.31,0.1894,0.3647,89.93
+Breast Cancer,NSB-FSA v2 (5x Budget),8.2,43.82,0.0228,0.1755,91.75
+Breast Cancer,NSB-FSA v2-Ens (M=5),8.3,177.32,0.094,0.2112,94.55
+SPECT Heart,NSB-FSA v2 (5x Budget),15.8,19.12,0.5693,0.7742,82.08
+SPECT Heart,NSB-FSA v2-Ens (M=5),15.7,62.09,0.6554,0.8085,82.45
+Madelon,NSB-FSA v2 (5x Budget),9.2,48.41,0.001,0.0105,55.33
+Madelon,NSB-FSA v2-Ens (M=5),9.7,180.57,0.047,0.0345,54.5

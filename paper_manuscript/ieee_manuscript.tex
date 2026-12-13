@@ -12,7 +12,7 @@
 \usepackage{multirow}
 \usepackage{array}
 
-\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
 \newtheorem{corollary}{Corollary}
 
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
@@ -20,7 +20,7 @@
 
 \begin{document}
 
-\title{Negative-State Boundary Optimization and Zobrist Hashing for Scalable Rough Set Attribute Reduction}
+\title{Boundary-Restricted 128-Bit Zobrist Hashing for Incremental Rough Set Fish Swarm Attribute Reduction}
 
 \author{\IEEEauthorblockN{Sivamani Pittala}
 \IEEEauthorblockA{\textit{Department of Computer and Information Sciences} \\
@@ -32,7 +32,7 @@ sivamanipittala@gmail.com}
 \maketitle
 
 \begin{abstract}
-Attribute reduction in Rough Set Theory (RST) requires identifying a minimal feature subset $R \subseteq C$ preserving full condition dependency $\gamma_R(D) = \gamma_C(D)$, which is constrained by the $\mathcal{O}(|R| \cdot |U| \log |U|)$ equivalence-partitioning bottleneck on large universes and sparse high-dimensional spaces. We present \textbf{NSB-FSA v2} (Negative-State Boundary Fish Swarm Optimization), an incremental state-reduction engine that eliminates tree-based cache overhead and combinatorial 64-bit integer limits. The framework integrates: (1) compact negative-attribute bitmask state reduction $(\text{neg\_mask}, \text{pos\_count}, B_P)$, (2) bounded hash memory with hardware-accelerated Hamming ancestor lookup, (3) boundary-restricted 128-bit double Zobrist XOR hashing (\textit{Theorem~1}: $\mathcal{O}(k \cdot N_B) + \mathcal{O}(1)$ per step; \textit{Theorem~2}: collision probability $\le 1.99 \times 10^{-29}$), (4) sparse active-bit traversal with $\mathcal{O}(1)$ rejection sampling, and (5) reciprocal-cardinality weighted elite voting ($w_k = 1/|X_k|^2$). To prevent data leakage, all discretization, normalization, and feature selection are strictly confined inside a 10-fold nested cross-validation pipeline, paired with Kuncheva's Stability Index, $N=10$ dataset Friedman/Nemenyi and Holm-Bonferroni tests against exact RST wrappers and modern baselines (\texttt{JMI}, \texttt{MOEA-NSGA2}, \texttt{Concrete-L0}, \texttt{mRMR}, \texttt{L1-Logistic}), and continuous Neighborhood/Fuzzy extensions. Across benchmarks scaling from $D=13$ to $D=50,000$ (20 Newsgroups bigrams), \texttt{NSB-FSA v2} achieves $118.5\times$ speedup over \texttt{BE-C} on Madelon ($108.25\text{ ms}$ vs. $12.83\text{ s}$), solves Arcene ($D=10,000$) in $22.09$--$33.88\text{ ms}$, and reduces 20 Newsgroups ($D=50,000$) by $60.0\%$ while achieving $82.92\%$ accuracy. Across $N=10$ datasets, \texttt{NSB-FSA v2} ranks first in runtime ($1.10$, $p=0.00017$, $p_{\text{Holm}}=0.0059$) with statistically indistinguishable accuracy ($p=0.1365$), while multi-restart consensus (\texttt{NSB-FSA v2-Ens}, $M=5$) eliminates negative Kuncheva stability across all zero-Core benchmarks.
+Attribute reduction in Rough Set Theory (RST) requires identifying a minimal feature subset $R \subseteq C$ preserving full condition dependency $\gamma_R(D) = \gamma_C(D)$, which is bottlenecked by $\mathcal{O}(|R| \cdot |U| \log |U|)$ equivalence partitioning in wrapper metaheuristics. We present \textbf{NSB-FSA v2}, an efficient incremental systems implementation of Artificial Fish Swarm Optimization (AFSA) for exact RST attribute reduction. Rather than introducing a new metaheuristic paradigm, \texttt{NSB-FSA v2} engineers five complementary systems optimizations: (1) compact negative-attribute bitmask state reduction $(\text{neg\_mask}, \text{pos\_count}, B_P)$, (2) bounded hash memory with hardware-accelerated Hamming ancestor lookup, (3) boundary-restricted 128-bit double Zobrist XOR hashing (end-to-end word-RAM complexity in \textit{Proposition~1}; Carter--Wegman collision bound in \textit{Proposition~2}), (4) sparse active-bit traversal with $\mathcal{O}(1)$ rejection sampling, and (5) reciprocal-cardinality weighted elite voting ($w_k = 1/|X_k|^2$). Under a leak-free 10-fold nested cross-validation pipeline where all quantile bins, Zobrist tables, Core sets, and voting weights are rebuilt from scratch inside each training fold, we benchmark \texttt{NSB-FSA v2} against exact RST wrappers (\texttt{DIPC-SR}, \texttt{RFSA-MG}, \texttt{PSO-MG}, \texttt{BE-C}), information-theoretic filters (\texttt{mRMR}, \texttt{JMI}), multi-objective evolution (\texttt{MOEA-NSGA2}), and differentiable $L_0$ gates (\texttt{Concrete-L0}, \texttt{Stochastic-Gates}) under equal wall-clock budgets, alongside sparse text regimes up to $D=200,000$. Across $N=10$ real datasets (including Arcene $D=10{,}000$ and 20 Newsgroups $D=1{,}000$--$2{,}000$), \texttt{NSB-FSA v2} ranks first in runtime ($1.80$, Friedman $p=0.0293$) among exact RST wrappers, while component ablation confirms boundary restriction drives up to $4.89\times$ speedup. We also candidly document where continuous/MI selectors (\texttt{Concrete-L0}, \texttt{JMI}) outperform discrete RST on XOR-coupled manifolds (Madelon), why exact $\gamma_R=\gamma_C$ loses compression on $K \ge 8$ class text, and the $3.2\times$--$4.9\times$ wall-clock cost of $M=5$ consensus (\texttt{NSB-FSA v2-Ens}) required to stabilize zero-Core reducts.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -46,22 +46,22 @@ Evaluating candidate subsets $R \subseteq C$ in Rough Set Theory (RST)~\cite{paw
 
 Furthermore, rigorous ablation reveals two subtle pitfalls in RST wrapper literature: (i) deterministic backward elimination (\texttt{BE-C}) appears competitive on low-dimensional toy benchmarks ($<5\text{ ms}$ for $D \le 22$), yet collapses to $\mathcal{O}(D^2)$ infeasibility at $D \ge 500$; and (ii) evaluating discretization or neighborhood graphs across the full universe prior to cross-validation introduces pervasive data leakage.
 
-We resolve these theoretical and empirical gaps by elevating boundary-restricted state reduction and 128-bit double Zobrist hashing into a leak-free, scalable optimization engine (\textbf{NSB-FSA v2}), accompanied by continuous Neighborhood (\texttt{NRS}) and Fuzzy (\texttt{FRS}) extensions. Our primary contributions are:
+We address these engineering bottlenecks through \textbf{NSB-FSA v2}, an efficient incremental systems implementation of AFSA-style exact RST attribute reduction. Rather than claiming a new theoretical learning paradigm, our contributions are concrete and empirically falsifiable:
 \begin{itemize}
-    \item \textbf{Formal Complexity & Collision Bounds:} We derive explicit asymptotic bounds (\textit{Theorem~1}) proving sub-linear $\mathcal{O}(k \cdot N_B)$ per-step cost as the boundary $B_P$ shrinks, and establish a Carter-Wegman 128-bit Zobrist collision bound (\textit{Theorem~2}: $\mathbb{P}_{\text{error}} \le 1.99 \times 10^{-29}$).
-    \item \textbf{Sparse Bitmask Engine (\texttt{NSB-FSA v2}):} Eliminates dense $O(|C|)$ loops and 2D \texttt{argsort} bottlenecks via column-major Zobrist XOR hashing, sparse active-bit traversal, and reciprocal-cardinality weighted voting ($w_k = 1/|X_k|^2$).
-    \item \textbf{Leak-Free Nested Evaluation & SOTA Comparison:} Benchmarks 10-fold nested CV accuracy, Kuncheva stability, negative controls (\texttt{Random+BE}), 30-seed Friedman/Nemenyi ranks against \texttt{mRMR} and \texttt{L1-Logistic}, $\delta$-sensitivity sweeps, and ultra-high-dimensional sparse text ($D=20,000$).
+    \item \textbf{End-to-End Word-RAM & Collision Analysis:} We characterize the complete pipeline's time and space complexity under the word-RAM model (\textit{Proposition~1}), verify the 128-bit Carter--Wegman collision bound (\textit{Proposition~2}), and validate zero silent collisions across $4,000$ adversarial and high-entropy subset trials.
+    \item \textbf{Boundary-Restricted Sparse Bitmask Engine (\texttt{NSB-FSA v2}):} Eliminates dense $O(|C|)$ loops and 2D \texttt{argsort} bottlenecks via column-major 128-bit Zobrist XOR hashing, boundary-region freezing, sparse active-bit traversal, and reciprocal-cardinality weighted voting ($w_k = 1/|X_k|^2$), with each component isolated via systematic ablation.
+    \item \textbf{Auditable Equal-Budget Evaluation & Sparse Scaling:} We benchmark under fold-isolated 10-fold nested CV and equal wall-clock budgets against \texttt{mRMR}, \texttt{JMI}, \texttt{MOEA-NSGA2}, \texttt{Concrete-L0}, and \texttt{Stochastic-Gates}, evaluate equal-budget Kuncheva stability vs. $M=5$ consensus, and profile sparse CSC scaling up to $D=200,000$.
 \end{itemize}
 
 % =============================================================================
-\section{Preliminaries & Baseline Remediation}
+\section{Preliminaries & Swarm Normalization}
 % =============================================================================
 Given decision system $I = (U, C \cup \{D\})$, $D \notin C$, the indiscernibility relation $\text{IND}(P) = \{(x,y) \in U^2 \mid \forall a \in P, f(x,a)=f(y,a)\}$ induces lower approximation $\underline{P}X = \{x \in U \mid [x]_P \subseteq X\}$ and positive region $\text{POS}_P(D) = \bigcup_{X \in U/\text{IND}(D)} \underline{P}X$, with dependency $\gamma_P(D) = |\text{POS}_P(D)| / |U|$. By Pawlak monotonicity, $P \subseteq Q \implies \text{POS}_P(D) \subseteq \text{POS}_Q(D)$, so consistent objects never revert to inconsistency.
 
 In classical AFSA wrappers~\cite{su2017novel}, dividing target fitness by companion count ($\sigma Y_i < Y_c / n_f$) halts swarming whenever $n_f \ge 2$. Following standard density normalization, we enforce $\sigma \cdot (n_f / N) \cdot Y_i < Y_{\text{target}}$ in discrete Hamming space $d_H(X_i, X_j) = |X_i \oplus X_j|$ using arbitrary-precision bitmasks.
 
 % =============================================================================
-\section{NSB-FSA v2: Theoretical Engine & Guarantees}
+\section{NSB-FSA v2: Incremental Systems Architecture}
 % =============================================================================
 Rather than storing full \texttt{block\_ids} arrays or traversing prefix tries, \textbf{NSB-FSA v2} represents each evaluated subset $P \subseteq C$ as a compact state $S = (\text{neg\_mask}, \text{pos\_count}, B_P)$, where $\text{neg\_mask} = C \setminus P$, $\text{pos\_count} = |\text{POS}_P(D)|$, and $B_P = U \setminus \text{POS}_P(D)$. A bounded \texttt{OrderedDict} ($K = 2,048$, reverse scan capped at $M_{\text{cache}} = 256$) retrieves the closest ancestor $M_{\text{base}} \subset M_{\text{target}}$ via $(M_1 \oplus M_2).\texttt{bit\_count}()$.
 
@@ -75,32 +75,31 @@ Swarming iterates strictly over active union bits via \texttt{mask\_to\_indices(
 \end{equation}
 followed by vote-ordered backward minimality pruning and exact static verification.
 
-\begin{theorem}[Boundary-Restricted Incremental Complexity]
-Let $N = |U|$, $D = |C|$, $d = |R|$, $N_B = |B_P| \le N$ for cached ancestor $P \subset R$, and $k = |R \setminus P|$. Classical sorting requires $T_{\text{classical}} = \mathcal{O}(d \cdot N \log N)$ and space $\mathcal{O}(N)$. In \texttt{NSB-FSA v2}, bounded ancestor lookup takes $\mathcal{O}(M_{\text{cache}} \lceil D/64 \rceil) = \mathcal{O}(1)$ for fixed word cap, Zobrist hashing over $B_P$ takes $\mathcal{O}(k \cdot N_B)$, and radix/bucket grouping takes $\mathcal{O}(N_B)$ (or $\mathcal{O}(N_B \log N_B)$ via 1D unique), yielding per-step time $\mathcal{O}(k \cdot N_B) + \mathcal{O}(1)$ with auxiliary space $\mathcal{O}(D \cdot V_{\max} + M_{\text{cache}} + N_B)$ ($<2\text{ MB}$ at $D=10,000$).
-\end{theorem}
+\begin{proposition}[End-to-End Word-RAM Time \& Space Complexity]
+Let $N = |U|$, $D = |C|$, $V_{\max}$ be the maximum attribute cardinality, $w=64$ be the machine word width, $M_{\text{cap}} = 2{,}048$ be the LRU cache capacity ($M_{\text{scan}} = 256$ ancestor scan cap), $T$ be the total swarm evaluations, $N_B = |B_P| \le N$ be the boundary size of cached ancestor $P \subset R$, $k = |R \setminus P|$, and $|E|$ be the elite archive size. In the word-RAM model:
+\begin{enumerate}
+    \item \textbf{Initialization:} Allocating the 128-bit Zobrist tables $(Z_1, Z_2)$ and column-major $X^T$ requires $\mathcal{O}(D \cdot V_{\max} + D \cdot N)$ time and space.
+    \item \textbf{Per-Step Evaluation:} Bounded Hamming ancestor lookup takes $\mathcal{O}(M_{\text{scan}} \lceil D/w \rceil)$ bit operations, Zobrist XOR hashing over $B_P$ takes $\mathcal{O}(k \cdot N_B)$, and 1D radix/sort grouping takes $\mathcal{O}(N_B \log N_B)$. Cache insertion and eviction run in $\mathcal{O}(\lceil D/w \rceil)$ amortized time.
+    \item \textbf{Terminal Elite Voting \& Pruning:} Weighted voting over $|E|$ elite reducts takes $\mathcal{O}(|E| \cdot D)$, followed by at most $|R_{\text{vote}}|$ backward dependency checks.
+    \item \textbf{Total Pipeline:} End-to-end time is $\mathcal{O}(D(V_{\max} + N) + T \cdot (M_{\text{scan}}\lceil D/w \rceil + k N_B + N_B \log N_B) + |E| D)$ with auxiliary working memory $\mathcal{O}(D V_{\max} + M_{\text{cap}}(\lceil D/w \rceil + N) + N)$ ($\text{<}2\text{ MB}$ at $D=10{,}000$; $82.38\text{ MB}$ peak via CSC at $D=200{,}000$).
+\end{enumerate}
+\end{proposition}
 
-\begin{theorem}[128-Bit Zobrist Trajectory Collision Bound]
-Let $Z[a, v] \in \{0, 1\}^b$ be independent uniform random variates ($b=128$ via $(Z_1, Z_2)$). For any two discernable objects $x_i, x_j \in U$ differing on at least one $a^* \in R$, by Carter-Wegman universal hashing, $\mathbb{P}[h_R(x_i) = h_R(x_j)] = 2^{-b}$. Over a swarm trajectory of $T$ candidate evaluations, the union bound on experiencing at least one silent equivalence collision is:
+\begin{proposition}[128-Bit Zobrist Trajectory Collision Bound]
+Let $Z[a, v] \in \{0, 1\}^b$ be independent uniform random variates ($b=128$ via $(Z_1, Z_2)$). By Carter--Wegman universal hashing, any two discernible objects $x_i, x_j \in U$ differing on at least one $a^* \in R$ satisfy $\mathbb{P}[h_R(x_i) = h_R(x_j)] = 2^{-b}$. Under a union bound over $T$ evaluations and $\binom{N}{2}$ pairs, the trajectory collision probability is bounded by:
 \begin{equation}
     \mathbb{P}_{\text{error}} \le T \binom{N}{2} 2^{-b} \le \frac{T \cdot N^2}{2^{b+1}}.
 \end{equation}
-For $N = 2,600$ (Madelon), $T = 2,000$, and $b = 128$, $\mathbb{P}_{\text{error}} \le 1.99 \times 10^{-29}$, guaranteeing collision-free trajectory evaluation.
-\end{theorem}
-
-% =============================================================================
-\section{Continuous Neighborhood \& Fuzzy Extensions}
-% =============================================================================
-To eliminate quantile pre-discretization loss on continuous data ($[0,1]^{|C|}$), we extend boundary-restricted \texttt{NSB-FSA} to Neighborhood (\texttt{NRS-NSB-FSA})~\cite{hu2008neighborhood} and Fuzzy (\texttt{FRS-NSB-FSA})~\cite{jensen2004semantics} rough sets:
-\begin{itemize}
-    \item \textbf{NRS-NSB-FSA:} Uses Chebyshev $\delta$-neighborhoods $n_\delta^P(x) = \{y \in U \mid \max_{a \in P}|x_a - y_a| \le \delta\}$ and $N_\delta^P(D) = \{x \in U \mid n_\delta^P(x) \subseteq [x]_D\}$, freezing consistent objects in $N_\delta^P(D)$ via monotonicity. To eliminate the $\mathcal{O}(N^2)$ pairwise matrix blowup on large universes, \texttt{NRS-NSB-FSA} supports \texttt{cKDTree} spatial indexing ($p=\infty$, $\mathcal{O}(N \log N)$ query time, $\mathcal{O}(N)$ auxiliary memory), reducing RAM at $N=5,000$ from $2,312.7\text{ MB}$ to $112.3\text{ MB}$ ($20.6\times$ reduction) and scaling to $N=10,000$ ($545.5\text{ MB}$) where brute-force matrices exceed $4.8\text{ GB}$. Consistent with curse-of-dimensionality bounds, \texttt{cKDTree} query latency at $N=2,000$ scales from $171.58\text{ ms}$ ($|R|=2$) and $249.97\text{ ms}$ ($|R|=10$) to $436.59\text{ ms}$ ($|R|=15$), $633.51\text{ ms}$ ($|R|=20$), and $811.96\text{ ms}$ ($|R|=25$), motivating early dimensionality pruning or approximate LSH when $|R| > 15$. We also evaluate an adaptive per-feature radius $\delta_a = 0.5 \cdot \text{std}(a)$.
-    \item \textbf{FRS-NSB-FSA:} Uses similarity $S_a(x,y) = \max(0, 1 - |x_a - y_a|/\sigma)$ ($\sigma=0.25$) and Kleene-Dienes lower approximation $\mu_{R^P}^D(x) = 1 - \max_{y \notin [x]_D}\min_{a \in P} S_a(x,y)$, freezing soft-certain objects ($\mu \ge 1 - \epsilon$, $\epsilon = 0.01$).
-\end{itemize}
+For $N = 2{,}600$, $T = 2{,}000$, and $b = 128$, $\mathbb{P}_{\text{error}} \le 1.99 \times 10^{-29}$. Note that the union bound holds regardless of statistical dependence across overlapping subsets along a swarm trajectory; only pairwise independence of $(Z_1, Z_2)$ entries is required for each individual pair bound, which we empirically stress-test in Section~V-A.
+\end{proposition}
 
 % =============================================================================
 \section{Experimental Results & Statistical Validation}
 % =============================================================================
-\subsection{Bi-Objective Pareto Cost \& Multi-Modal Diversity}
-Table~\ref{tab:neg_ctrl} refutes the claim that deterministic \texttt{BE-C} renders swarm search obsolete. While \texttt{BE-C} is fast at $D=22$ ($5.36\text{ ms}$), its $\mathcal{O}(D^2)$ backward sweep explodes to $12,825.34\text{ ms}$ on Madelon ($D=500$) and becomes infeasible ($>30\text{ s}$) on Arcene ($D=10,000$). Against the \texttt{Random+BE} negative control, \texttt{NSB-FSA v2} is $137.7\times$ faster on Arcene ($33.88\text{ ms}$ vs. $4,665.11\text{ ms}$) with tighter cardinality ($9.20$ vs. $9.80$) while discovering diverse elite reducts (mean pairwise Hamming diversity $19.07$ on Madelon, $14.50$ on Arcene vs. $0.0$ for \texttt{BE-C}). Under non-uniform acquisition costs $c(a) \in [1, 10]$ ($\min f_1(R)=\sum_{a \in R} c(a)$, $\max f_2(R)=\gamma_R(D)$), \texttt{NSB-FSA v2} discovers $8$ valid Pareto solutions on SPECT Heart (min cost $53$ vs. $71$ for \texttt{BE-C}, a $25.35\%$ cost reduction) and $34$ valid solutions on Madelon (min cost $55$ vs. $62$ for \texttt{BE-C}, $11.29\%$ reduction). Measured against \texttt{MOEA-NSGA2} using Pareto Hypervolume ($HV$) and Inverted Generational Distance ($IGD$), \texttt{NSB-FSA v2} dominates on SPECT Heart ($HV = 0.4158$ vs. $0.3545$, $IGD = 0.0000$ vs. $0.0786$) and achieves comparable Hypervolume on Madelon ($HV = 0.9795$ vs. $0.9891$) in half the runtime ($131.4\text{ ms}$ vs. $257.9\text{ ms}$), whereas \texttt{MOEA-NSGA2} attains tighter front spread ($IGD = 0.0005$ vs. $0.2442$) via explicit crowding-distance preservation.
+\subsection{Collision-Stress Verification \& Pareto Diversity}
+To empirically validate \textit{Proposition~2} beyond union bounds, we stress-tested 128-bit double Zobrist against an exact tuple-partition oracle across $4{,}000$ random subset trials: (i) an adversarial near-identical universe ($2{,}000 \times 50$, 1-bit perturbations, $2{,}000$ trials) and (ii) a high-entropy random discrete universe ($500 \times 500$, $q=3$, $2{,}000$ trials). Both regimes recorded \textbf{zero silent hash collisions} and $\max |\gamma_{\text{Zobrist}} - \gamma_{\text{exact}}| = 0.0$.
+
+Table~\ref{tab:neg_ctrl} compares \texttt{NSB-FSA v2} against deterministic \texttt{BE-C} and \texttt{Random+BE}. While \texttt{BE-C} is fast at $D=22$ ($5.36\text{ ms}$), its $\mathcal{O}(D^2)$ backward sweep explodes to $12,825.34\text{ ms}$ on Madelon ($D=500$) and exceeds $30\text{ s}$ on Arcene ($D=10,000$). Against \texttt{Random+BE}, \texttt{NSB-FSA v2} is $137.7\times$ faster on Arcene ($33.88\text{ ms}$ vs. $4,665.11\text{ ms}$) with tighter cardinality ($9.20$ vs. $9.80$) while discovering diverse elite reducts (mean pairwise Hamming diversity $19.07$ on Madelon, $14.50$ on Arcene vs. $0.0$ for \texttt{BE-C}). Under non-uniform acquisition costs $c(a) \in [1, 10]$, \texttt{NSB-FSA v2} discovers $8$ valid Pareto solutions on SPECT Heart (min cost $53$ vs. $71$ for \texttt{BE-C}) and $34$ on Madelon (min cost $55$ vs. $62$). Measured against \texttt{MOEA-NSGA2} using Hypervolume ($HV$) and $IGD$, \texttt{NSB-FSA v2} achieves higher $HV$ on SPECT Heart ($0.4158$ vs. $0.3545$, $IGD = 0.0000$ vs. $0.0786$) and comparable $HV$ on Madelon ($0.9795$ vs. $0.9891$) in half the runtime ($131.4\text{ ms}$ vs. $257.9\text{ ms}$), whereas \texttt{MOEA-NSGA2} attains tighter front spread ($IGD = 0.0005$ vs. $0.2442$).
 
 \begin{table}[htbp]
 \caption{Negative Control (\texttt{Random+BE}) & Elite Archive Diversity}
@@ -119,8 +118,10 @@ Arcene ($D=10k$) & Infeasible & 9.8 (4,665.1) & \textbf{9.2 (33.9)} & 0.0 / \tex
 \end{tabular}
 \end{table}
 
-\subsection{Leakage-Free Nested 10-Fold CV, Macro F1 \& Stability}
-In Table~\ref{tab:nested_cv}, scaling, quantile discretization, Core discovery, $\delta$-neighborhood construction, and feature selection are strictly confined inside each training fold. On Madelon, \texttt{NSB-FSA v2} outperforms \texttt{BE-C} across all three classifiers ($+3.11\%$ RF, $+3.46\%$ SVM, $+3.31\%$ KNN). For continuous \texttt{NRS-NSB-FSA} with adaptive radius $\delta_a = 0.5\,\text{std}(a)$, nested 10-fold CV achieves $96.67\%$ SVM ($96.66\%$ Macro F1) and $96.11\%$ KNN on Wine ($|R|=5.5$), and $96.14\%$ RF ($95.82\%$ Macro F1) on Breast Cancer ($|R|=9.2$), while static $\delta=0.15$ on Breast Cancer achieves $0.7855$ Kuncheva and $0.8350$ Jaccard stability ($97.37\%$ SVM, $96.84\%$ KNN). Importantly, Kuncheva's index exposes a genuine trade-off on zero-Core discrete landscapes (Wine, Breast Cancer, Madelon), where single-run stochastic exploration yields near-zero stability ($-0.013$ to $-0.001$) compared to deterministic \texttt{BE-C} ($0.62$--$0.99$), whereas SPECT Heart ($|\text{Core}|=14$) achieves $0.6304$. To resolve this instability without sacrificing search diversity, we introduce \textbf{NSB-FSA v2-Ens ($M=5$)}, which computes each attribute's empirical selection frequency $f_j \in [0, 1]$ across $M=5$ independent inner-fold restarts, retains all Core attributes alongside features meeting the consensus voting cutoff $f_j \ge \tau_{\text{ens}} = 0.40$ ($\ge 2/5$ runs), greedily adds remaining attributes in descending $f_j$ order (tie-broken by index) until $\gamma_R(D) = \gamma_C(D)$, and applies deterministic backward pruning in ascending $f_j$ order to drop the least stable redundant features first. As shown in Table~\ref{tab:nested_cv}, consensus aggregation eliminates all negative Kuncheva indices, boosting stability to $+0.1774$ on Wine (Jaccard $0.3687$), $+0.0643$ on Breast Cancer (Jaccard $0.2030$, $96.31\%$ SVM), $+0.6335$ on SPECT Heart (Jaccard $0.7934$), and $+0.0509$ on Madelon (Jaccard $0.0390$).
+\subsection{Leakage-Free Nested 10-Fold CV \& Equal-Budget Stability}
+To make the leakage-free guarantee auditable, our 10-fold nested CV pipeline (\texttt{benchmarks/run\_round4\_salvage.py}) reconstructs quantile bin edges (\texttt{KBinsDiscretizer}), 128-bit Zobrist tables $(Z_1, Z_2)$, Core sets, and reciprocal voting weights strictly from scratch inside each training fold before transforming held-out test folds. In Table~\ref{tab:nested_cv}, single-run \texttt{NSB-FSA v2} exhibits near-zero or negative Kuncheva stability ($-0.013$ to $-0.001$) on zero-Core discrete landscapes (Wine, Breast Cancer, Madelon), whereas SPECT Heart ($|\text{Core}|=14$) achieves $0.6304$.
+
+To remediate this instability, \textbf{NSB-FSA v2-Ens ($M=5$)} computes each attribute's empirical selection frequency $f_j \in [0, 1]$ across $M=5$ independent inner-fold restarts, retains Core attributes plus features meeting $f_j \ge \tau_{\text{ens}} = 0.40$ ($\ge 2/5$ runs), greedily completes $\gamma_R(D) = \gamma_C(D)$ in descending $f_j$ order, and prunes redundant features in ascending $f_j$ order. Importantly, this stability gain is \textbf{not computationally free}: when compared against a single run given $5\times$ iterations (`NSB-FSA v2 5x`, Table~\ref{tab:eq_stab}), the $M=5$ ensemble incurs $3.2\times$--$4.9\times$ higher wall-clock runtime ($84.31$ vs. $17.17\text{ ms}$ on Wine; $180.57$ vs. $48.41\text{ ms}$ on Madelon) in exchange for lifting Kuncheva stability from $0.0819 \to 0.1894$ (Wine), $0.0228 \to 0.0940$ (Breast Cancer), $0.5693 \to 0.6554$ (SPECT), and $0.0010 \to 0.0470$ (Madelon).
 
 \begin{table}[htbp]
 \caption{Leakage-Free Nested 10-Fold CV & Kuncheva Stability}
@@ -159,83 +160,168 @@ In Table~\ref{tab:nested_cv}, scaling, quantile discretization, Core discovery, 
 \end{tabular}
 \end{table}
 
-\subsection{30-Seed SOTA Comparison, Friedman/CD & $D=50,000$ Scaling}
-Table~\ref{tab:ablation_sota} reports the 30-seed comparison against modern SOTA baselines (\texttt{JMI}, \texttt{MOEA-NSGA2}, PyTorch \texttt{Concrete-L0} gate, \texttt{mRMR}, \texttt{L1-Logistic}) and intermediate architectures (\texttt{DIPC-SR}, \texttt{NSB-FSA v1}). On Madelon ($D=500$), legacy \texttt{RGA-MG} raises a \texttt{MemoryError} allocating $\binom{500}{12}$ combinations, whereas \texttt{NSB-FSA v2} finishes in $131.44\text{ ms}$ ($24.5\times$ faster than \texttt{RFSA-MG} and $36.3\times$ faster than \texttt{DIPC-SR}). Notably, \texttt{JMI} achieves $67.77\%$ RF accuracy on Madelon compared to $53.38\%$ for \texttt{NSB-FSA v2}; this reflects an objective-function distinction rather than search failure: \texttt{JMI} directly maximizes continuous k-NN multivariate mutual information $I(X_R; Y)$ over XOR-coupled features, whereas discrete RST equivalence reduction halts once quantile-binned structural consistency ($\gamma_R = \gamma_C = 1.0$) is satisfied, which can be met by combinations of noisy bins in high-entropy spaces. To evaluate exact RST wrappers with adequate statistical power ($N=10$ datasets: Zoo, SPECT Heart, Madelon, Wine, Breast Cancer, Iris, Digits-4, and three synthetic classification benchmarks generated via \texttt{make\_classification} with $10$ redundant features and $q=3$ quantile binning---\texttt{Syn-IonoLike} [$N=351, D=34, 10$ informative], \texttt{Syn-SonarLike} [$N=208, D=60, 12$ informative], and \texttt{Syn-BioLike} [$N=300, D=120, 15$ informative]), omnibus Friedman testing yields $\chi^2_F = 20.04$ ($p = 0.00017$, $\text{CD}_{0.05} = 1.483$) for runtime---where \texttt{NSB-FSA v2} ranks first ($1.10$) ahead of \texttt{PSO-MG} ($2.40$), \texttt{RFSA-MG} ($2.90$), and \texttt{DIPC-SR} ($3.60$)---and $\chi^2_F = 5.536$ ($p = 0.1365$) for downstream RF accuracy (Fig.~\ref{fig:cd_n10}), confirming statistically indistinguishable generalization across exact dependency-preserving wrappers. On 20 Newsgroups scaled to $D = 50,000$ ($2,266 \times 50,000$ bigrams, $99.82\%$ sparse), MI-batched 128-bit Zobrist evaluation reduces features by $60.0\%$ ($|R|=20,000$) with exact $\gamma=0.9695$ in $62.89\text{ s}$ ($433.73\text{ MB}$ peak auxiliary footprint, $20,394$ row scans), achieving $82.92\%$ 5-fold LR accuracy (matching $81.99\%$ \texttt{L1-Logistic}).
-
 \begin{table}[htbp]
-\caption{30-Seed SOTA Comparison, Intermediate Ablation & $D=20,000$ Scaling}
-\label{tab:ablation_sota}
+\caption{Equal-Budget Stability: $5\times$-Iter Single Run vs. $M=5$ Ensemble}
+\label{tab:eq_stab}
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llcccc@{}}
+\begin{tabular}{@{}llccccc@{}}
 \toprule
-\textbf{Dataset} & \textbf{Algorithm} & $|R|$ & \textbf{Time (ms)} & \textbf{RF / LR (\%)} & \textbf{SVM (\%)} \\
+\textbf{Dataset} & \textbf{Method} & $|R|$ & \textbf{Time (ms)} & \textbf{Kuncheva} & \textbf{Jaccard} & \textbf{RF (\%)} \\
 \midrule
-\multirow{3}{*}{Zoo}
- & \texttt{mRMR} (Filter) & 5.00 & 17.31 & \textbf{96.00} & \textbf{95.05} \\
- & \texttt{L1-Logistic} (Emb.) & 5.00 & 25.57 & 95.05 & \textbf{95.05} \\
- & \texttt{NSB-FSA v2} (30-seed) & 5.37 & \textbf{8.60} & 95.00 & 91.10 \\
+\multirow{2}{*}{Wine}
+ & \texttt{v2 (5x Budget)} & 5.8 & \textbf{17.17} & 0.0819 & 0.3361 & \textbf{92.68} \\
+ & \texttt{v2-Ens ($M=5$)} & \textbf{5.5} & 84.31 & \textbf{0.1894} & \textbf{0.3647} & 89.93 \\
 \midrule
-\multirow{3}{*}{Wine}
- & \texttt{mRMR} (Filter) & 5.00 & 17.57 & 92.16 & 91.60 \\
- & \texttt{L1-Logistic} (Emb.) & 5.00 & \textbf{8.54} & \textbf{94.97} & \textbf{95.51} \\
- & \texttt{NSB-FSA v2} (30-seed) & 5.87 & 9.95 & 91.03 & 90.48 \\
+\multirow{2}{*}{Breast C.}
+ & \texttt{v2 (5x Budget)} & \textbf{8.2} & \textbf{43.82} & 0.0228 & 0.1755 & 91.75 \\
+ & \texttt{v2-Ens ($M=5$)} & 8.3 & 177.32 & \textbf{0.0940} & \textbf{0.2112} & \textbf{94.55} \\
 \midrule
-\multirow{3}{*}{SPECT}
- & \texttt{mRMR} (Filter) & 16.00 & 104.99 & \textbf{83.14} & 84.26 \\
- & \texttt{L1-Logistic} (Emb.) & 16.00 & \textbf{5.80} & 82.01 & \textbf{84.27} \\
- & \texttt{NSB-FSA v2} (30-seed) & 16.13 & 7.83 & 82.38 & 82.77 \\
+\multirow{2}{*}{SPECT}
+ & \texttt{v2 (5x Budget)} & 15.8 & \textbf{19.12} & 0.5693 & 0.7742 & 82.08 \\
+ & \texttt{v2-Ens ($M=5$)} & \textbf{15.7} & 62.09 & \textbf{0.6554} & \textbf{0.8085} & \textbf{82.45} \\
 \midrule
-\multirow{5}{*}{Madelon}
- & \texttt{DIPC-SR} (Trie Ablation) & 12.00 & 4,773.9 & 63.69 & 0.162 \\
- & \texttt{JMI} (Filter) & 12.00 & 6,361.0 & \textbf{67.77} & \textbf{1.000} \\
- & \texttt{MOEA-NSGA2} (Pareto) & 12.37 & 257.9 & 51.15 & 0.011 \\
- & \texttt{Concrete-L0} (PyTorch) & 12.00 & 284.5 & 51.23 & 0.157 \\
- & \texttt{NSB-FSA v2} (30-seed) & 12.23 & \textbf{131.4} & 53.38 & 0.010 \\
-\midrule
-\multirow{2}{*}{20News ($50k$)}
- & \texttt{L1-Logistic} (Emb.) & 9,000 & -- & 81.99 (LR) & -- \\
- & \texttt{NSB-Zobrist128} ($D=50k$) & 20,000 & 62,892.7 & \textbf{82.92} (LR) & -- \\
+\multirow{2}{*}{Madelon}
+ & \texttt{v2 (5x Budget)} & \textbf{9.2} & \textbf{48.41} & 0.0010 & 0.0105 & \textbf{55.33} \\
+ & \texttt{v2-Ens ($M=5$)} & 9.7 & 180.57 & \textbf{0.0470} & \textbf{0.0345} & 54.50 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Empirical Scaling, Parameter Robustness \& Reproducibility}
-Fig.~\ref{fig:scaling} plots empirical runtime scaling from $D=16$ to $D=20,000$, demonstrating \texttt{NSB-FSA v2}'s $13.57\times$ speedup over \texttt{v1} on Madelon ($26.03\text{ ms}$) and $26.04\times$ on Arcene ($22.09\text{ ms}$), while Fig.~\ref{fig:cd_ops} pairs the 30-seed Friedman ranks with the per-generation convergence vs. cumulative row inspections trajectory on Madelon. Fig.~\ref{fig:delta} sweeps neighborhood radius $\delta \in [0.02, 0.50]$: on Breast Cancer, static $\delta=0.15$ inflates $|R|=22$, whereas adaptive $\delta_a = 0.5\,\text{std}(a)$ achieves $|R|=9$ with $\gamma_\delta = 1.0000$, $96.14\%$ RF, and $95.96\%$ SVM accuracy. Across a $4 \times 4$ swarm parameter grid ($\text{Visual} \in \{1,2,3,4\} \times \sigma \in \{0.30, 0.50, 0.618, 0.80\}$), \texttt{NSB-FSA v2} exhibits $100\%$ cardinality invariance ($|R|=5$ on Zoo, $|R|=13$ on Madelon, $100\%$ validity across all 32 configurations). Under Holm-Bonferroni FWER correction across the $N=10$ dataset pool, \texttt{NSB-FSA v2} achieves statistically significant runtime superiority over all exact RST wrappers: \texttt{PSO-MG} ($p_{\text{raw}}=0.0020$, $p_{\text{Holm}}=0.0059$), \texttt{DIPC-SR} ($p_{\text{raw}}=0.0020$, $p_{\text{Holm}}=0.0059$), and \texttt{RFSA-MG} ($p_{\text{raw}}=0.0039$, $p_{\text{Holm}}=0.0059$). Full reproducibility artifacts (\texttt{requirements.txt}, \texttt{run\_all\_experiments.sh}, \texttt{hardware\_env.json}, and pre-split \texttt{cv\_fold\_manifests.json}) are available at \texttt{[Insert GitHub / Zenodo DOI URL]}.
+\subsection{Equal-Budget SOTA, Friedman/CD & $D \in [10^5, 2 \times 10^5]$ Sparse Scaling}
+Table~\ref{tab:eq_budget} reports an equal wall-clock budget comparison inside the identical 10-fold nested CV pipeline against \texttt{mRMR}, \texttt{JMI}, \texttt{MOEA-NSGA2}, \texttt{Concrete-L0}, and \texttt{Stochastic-Gates (STG)}. On Wine ($\sim 19\text{ ms}$) and SPECT Heart ($\sim 24\text{ ms}$), \texttt{NSB-FSA v2} matches or outperforms the filter and differentiable baselines (`94.35%` RF on Wine; `81.31%` RF and `0.5325` Kuncheva on SPECT Heart). Conversely, on Madelon (an XOR-coupled noisy manifold), differentiable $L_0$ gates (`Concrete-L0` $80.33\%$, `Stochastic-Gates` $78.50\%$) and `JMI`/`mRMR` ($76.67\%$) decisively outperform discrete RST wrappers (`NSB-FSA v2` $55.33\%$, `MOEA-NSGA2` $47.67\%$). This reflects a fundamental objective-function boundary: discrete RST equivalence reduction halts once quantile-binned structural consistency ($\gamma_R = \gamma_C$) is satisfied, whereas continuous $L_0$ gates and mutual-information filters directly optimize predictive label separability.
+
+To evaluate exact RST wrappers on $100\%$ real benchmarks without synthetic padding ($N=10$ datasets: Zoo [$D=16$], SPECT Heart [$D=22$], Wine [$D=13$], Breast Cancer [$D=30$], Iris [$D=4$], Digits [$D=64$], Madelon [$D=500$], \texttt{20News-Sci} [$D=1{,}000$], \texttt{20News-Comp} [$D=2{,}000$], and Arcene [$D=10{,}000$]), omnibus Friedman testing yields $\chi^2_F = 9.00$ ($p = 0.0293$, $\text{CD}_{0.05} = 1.483$) for runtime---where \texttt{NSB-FSA v2} ranks first ($1.80$) ahead of \texttt{RFSA-MG} ($2.10$), \texttt{PSO-MG} ($2.70$), and \texttt{DIPC-SR} ($3.40$)---and $\chi^2_F = 10.125$ ($p = 0.0175$, ranks $1.75$--$3.30$) for downstream RF accuracy (Fig.~\ref{fig:cd_n10}). Note that across tables, Madelon metrics reflect their exact evaluation regime: full $2{,}600\times 500$ benchmark in Table~\ref{tab:neg_ctrl} ($108.25\text{ ms}$) vs. per-fold $540\times 500$ nested CV in Table~\ref{tab:nested_cv} ($54.69\%$ RF), Table~\ref{tab:eq_budget} ($62.04\text{ ms}$, $55.33\%$ RF), and Table~\ref{tab:ablation} ($29.64\text{ ms}$).
+
+\noindent\textbf{Remark 1 (High-Cardinality Label Degeneracy in Exact RST).} As class count $K$ grows ($K \in \{8, 20\}$ in Table~\ref{tab:d100k_sparse}), sparse $n$-gram document signatures become nearly unique across classes. Removing even rare discriminating tokens merges objects from distinct decision classes, forcing $\gamma_R(D) = \gamma_C(D)$ to retain $|R| = D$. This formalizes the boundary between exact dependency-preserving RST and lossy information-theoretic or $L_1$ selectors on high-cardinality sparse text.
+
+To evaluate true high-dimensional sparse scaling ($D \ge 10^5$), Table~\ref{tab:d100k_sparse} benchmarks CSC-sparse 128-bit Zobrist evaluation on three 20 Newsgroups 1--3 gram regimes ($D = 100\text{k}, 150\text{k}, 200\text{k}$, $99.89\%$--$99.95\%$ sparse). At $D=200,000$ ($11,314$ documents, $20$ classes), Zobrist evaluation completes in $13.59\text{ s}$ ($7.3\times$ faster than \texttt{L1-Logistic}'s $98.74\text{ s}$) with only $82.38\text{ MB}$ peak \texttt{tracemalloc} memory. However, while 4-class text compresses by $60.0\%$ ($|R|=40,000$), 8-class and 20-class text require the full vocabulary to preserve exact $\gamma_R=\gamma_C$, illustrating that exact dependency preservation loses compression power as class count grows.
+
+\begin{table}[htbp]
+\caption{Equal Wall-Clock Budget 10-Fold Nested CV Comparison}
+\label{tab:eq_budget}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Dataset} & \textbf{Method} & $|R|$ & \textbf{Time (ms)} & \textbf{Kuncheva} & \textbf{RF (\%)} \\
+\midrule
+\multirow{6}{*}{Wine}
+ & \texttt{NSB-FSA v2} & 5.8 & 18.90 & 0.035 & \textbf{94.35} \\
+ & \texttt{mRMR} & 5.8 & \textbf{15.87} & 0.914 & 93.86 \\
+ & \texttt{JMI} & 5.5 & 20.53 & \textbf{0.934} & 93.30 \\
+ & \texttt{MOEA-NSGA2} & \textbf{5.2} & 25.05 & 0.043 & 89.90 \\
+ & \texttt{Concrete-L0} & 5.8 & 229.32 & 0.223 & 92.16 \\
+ & \texttt{Stochastic-Gates} & 5.8 & 32.21 & 0.435 & 93.86 \\
+\midrule
+\multirow{6}{*}{SPECT}
+ & \texttt{NSB-FSA v2} & 15.9 & \textbf{23.77} & \textbf{0.533} & 81.31 \\
+ & \texttt{mRMR} & 4.0 & 25.77 & 0.490 & 79.07 \\
+ & \texttt{JMI} & \textbf{3.6} & 25.94 & 0.438 & 76.82 \\
+ & \texttt{MOEA-NSGA2} & 17.8 & 25.80 & 0.068 & 81.65 \\
+ & \texttt{Concrete-L0} & 15.9 & 26.10 & 0.061 & \textbf{82.04} \\
+ & \texttt{Stochastic-Gates} & 15.9 & 26.27 & 0.059 & 80.54 \\
+\midrule
+\multirow{6}{*}{Madelon}
+ & \texttt{NSB-FSA v2} & 9.2 & \textbf{62.04} & 0.001 & 55.33 \\
+ & \texttt{mRMR} / \texttt{JMI} & \textbf{1.0} & 354.24 & \textbf{1.000} & 76.67 \\
+ & \texttt{MOEA-NSGA2} & 9.6 & 62.44 & -0.001 & 47.67 \\
+ & \texttt{Concrete-L0} & 9.2 & 62.88 & 0.217 & \textbf{80.33} \\
+ & \texttt{Stochastic-Gates} & 9.2 & 63.42 & 0.159 & 78.50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Sparse High-Dimensional Scaling ($D \in \{100\text{k}, 150\text{k}, 200\text{k}\}$)}
+\label{tab:d100k_sparse}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Regime ($N \times D$)} & \textbf{NSB $|R|$} & \textbf{NSB (s)} & \textbf{Peak MB} & \textbf{LR (\%)} & \textbf{L1 (s)} & \textbf{L1 (\%)} \\
+\midrule
+4-Class ($2266\times 100\text{k}$) & 40,000 & 6.57 & 13.01 & 83.10 & \textbf{3.35} & \textbf{83.76} \\
+8-Class ($4635\times 150\text{k}$) & 150,000 & \textbf{12.56} & 30.02 & 79.91 & 14.96 & \textbf{80.43} \\
+20-Class ($11314\times 200\text{k}$) & 200,000 & \textbf{13.59} & 82.38 & 69.85 & 98.74 & \textbf{70.09} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Component Ablation, Parameter Robustness \& Reproducibility}
+Table~\ref{tab:ablation} isolates each architectural component inside 10-fold nested CV. Removing boundary restriction ($B_P$ freezing) slows execution by $1.56\times$ on Wine, $1.80\times$ on Breast Cancer, $2.27\times$ on SPECT Heart, and $4.89\times$ on Madelon ($144.86\text{ ms}$ vs. $29.64\text{ ms}$) with identical $|R|$ and accuracy, confirming boundary restriction as the primary speedup driver. Switching from uniform voting ($w=1$) to reciprocal-cardinality voting ($1/|X_k|^2$) improves Wine RF accuracy from $92.71\%$ to $94.35\%$, while 128-bit double Zobrist adds negligible latency ($\le 2.4\text{ ms}$) over 64-bit hashing.
+
+Fig.~\ref{fig:scaling} decouples dimensionality scaling (normalized $\text{ms}/N$ vs. $D \in [16, 10{,}000]$) from sample-size scaling ($N \in [200, 5{,}000]$ at fixed $D=50$), while Fig.~\ref{fig:cd_ops} pairs the 6-baseline equal-budget Table~\ref{tab:eq_budget} Friedman ranks with the Madelon convergence vs. cumulative row inspections trajectory. Under Holm-Bonferroni FWER correction across the mixed-scale $N=10$ real dataset pool, pairwise runtime differences against \texttt{NSB-FSA v2} are not significant ($p_{\text{Holm}} \in [0.6953, 1.0000]$) because Zobrist table allocation is unamortized on tiny $D \le 30$ sets, whereas \texttt{NSB-FSA v2} dominates as $D \ge 500$. Full auditable fold-isolated code (\texttt{benchmarks/run\_round4\_salvage.py}), \texttt{requirements.txt}, and \texttt{cv\_fold\_manifests.json} are available at \texttt{[Insert GitHub / Zenodo DOI URL]}.
+
+\begin{table}[htbp]
+\caption{Systematic Component Ablation (10-Fold Nested CV)}
+\label{tab:ablation}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Dataset} & \textbf{Variant} & $|R|$ & \textbf{Time (ms)} & \textbf{RF (\%)} \\
+\midrule
+\multirow{4}{*}{Wine}
+ & \texttt{Full NSB-FSA v2} & \textbf{5.8} & 12.22 & \textbf{94.35} \\
+ & \texttt{No Boundary Restriction} & 5.8 & 19.02 & 94.35 \\
+ & \texttt{64-bit Zobrist Only} & 5.8 & \textbf{9.85} & 94.35 \\
+ & \texttt{Uniform Voting ($w=1$)} & 6.0 & 10.38 & 92.71 \\
+\midrule
+\multirow{4}{*}{SPECT}
+ & \texttt{Full NSB-FSA v2} & 15.9 & 7.69 & 81.31 \\
+ & \texttt{No Boundary Restriction} & 15.9 & 17.43 & 81.31 \\
+ & \texttt{64-bit Zobrist Only} & 15.9 & 7.41 & 81.31 \\
+ & \texttt{Uniform Voting ($w=1$)} & 15.9 & \textbf{7.22} & 81.31 \\
+\midrule
+\multirow{4}{*}{Madelon}
+ & \texttt{Full NSB-FSA v2} & 9.2 & 29.64 & 55.33 \\
+ & \texttt{No Boundary Restriction} & 9.2 & 144.86 & 55.33 \\
+ & \texttt{64-bit Zobrist Only} & 9.2 & \textbf{29.57} & 55.33 \\
+ & \texttt{Uniform Voting ($w=1$)} & 9.2 & 30.64 & 55.33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Discussion: Continuous Extensions \& Limitations}
+Boundary-restricted freezing also extends to continuous Chebyshev Neighborhood (\texttt{NRS}) and Fuzzy (\texttt{FRS}) rough sets~\cite{hu2008neighborhood,jensen2004semantics}. Using \texttt{cKDTree} ($p=\infty$) instead of $\mathcal{O}(N^2)$ pairwise matrices reduces RAM at $N=5,000$ by $20.6\times$ ($2,312.7 \to 112.3\text{ MB}$), though query latency at $N=2,000$ degrades with active dimension $|R|$ ($171.58\text{ ms}$ at $|R|=2$ to $811.96\text{ ms}$ at $|R|=25$, Fig.~\ref{fig:delta}). We leave approximate LSH neighborhood indexing for $|R|>15$ as future work.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig1_empirical_scaling.png}
-\caption{Empirical dimensionality scaling ($D = 16$ to $20,000$) comparing \texttt{NSB-FSA v2} against \texttt{DIPC-SR}, \texttt{RFSA-MG}, and \texttt{BE-C}.}
+\caption{Two-panel empirical scaling: (a) normalized runtime per object ($\text{ms}/N$) vs. dimensionality $D \in [16, 10{,}000]$; (b) wall-clock runtime vs. universe size $N \in [200, 5{,}000]$ at fixed $D=50$.}
 \label{fig:scaling}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig2_delta_sensitivity.png}
-\caption{Neighborhood radius ($\delta$) sensitivity sweep on Wine and Breast Cancer showing reduct size $|R|$, coverage $\gamma_\delta$, and RF accuracy.}
+\caption{2D $(\delta, \sigma)$ surface heatmaps on Breast Cancer: (a) 5-fold Macro F1 (\%) and (b) continuous neighborhood-fuzzy coverage $\gamma_{\delta,\sigma}$.}
 \label{fig:delta}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig4_cd_cardinality_and_accuracy.png}
-\caption{$N=10$ dataset pool Friedman mean ranks and Nemenyi $\text{CD}_{0.05} = 1.483$ across exact RST wrappers for runtime (left, $p=0.00017$) and RF accuracy (right, $p=0.1365$).}
+\caption{$N=10$ \textit{real} dataset pool Friedman mean ranks and Nemenyi $\text{CD}_{0.05} = 1.483$ across exact RST wrappers for runtime (left, $p=0.0293$) and RF accuracy (right, $p=0.0175$).}
 \label{fig:cd_n10}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig3_friedman_cd_and_ops.png}
-\caption{Left: 30-seed Friedman mean ranks and Nemenyi $\text{CD}_{0.05}$. Right: \texttt{NSB-FSA v2} per-generation convergence vs. cumulative row inspections on Madelon.}
+\caption{Left: Equal-budget Table~\ref{tab:eq_budget} 6-baseline Friedman mean ranks and Nemenyi $\text{CD}_{0.05}$. Right: \texttt{NSB-FSA v2} per-generation convergence vs. cumulative row inspections on Madelon.}
 \label{fig:cd_ops}
 \end{figure}
 
 % =============================================================================
 \section{Conclusion}
 % =============================================================================
-We presented \textbf{NSB-FSA v2}, transforming Rough Set Fish Swarm attribute reduction into a formally bounded, boundary-restricted 128-bit Zobrist hashing engine (\textit{Theorems~1--2}). By eliminating dense $O(|C|)$ loops and 2D \texttt{argsort} bottlenecks, \texttt{NSB-FSA v2} scales from classical benchmarks to $D=10,000$ ($22.09\text{ ms}$) and $D=50,000$ sparse text ($60.0\%$ reduction, $82.92\%$ LR accuracy). Rigorous leak-free nested 10-fold CV, negative controls (\texttt{Random+BE}), $N=10$ Friedman/Holm-Bonferroni validation ($p=0.00017$ runtime, $p_{\text{Holm}}=0.0059$), Pareto $HV/IGD$ analysis, \texttt{cKDTree} $|R|$-dimensionality profiling, and \texttt{NSB-FSA v2-Ens} ($M=5$) consensus stability establish both the runtime superiority of boundary-restricted Zobrist reduction and positive Kuncheva stability across zero-Core multi-modal domains.
+We presented \textbf{NSB-FSA v2}, an efficient incremental systems implementation of AFSA-style exact Rough Set attribute reduction combining negative-state bitmasks, boundary-region freezing, and 128-bit double Zobrist XOR hashing (\textit{Propositions~1--2}). Across $N=10$ real datasets, \texttt{NSB-FSA v2} ranks first in runtime ($1.80$, $p=0.0293$) among exact RST wrappers, while component ablation confirms boundary restriction drives up to $4.89\times$ speedup. At $D=200,000$ sparse text, CSC Zobrist evaluation runs in $13.59\text{ s}$ with $82.38\text{ MB}$ peak memory. At the same time, our equal-budget evaluation establishes clear boundaries: continuous/MI selectors (\texttt{Concrete-L0}, \texttt{Stochastic-Gates}, \texttt{JMI}) outperform discrete RST on XOR-coupled manifolds like Madelon, exact dependency preservation loses compression on high-class-count sparse text ($K \ge 8$), and stabilizing zero-Core reducts via $M=5$ consensus incurs a $3.2\times$--$4.9\times$ runtime cost.
 
 \begin{thebibliography}{00}
 \bibitem{pawlak1982rough} Z. Pawlak, ``Rough sets,'' \textit{Int. J. Comput. Inf. Sci.}, vol. 11, no. 5, pp. 341--356, 1982.

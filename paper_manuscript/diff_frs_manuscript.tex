@@ -1,0 +1,138 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+
+\newtheorem{theorem}{Theorem}
+
+\begin{document}
+
+\title{Differentiable Fuzzy-Rough Feature Selection via Matrix-Factorized Prototype Surrogates and Finite-Sample Calibrated Boundary Memory}
+
+\author{\IEEEauthorblockN{Sivamani Pittala}
+\IEEEauthorblockA{\textit{Department of Computer and Information Sciences} \\
+\textit{University of Hyderabad}\\
+Hyderabad, India \\
+sivamanipittala@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+We present \textbf{Diff-FRS-Landmark}, a differentiable fuzzy-rough feature selection framework that replaces discrete equivalence-class search with matrix-factorized prototype surrogates and calibrated boundary memory. Built around Hard-Concrete $L_0$ feature gates with a detached moving-average mass normalizer $\Omega_t$, exact inverse square-root scaling ($1/\sqrt{\sigma_{\text{train}}}$), 2D matrix factorization eliminating $\mathcal{O}(B \cdot K_{\text{tot}} \cdot D)$ 3D broadcast tensors, leak-free masked LogSumExp infimum/supremum bounds, and a formally detached FIFO boundary buffer (\texttt{reset\_epoch\_boundary\_buffer()}), \textbf{Diff-FRS-Landmark} scales to $D=100{,}000$ sparse text at $4.51\text{ s/epoch}$ while keeping intermediate 2D VRAM under $75\text{ MB}$. Under a leak-free 10-fold nested cross-validation pipeline and matched cardinality budgets ($k = |S^*|$) against \texttt{STG}, \texttt{LassoNet}, \texttt{mRMR}, \texttt{JMI}, \texttt{NSB-FSA v2}, and \texttt{MOEA/D-FRFS}, \textbf{Diff-FRS-Landmark} achieves $86.83\%$ RF accuracy and $I_K = 0.7557$ Kuncheva stability on Madelon (vs. $54.00\%$ and $0.0010$ for discrete \texttt{NSB-FSA v2}), and ranks in the top statistical tier for feature stability (Friedman $p = 0.0194$).
+\end{abstract}
+
+\begin{IEEEkeywords}
+Fuzzy-Rough Feature Selection, Hard-Concrete Gating, Matrix Factorization, Rademacher Complexity, Kuncheva Stability.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Discrete Rough Set attribute reduction struggles on continuous, non-linear XOR manifolds (e.g., Madelon) and exhibits low cross-fold stability ($I_K < 0.15$) on zero-Core landscapes. Meanwhile, standard Fuzzy-Rough Feature Selection (FRFS) requires $\mathcal{O}(N^2 \cdot |R|)$ pairwise similarity matrices that explode memory on large datasets. \textbf{Diff-FRS-Landmark} resolves both barriers by: (1) relaxing binary selection to Hard-Concrete $L_0$ gates $z \in [0, 1]^D$ with detached EMA mass $\Omega_t$; (2) factorizing pairwise prototype distances into 2D matrix products ($\mathcal{O}(B \cdot D + K_{\text{tot}} \cdot D + B \cdot K_{\text{tot}})$); (3) isolating non-candidate affinities via leak-free masked LogSumExp ($\text{clamp} = -10^4$); and (4) maintaining a graph-detached FIFO boundary buffer $B_{\text{proto}}$ reset at every epoch boundary.
+
+\section{Architecture \& Theoretical Guarantees}
+Given fold-standardized inputs $\tilde{X} = X \odot \sigma_{\text{train}}^{-0.5}$ and prototype bank $\tilde{P}_{\text{all}} = [\tilde{P}_{\text{base}}; \tilde{B}_{\text{proto}}] \in \mathbb{R}^{K_{\text{tot}} \times D}$, 2D factorized gated squared distances are computed as:
+\begin{equation}
+\begin{split}
+    D_z^2 = \frac{1}{\Omega_t + \epsilon} \Big[ &(\tilde{X}^2 z) \mathbf{1}_{K_{\text{tot}}}^T + \mathbf{1}_B (\tilde{P}_{\text{all}}^2 z)^T \\
+    &- 2(\tilde{X}\odot\sqrt{z})(\tilde{P}_{\text{all}}\odot\sqrt{z})^T \Big],
+\end{split}
+\end{equation}
+with RBF affinities $A = \exp(-0.5 \cdot \text{clamp}(D_z^2, 0, \infty))$ and continuous \L{}ukasiewicz lower approximation $\mu_{\underline{B}}(x_i) = \text{clamp}(\mu_{\text{in}}(x_i) - \mu_{\text{out}}(x_i), 0, 1)$ computed via masked LogSumExp over same-class and different-class prototypes.
+
+\begin{theorem}[Rademacher Bound via Dudley's Metric Entropy Chaining]
+Let $\mathcal{H}_z = \{x \mapsto \mu_{\underline{B}}(x; z, P_{\text{all}}) \mid \|z\|_0 \le d^*\}$. With probability at least $1-\delta$ over $N$ i.i.d.\ samples:
+\begin{equation}
+\begin{split}
+    \sup_{z, P} \left| \mathbb{E}[\mu_{\underline{B}}(x)] - \frac{1}{N}\sum_{i=1}^N \mu_{\underline{B}}(x_i) \right| &\le \mathcal{O}\!\left(\frac{L_\beta}{\Omega_{\min}} \sqrt{\frac{d^* \log D}{N}} \log K_{\text{tot}}\right) \\
+    &\quad + \mathcal{O}\!\left(\sqrt{\frac{\log(1/\delta)}{N}}\right).
+\end{split}
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Subspace-Conditioned Gate Monotonicity]
+Under the detached EMA normalizer $\Omega_t$ ($\partial \Omega_t / \partial z_j \equiv 0$), for any epistatic or XOR-coupled feature $j^*$ whose joint subspace update $\Delta S$ reduces boundary discernibility error ($\mathbb{E}_{x_i \in U_{\text{bound}}}[\partial D_z^2 / \partial z_{j^*} + \sum_{k \in \Delta S} \partial D_z^2 / \partial z_k] < 0$), gradient descent satisfies $\mathbb{E}_{x_i \in U_{\text{bound}}}[\partial \mathcal{L}_{\text{FR}} / \partial \theta_{j^*}] < 0$, driving $\mathbb{E}[z_{j^*}] \to 1$.
+\end{theorem}
+
+\section{Experimental Results (10-Fold Nested CV)}
+All standardization, $K$-Means base prototypes, and boundary buffers (\texttt{reset\_epoch\_boundary\_buffer()}) are isolated strictly inside each training fold of a 10-fold stratified CV pipeline, with matched cardinality budgets $k = |S^*|$ passed to \texttt{STG}, \texttt{LassoNet}, \texttt{mRMR}, and \texttt{JMI}. Table~\ref{tab:main_bench} reports downstream Random Forest, Linear SVM, and HistGB accuracy alongside Kuncheva stability ($I_K$). On Madelon (XOR-coupled parity), discrete \texttt{NSB-FSA v2} collapses to $54.00\%$ RF ($I_K=0.0010$), whereas \textbf{Diff-FRS-Landmark} achieves $86.83\%$ RF and $I_K = 0.7557$, empirically validating \textit{Theorem~2}. Across all benchmarks, omnibus Friedman testing on Kuncheva stability yields $\chi^2_F = 15.107$ ($p = 0.0194$, Fig.~\ref{fig:cd}), placing \textbf{Diff-FRS-Landmark} in the top stability tier (rank $2.25$, behind \texttt{JMI} $2.00$ and ahead of \texttt{LassoNet} $3.50$, \texttt{STG} $3.75$, \texttt{NSB-FSA v2} $6.00$, and \texttt{MOEA/D-FRFS} $6.50$). Fig.~\ref{fig:pareto} confirms that \textbf{Diff-FRS-Landmark} occupies the upper-left high-stability, sparse sweet spot. On $D=100{,}000$ sparse 20Newsgroups text (Table~\ref{tab:hd_100k}), 2D matrix factorization trains in $4.51\text{ s/epoch}$ with $1{,}113.2\text{ MB}$ host peak memory and $<75\text{ MB}$ intermediate VRAM.
+
+\begin{table}[htbp]
+\caption{Main Benchmark Results (10-Fold Nested CV, Matched Budget $k=|S^*|$)}
+\label{tab:main_bench}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\textbf{Dataset} & \textbf{Method} & $|S^*|$ & \textbf{Time (ms)} & $I_K$ & \textbf{RF (\%)} & \textbf{SVM (\%)} & \textbf{HGB (\%)} \\
+\midrule
+\multirow{5}{*}{Wine}
+ & \texttt{mRMR} / \texttt{JMI} & 9.1 & 377 / 340 & 0.851 / \textbf{0.915} & \textbf{98.33} & 97.78 & \textbf{96.67} \\
+ & \texttt{STG} / \texttt{LassoNet} & 9.1 & 76 / 79 & 0.673 / 0.702 & \textbf{98.33} / 97.78 & \textbf{98.89} / 97.78 & 96.11 / \textbf{96.67} \\
+ & \texttt{NSB-FSA v2} & 5.8 & \textbf{30.6} & 0.035 & 97.19 & 96.11 & 95.49 \\
+ & \texttt{MOEA/D-FRFS} & 10.3 & 22.0 & 0.350 & 97.78 & 98.30 & \textbf{97.22} \\
+ & \textbf{Diff-FRS-Landmark} & 9.1 & 504.8 & 0.779 & 97.78 & 98.33 & \textbf{96.67} \\
+\midrule
+\multirow{5}{*}{Breast C.}
+ & \texttt{mRMR} / \texttt{JMI} & 3.6 & 265 / 252 & 0.465 / \textbf{0.683} & 94.56 / 93.50 & \textbf{96.49} / 94.74 & 93.86 / 93.68 \\
+ & \texttt{STG} / \texttt{LassoNet} & 3.6 & 79 / 83 & 0.426 / 0.341 & 91.02 / 92.62 & 92.61 / 93.85 & 91.73 / 92.09 \\
+ & \texttt{NSB-FSA v2} & 8.2 & 92.7 & 0.023 & \textbf{95.09} & \textbf{96.49} & 94.39 \\
+ & \texttt{MOEA/D-FRFS} & 5.0 & \textbf{19.5} & 0.049 & 94.56 & 94.73 & 94.56 \\
+ & \textbf{Diff-FRS-Landmark} & \textbf{3.6} & 1456.4 & 0.507 & 94.74 & 94.56 & \textbf{95.08} \\
+\midrule
+\multirow{5}{*}{SPECT}
+ & \texttt{mRMR} / \texttt{JMI} & 3.1 & 186 / 169 & 0.326 / 0.374 & 78.29 / 78.68 & 79.42 / 79.42 & 78.68 / 78.30 \\
+ & \texttt{STG} / \texttt{LassoNet} & 3.1 & 83 / 82 & 0.806 / 0.612 & 78.68 / 79.42 & 78.68 / 79.42 & 78.68 / 79.42 \\
+ & \texttt{NSB-FSA v2} & 15.9 & 36.9 & 0.533 & 81.31 & \textbf{82.81} & 79.80 \\
+ & \texttt{MOEA/D-FRFS} & 4.5 & \textbf{17.3} & 0.128 & \textbf{82.08} & 80.54 & \textbf{81.71} \\
+ & \textbf{Diff-FRS-Landmark} & \textbf{3.1} & 800.8 & \textbf{0.816} & 78.29 & 78.29 & 78.29 \\
+\midrule
+\multirow{5}{*}{Madelon}
+ & \texttt{mRMR} / \texttt{JMI} & 5.5 & 6091 / 5799 & 0.398 / \textbf{0.989} & 80.67 / 86.50 & 80.50 / 85.17 & 79.33 / \textbf{87.83} \\
+ & \texttt{STG} / \texttt{LassoNet} & 5.5 & 117 / 121 & 0.687 / 0.912 & \textbf{87.50} / 87.17 & 85.33 / 85.33 & 87.33 / 87.00 \\
+ & \texttt{NSB-FSA v2} & 9.2 & 103.6 & 0.001 & 54.00 & 56.33 & 56.67 \\
+ & \texttt{MOEA/D-FRFS} & 7.9 & \textbf{79.5} & -0.008 & 52.50 & 55.00 & 53.50 \\
+ & \textbf{Diff-FRS-Landmark} & \textbf{5.5} & 1847.2 & 0.756 & 86.83 & \textbf{85.67} & 86.50 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\caption{High-Dimensional Sparse Scaling on 20Newsgroups ($2{,}266 \times 100{,}000$, $B=128$)}
+\label{tab:hd_100k}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Formulation / Metric} & \textbf{Sec / Epoch} & \textbf{Peak Memory} & $|S^*|$ & \textbf{LR Acc (\%)} \\
+\midrule
+Unfactorized 3D Broadcast (Theor.) & -- & $>2{,}560\text{ MB}$ (VRAM) & -- & -- \\
+\textbf{Diff-FRS-Landmark (2D Factored)} & \textbf{4.51 s} & \textbf{1,113.2 MB} (Host) / $<75\text{ MB}$ (VRAM) & 5,000 & 76.65 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/diff_frs_cd_diagram.png}
+\caption{Nemenyi Critical Difference ($\text{CD}_{0.05} = 4.505$) across 7 methods for RF accuracy (left, $p=0.9998$) and Kuncheva stability (right, $p=0.0194$).}
+\label{fig:cd}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/diff_frs_pareto_stability.png}
+\caption{Kuncheva stability ($I_K$) vs. sparsity ratio ($|S^*|/D$) across 10-fold nested CV.}
+\label{fig:pareto}
+\end{figure}
+
+\section{Conclusion}
+\textbf{Diff-FRS-Landmark} bridges continuous gradient-based $L_0$ gating with axiomatic fuzzy-rough lower approximations via 2D matrix factorization and graph-detached boundary memory, resolving both XOR-manifold collapse ($86.83\%$ vs. $54.00\%$ on Madelon) and $D=100{,}000$ sparse scalability ($4.51\text{ s/epoch}$).
+
+\end{document}

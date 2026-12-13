@@ -1,0 +1,5 @@
+Dataset,Method,Mean_|S*|,Time_ms,Kuncheva,IK_95CI,RF_Acc_%,LinearSVM_Acc_%,HistGB_Acc_%
+Wine,Diff-FRS-Landmark,6.0,488.42,0.6698,"[0.615, 0.732]",97.22,98.33,95.52
+Breast Cancer,Diff-FRS-Landmark,3.6,2393.04,0.5067,"[0.419, 0.592]",94.74,94.56,95.08
+SPECT Heart,Diff-FRS-Landmark,3.1,939.07,0.8162,"[0.756, 0.876]",78.29,78.29,78.29
+Madelon,Diff-FRS-Landmark,5.5,2623.11,0.7557,"[0.720, 0.796]",86.83,85.67,86.5

@@ -1,0 +1,58 @@
+{
+  "N_datasets": 4,
+  "Friedman_RF_stat": 0.2254,
+  "Friedman_RF_p": 0.9998,
+  "Ranks_RF": {
+    "Diff-FRS-Landmark": 4.125,
+    "STG": 3.625,
+    "LassoNet": 4.0,
+    "mRMR": 4.25,
+    "JMI": 3.875,
+    "NSB-FSA v2": 4.0,
+    "MOEA/D-FRFS": 4.125
+  },
+  "Friedman_IK_stat": 15.1071,
+  "Friedman_IK_p": 0.0194,
+  "Ranks_IK": {
+    "Diff-FRS-Landmark": 2.25,
+    "STG": 3.75,
+    "LassoNet": 3.5,
+    "mRMR": 4.0,
+    "JMI": 2.0,
+    "NSB-FSA v2": 6.0,
+    "MOEA/D-FRFS": 6.5
+  },
+  "CD_0.05": 4.505,
+  "Holm_IK": [
+    {
+      "Comparison": "Diff-FRS vs STG",
+      "Raw_p": 0.125,
+      "Holm_Adjusted_p": 0.75
+    },
+    {
+      "Comparison": "Diff-FRS vs NSB-FSA v2",
+      "Raw_p": 0.125,
+      "Holm_Adjusted_p": 0.625
+    },
+    {
+      "Comparison": "Diff-FRS vs MOEA/D-FRFS",
+      "Raw_p": 0.125,
+      "Holm_Adjusted_p": 0.5
+    },
+    {
+      "Comparison": "Diff-FRS vs LassoNet",
+      "Raw_p": 0.375,
+      "Holm_Adjusted_p": 1.0
+    },
+    {
+      "Comparison": "Diff-FRS vs mRMR",
+      "Raw_p": 0.375,
+      "Holm_Adjusted_p": 0.75
+    },
+    {
+      "Comparison": "Diff-FRS vs JMI",
+      "Raw_p": 0.875,
+      "Holm_Adjusted_p": 0.875
+    }
+  ]
+}

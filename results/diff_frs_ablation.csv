@@ -1,0 +1,9 @@
+Dataset,Variant,Mean_|S*|,Kuncheva,RF_Acc_%,RF_Std
+Breast Cancer,Full Diff-FRS-Landmark,2.7,0.6296,91.55,5.66
+Breast Cancer,No Boundary Buffer (B=0),2.7,0.8765,94.55,1.07
+Breast Cancer,Live Omega_t (No Detach),3.3,0.8077,93.85,1.78
+Breast Cancer,Standard Softmax (No LSE),2.7,0.8765,94.55,1.07
+Madelon,Full Diff-FRS-Landmark,5.0,0.6124,85.67,3.12
+Madelon,No Boundary Buffer (B=0),5.3,0.7188,86.67,3.66
+Madelon,Live Omega_t (No Detach),5.3,0.7188,86.67,3.66
+Madelon,Standard Softmax (No LSE),5.0,0.528,85.67,3.12

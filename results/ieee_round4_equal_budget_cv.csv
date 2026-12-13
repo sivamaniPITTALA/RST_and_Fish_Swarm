@@ -1,0 +1,25 @@
+Dataset,Method,Mean_|R|,Time_ms,Kuncheva,RF_Acc_%,Macro_F1_%
+Wine,NSB-FSA v2,5.8,18.9,0.0351,94.35,94.29
+Wine,mRMR,5.8,15.87,0.914,93.86,94.2
+Wine,JMI,5.5,20.53,0.9339,93.3,93.43
+Wine,MOEA-NSGA2,5.2,25.05,0.0429,89.9,89.7
+Wine,Concrete-L0,5.8,229.32,0.2232,92.16,92.44
+Wine,Stochastic-Gates,5.8,32.21,0.4348,93.86,94.04
+Breast Cancer,NSB-FSA v2,8.2,71.55,0.0228,91.75,91.15
+Breast Cancer,mRMR,6.3,70.59,0.4982,92.98,92.44
+Breast Cancer,JMI,5.5,76.45,0.8673,93.15,92.55
+Breast Cancer,MOEA-NSGA2,8.6,71.78,0.0019,93.67,93.17
+Breast Cancer,Concrete-L0,8.2,71.86,0.3077,91.75,91.12
+Breast Cancer,Stochastic-Gates,8.2,77.21,0.1516,93.51,92.98
+SPECT Heart,NSB-FSA v2,15.9,23.77,0.5325,81.31,69.91
+SPECT Heart,mRMR,4.0,25.77,0.4899,79.07,64.11
+SPECT Heart,JMI,3.6,25.94,0.438,76.82,65.32
+SPECT Heart,MOEA-NSGA2,17.8,25.8,0.068,81.65,69.12
+SPECT Heart,Concrete-L0,15.9,26.1,0.061,82.04,70.17
+SPECT Heart,Stochastic-Gates,15.9,26.27,0.059,80.54,67.59
+Madelon,NSB-FSA v2,9.2,62.04,0.001,55.33,55.17
+Madelon,mRMR,1.0,373.19,1.0,76.67,75.86
+Madelon,JMI,1.0,354.24,1.0,76.67,75.86
+Madelon,MOEA-NSGA2,9.6,62.44,-0.0012,47.67,47.5
+Madelon,Concrete-L0,9.2,62.88,0.2167,80.33,80.22
+Madelon,Stochastic-Gates,9.2,63.42,0.1593,78.5,78.41

@@ -1,0 +1,17 @@
+Dataset,Variant,Mean_|R|,Time_ms,Kuncheva,RF_Acc_%
+Wine,Full NSB-FSA v2,5.8,12.22,0.0351,94.35
+Wine,No Boundary Restriction,5.8,19.02,0.0351,94.35
+Wine,64-bit Zobrist Only,5.8,9.85,0.0351,94.35
+Wine,Uniform Voting (w=1),6.0,10.38,0.0451,92.71
+Breast Cancer,Full NSB-FSA v2,8.2,20.43,0.0228,91.75
+Breast Cancer,No Boundary Restriction,8.2,36.77,0.0228,91.75
+Breast Cancer,64-bit Zobrist Only,8.2,20.22,0.0228,91.75
+Breast Cancer,Uniform Voting (w=1),8.2,20.91,0.026,92.63
+SPECT Heart,Full NSB-FSA v2,15.9,7.69,0.5325,81.31
+SPECT Heart,No Boundary Restriction,15.9,17.43,0.5325,81.31
+SPECT Heart,64-bit Zobrist Only,15.9,7.41,0.5325,81.31
+SPECT Heart,Uniform Voting (w=1),15.9,7.22,0.5325,81.31
+Madelon,Full NSB-FSA v2,9.2,29.64,0.001,55.33
+Madelon,No Boundary Restriction,9.2,144.86,0.001,55.33
+Madelon,64-bit Zobrist Only,9.2,29.57,0.001,55.33
+Madelon,Uniform Voting (w=1),9.2,30.64,0.001,55.33

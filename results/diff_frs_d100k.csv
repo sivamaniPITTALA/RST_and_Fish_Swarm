@@ -1,0 +1,2 @@
+Dataset,Sec_Per_Epoch,Peak_RAM_MB,|S*|,LR_Acc_%
+20News-4Class (2266x100000),4.51,1113.2,5000,76.65

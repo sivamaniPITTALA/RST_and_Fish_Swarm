@@ -1,0 +1,4 @@
+N_train,D,Batch_Size,Sec_Per_Epoch,Slice_Std_s,Forward_s,Backward_Opt_s,Samples_Per_Sec,Theor_2D_MB,Tracemalloc_Peak_MB,OS_Host_Peak_RSS_MB,GFLOPs_Per_Epoch,|S*|,LR_Acc_%,SVM_Acc_%
+1812,100000,64,3.52,0.23,0.85,2.44,514.4,45.63,0.49,1349.42,130.46,5000,74.45,71.15
+1812,100000,128,2.71,0.24,0.71,1.75,669.2,71.25,0.64,1450.48,130.46,5000,74.89,74.23
+1812,100000,256,2.46,0.27,0.7,1.49,736.4,122.5,1.05,1506.46,130.46,5000,75.55,71.59

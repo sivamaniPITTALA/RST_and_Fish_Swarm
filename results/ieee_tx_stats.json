@@ -1,0 +1,96 @@
+{
+  "core_7methods_N4": {
+    "Friedman_RF_stat": 6.8169,
+    "Friedman_RF_p": 0.3381,
+    "Ranks_RF": {
+      "Diff-FRS-Landmark": 4.625,
+      "STG": 4.125,
+      "LassoNet": 4.25,
+      "CatBoost": 1.5,
+      "mRMR": 4.75,
+      "JMI": 4.375,
+      "MOEA/D-FRFS": 4.375
+    },
+    "Friedman_IK_stat": 14.5714,
+    "Friedman_IK_p": 0.0239,
+    "Ranks_IK": {
+      "Diff-FRS-Landmark": 3.0,
+      "STG": 4.75,
+      "LassoNet": 4.25,
+      "CatBoost": 2.25,
+      "mRMR": 4.5,
+      "JMI": 2.25,
+      "MOEA/D-FRFS": 7.0
+    },
+    "CD_0.05": 4.505
+  },
+  "all_4methods_N8": {
+    "Datasets": [
+      "Wine",
+      "Breast Cancer",
+      "SPECT Heart",
+      "Madelon",
+      "20News-Sci-1k",
+      "20News-Comp-2k",
+      "20News-Pol-4k",
+      "Arcene-10k"
+    ],
+    "Friedman_RF_stat": 13.6329,
+    "Friedman_RF_p": 0.0034,
+    "Ranks_RF": {
+      "Diff-FRS-Landmark": 3.312,
+      "STG": 3.0,
+      "LassoNet": 2.562,
+      "CatBoost": 1.125
+    },
+    "Friedman_SVM_stat": 5.6301,
+    "Friedman_SVM_p": 0.1311,
+    "Ranks_SVM": {
+      "Diff-FRS-Landmark": 2.562,
+      "STG": 3.125,
+      "LassoNet": 2.625,
+      "CatBoost": 1.688
+    },
+    "Friedman_HGB_stat": 12.4737,
+    "Friedman_HGB_p": 0.0059,
+    "Ranks_HGB": {
+      "Diff-FRS-Landmark": 2.875,
+      "STG": 3.375,
+      "LassoNet": 2.5,
+      "CatBoost": 1.25
+    },
+    "CD_0.05": 1.658
+  },
+  "Madelon_10fold_Wilcoxon_RF": {
+    "MOEA/D-FRFS": {
+      "W_stat": 0.0,
+      "p_value": 0.001953,
+      "Mean_Diff_%": 34.33
+    },
+    "mRMR": {
+      "W_stat": 5.5,
+      "p_value": 0.021484,
+      "Mean_Diff_%": 6.17
+    },
+    "CatBoost": {
+      "W_stat": 10.5,
+      "p_value": 0.609375,
+      "Mean_Diff_%": -0.83
+    },
+    "STG": {
+      "W_stat": 17.0,
+      "p_value": 0.554688,
+      "Mean_Diff_%": -0.67
+    },
+    "LassoNet": {
+      "W_stat": 15.5,
+      "p_value": 0.8125,
+      "Mean_Diff_%": -0.33
+    },
+    "JMI": {
+      "W_stat": 20.5,
+      "p_value": 0.867188,
+      "Mean_Diff_%": 0.33
+    }
+  }
+}

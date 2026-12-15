@@ -1,0 +1,58 @@
+This is BibTeX, Version 0.99e
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: diff_frs_manuscript.aux
+Reallocating 'name_of_file' (item size: 1) to 9 items.
+The style file: IEEEtran.bst
+Reallocating 'name_of_file' (item size: 1) to 14 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'wiz_functions' (item size: 4) to 6000 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Database file #1: diff_frs_refs.bib
+-- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
+-- http://www.michaelshell.org/tex/ieeetran/bibtex/
+-- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
+
+Done.
+You've used 29 entries,
+            4087 wiz_defined-function locations,
+            999 strings with 12601 characters,
+and the built_in function-call counts, 25430 in all, are:
+= -- 2132
+> -- 581
+< -- 258
++ -- 329
+- -- 96
+* -- 1242
+:= -- 3704
+add.period$ -- 59
+call.type$ -- 29
+change.case$ -- 31
+chr.to.int$ -- 582
+cite$ -- 29
+duplicate$ -- 1774
+empty$ -- 1908
+format.name$ -- 117
+if$ -- 5953
+int.to.chr$ -- 0
+int.to.str$ -- 29
+missing$ -- 285
+newline$ -- 110
+num.names$ -- 31
+pop$ -- 594
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 2
+skip$ -- 1992
+stack$ -- 0
+substring$ -- 1427
+swap$ -- 1563
+text.length$ -- 64
+text.prefix$ -- 0
+top$ -- 5
+type$ -- 29
+warning$ -- 0
+while$ -- 124
+width$ -- 31
+write$ -- 319

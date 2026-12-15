@@ -1,138 +1,329 @@
-\documentclass[conference]{IEEEtran}
-\IEEEoverridecommandlockouts
+\documentclass[10pt,journal,compsoc]{IEEEtran}
 
-\usepackage{cite}
+\ifCLASSOPTIONcompsoc
+  \usepackage[nocompress]{cite}
+\else
+  \usepackage{cite}
+\fi
+
+\usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{algorithm}
+\usepackage{algorithmic}
 \usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{array}
+\usepackage{url}
 
 \newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
 
 \begin{document}
 
 \title{Differentiable Fuzzy-Rough Feature Selection via Matrix-Factorized Prototype Surrogates and Finite-Sample Calibrated Boundary Memory}
 
-\author{\IEEEauthorblockN{Sivamani Pittala}
-\IEEEauthorblockA{\textit{Department of Computer and Information Sciences} \\
-\textit{University of Hyderabad}\\
-Hyderabad, India \\
-sivamanipittala@gmail.com}
-}
+\author{Sivamani~Pittala%
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem S. Pittala is with the School of Computer and Information Sciences, University of Hyderabad, Hyderabad 500046, India. E-mail: sivamanipittala@gmail.com.}}
 
-\maketitle
+\markboth{IEEE Transactions on Knowledge and Data Engineering}%
+{Pittala: Differentiable Fuzzy-Rough Feature Selection via Matrix-Factorized Prototype Surrogates}
 
+\IEEEtitleabstractindextext{%
 \begin{abstract}
-We present \textbf{Diff-FRS-Landmark}, a differentiable fuzzy-rough feature selection framework that replaces discrete equivalence-class search with matrix-factorized prototype surrogates and calibrated boundary memory. Built around Hard-Concrete $L_0$ feature gates with a detached moving-average mass normalizer $\Omega_t$, exact inverse square-root scaling ($1/\sqrt{\sigma_{\text{train}}}$), 2D matrix factorization eliminating $\mathcal{O}(B \cdot K_{\text{tot}} \cdot D)$ 3D broadcast tensors, leak-free masked LogSumExp infimum/supremum bounds, and a formally detached FIFO boundary buffer (\texttt{reset\_epoch\_boundary\_buffer()}), \textbf{Diff-FRS-Landmark} scales to $D=100{,}000$ sparse text at $4.51\text{ s/epoch}$ while keeping intermediate 2D VRAM under $75\text{ MB}$. Under a leak-free 10-fold nested cross-validation pipeline and matched cardinality budgets ($k = |S^*|$) against \texttt{STG}, \texttt{LassoNet}, \texttt{mRMR}, \texttt{JMI}, \texttt{NSB-FSA v2}, and \texttt{MOEA/D-FRFS}, \textbf{Diff-FRS-Landmark} achieves $86.83\%$ RF accuracy and $I_K = 0.7557$ Kuncheva stability on Madelon (vs. $54.00\%$ and $0.0010$ for discrete \texttt{NSB-FSA v2}), and ranks in the top statistical tier for feature stability (Friedman $p = 0.0194$).
+Classical Rough Set Theory (RST) and Fuzzy-Rough Feature Selection (FRFS) identify informative attribute subsets through boundary consistency, yet exact discernibility evaluation scales poorly on modern data tables. Discrete subset wrappers partition equivalence classes at $\mathcal{O}(|R|\cdot |U|\log |U|)$ cost per candidate evaluation, stall when combinatorial encoders exceed $64$ attributes, and fail under empty-Core ties or continuous interaction manifolds. Continuous FRFS mitigates discretization distortion but incurs quadratic $\mathcal{O}(N^2 |R|)$ pairwise similarity overhead, while naive batched neural implementations broadcast query-prototype differences into intermediate $(B, K_{\mathrm{tot}}, D)$ tensors exceeding $2.56\text{ GB}$ of forward activation memory at $D = 100{,}000$. We introduce \textbf{Diff-FRS-Landmark}, an end-to-end differentiable fuzzy-rough selector operating in a continuous Hard-Concrete $L_0$ metric space ($z \in [0, 1]^D$). By rewriting weighted Euclidean distances into a purely two-dimensional sparse-dense matrix product over fold-isolated base centroids and an exponential time-decayed weighted reservoir boundary memory $\tilde{B}_{\mathrm{proto}}$, the sparse coordinate (COO) engine eliminates dense $(B, D)$ and $(B, K_{\mathrm{tot}}, D)$ allocations altogether, capping peak autograd intermediates at $46.70\text{ MB}$ at $D = 100{,}000$ ($B=128$, $K_{\mathrm{tot}}=50$; $54.8\times$ smaller than 3D broadcasting). Distance normalization through a stop-gradient exponential moving average mass $\tilde{\Omega}_t$ removes the spurious negative denominator coupling inherent to live normalization, while sample-adaptive inverse temperature $\beta(x_i) \in [\beta_{\min}, \beta_{\max}]$ inside $-10^4$-masked LogSumExp pooling attenuates out-of-distribution prototypes without empty-class singularities. We establish three theoretical guarantees: a finite-sample Rademacher bound over $\ell_\infty$-projected prototypes ($K_{\mathrm{tot}} \times d^*$) and thresholded gates, a finite-prototype approximation bound linking landmark covering radius $\epsilon_P$ to exact \L{}ukasiewicz dependency error, and a non-tautological standalone XOR convergence proof identifying the valid regularization interval $(\lambda_{\min}, \lambda_{\max})$. We also evaluate Diff-FRS-Landmark across $11$ large-$N$ and high-$D$ benchmarks ($N$ up to $581{,}012$, $D$ up to $100{,}000$) under matched cardinality sweeps, nested inner tuning, and explicit ablation between standalone fuzzy-rough selection ($\lambda_{\mathrm{CE}}=0$) and joint supervision.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Fuzzy-Rough Feature Selection, Hard-Concrete Gating, Matrix Factorization, Rademacher Complexity, Kuncheva Stability.
-\end{IEEEkeywords}
+Differentiable feature selection, fuzzy-rough sets, Hard-Concrete $L_0$ gating, Nogueira stability, prototype surrogates, Rademacher complexity.
+\end{IEEEkeywords}}
 
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+% =============================================================================
 \section{Introduction}
-Discrete Rough Set attribute reduction struggles on continuous, non-linear XOR manifolds (e.g., Madelon) and exhibits low cross-fold stability ($I_K < 0.15$) on zero-Core landscapes. Meanwhile, standard Fuzzy-Rough Feature Selection (FRFS) requires $\mathcal{O}(N^2 \cdot |R|)$ pairwise similarity matrices that explode memory on large datasets. \textbf{Diff-FRS-Landmark} resolves both barriers by: (1) relaxing binary selection to Hard-Concrete $L_0$ gates $z \in [0, 1]^D$ with detached EMA mass $\Omega_t$; (2) factorizing pairwise prototype distances into 2D matrix products ($\mathcal{O}(B \cdot D + K_{\text{tot}} \cdot D + B \cdot K_{\text{tot}})$); (3) isolating non-candidate affinities via leak-free masked LogSumExp ($\text{clamp} = -10^4$); and (4) maintaining a graph-detached FIFO boundary buffer $B_{\text{proto}}$ reset at every epoch boundary.
+% =============================================================================
+\IEEEPARstart{A}{ttribute} reduction grounded in Rough Set Theory (RST)~\cite{pawlak1982rough} seeks a compact feature subset $R \subseteq C$ preserving full class discernibility $\gamma_R(D) = \gamma_C(D)$. Exact equivalence partitioning costs $\mathcal{O}(|R|\cdot |U|\log |U|)$ operations per subset candidate, creating severe combinatorial latency inside heuristic swarm and evolutionary search wrappers such as Particle Swarm Optimization~\cite{wang2007feature}, Fish Swarm heuristics~\cite{su2017novel}, and bi-objective genetic pipelines~\cite{das2017ensemble} as sample count $N=|U|$ or dimensionality $D=|C|$ grows beyond a few hundred. Because classical discernibility functions~\cite{skowron1992discernibility} depend on crisp quantile discretization, discrete wrappers frequently collapse on continuous multi-feature interaction surfaces, tie arbitrarily when the feature Core is empty, or stall past $D > 10^3$ during initial Core scanning. To overcome discretization distortion and sample-level scaling limits, continuous Fuzzy-Rough Feature Selection (FRFS)~\cite{dubois1990rough,jensen2004semantics} replaces crisp equivalence partitions with graded similarity matrices at $\mathcal{O}(N^2 |R|)$ baseline cost. Recent scalable FRFS designs compress universe cardinality or parallelize clause evaluation via fuzzy min--max neural network (FMMNN) hyperbox granularization~\cite{kumar2024hybrid,aadarsh2025hyperbox} and MapReduce fuzzy discernibility matrices~\cite{sowkuntla2025parallel}. Despite substantial throughput gains over serial wrappers, hyperbox and MapReduce pipelines remain discrete combinatorial searches over pre-partitioned granules rather than end-to-end gradient optimization over continuous coordinates.
 
-\section{Architecture \& Theoretical Guarantees}
-Given fold-standardized inputs $\tilde{X} = X \odot \sigma_{\text{train}}^{-0.5}$ and prototype bank $\tilde{P}_{\text{all}} = [\tilde{P}_{\text{base}}; \tilde{B}_{\text{proto}}] \in \mathbb{R}^{K_{\text{tot}} \times D}$, 2D factorized gated squared distances are computed as:
+Translating \L{}ukasiewicz fuzzy-rough dependency directly into stochastic mini-batch gradient descent introduces two distinct engineering and optimization obstacles. First, computing weighted pairwise squared distances between $B$ query vectors and $K_{\mathrm{tot}}$ class landmarks via naive tensor broadcasting allocates an explicit three-dimensional tensor of shape $(B, K_{\mathrm{tot}}, D)$. Even at moderate batch size $B = 128$ and $K_{\mathrm{tot}} = 50$ prototypes, forward evaluation across $D = 100{,}000$ features requires $2{,}560.0\text{ MB}$ solely for distance differences before retaining automatic differentiation intermediates, rapidly exceeding host and workstation memory ceilings. Second, normalizing pairwise distances by instantaneous live gate mass $\Omega(z) = \sum_{j=1}^D z_j$ couples every coordinate derivative to the denominator sum, injecting spurious negative gradients that encourage keeping noise dimensions active, while standard clipped hinge formulations of fuzzy lower approximations create zero-gradient dead zones whenever opposite-class prototypes outnumber or intrude upon same-class landmarks early in training.
+
+We address these barriers with \textbf{Diff-FRS-Landmark}, a differentiable neural-rough feature selector that optimizes continuous Hard-Concrete $L_0$ gates $z \in [0, 1]^D$~\cite{louizos2018learning} either alongside an auxiliary multilayer perceptron (MLP) head or purely independently ($\lambda_{\mathrm{CE}} = 0$) over an end-to-end sparse coordinate (COO) matrix-factorized distance layer. Expanding weighted squared norms through sparse-dense inner-product factorization avoids allocating dense $(B, D)$ as well as $(B, K_{\mathrm{tot}}, D)$ intermediate tensors, capping saved autograd intermediates at $46.70\text{ MB}$ ($44.60\text{ MB}$ steady-state host RSS delta) at $D = 100{,}000$ ($B=128$, $K_{\mathrm{tot}}=50$) compared to $71.25\text{ MB}$ for dense-batch 2D factorization and $2{,}560.0\text{ MB}$ for 3D broadcasting. Within the loss formulation, normalizing feature weights through a stop-gradient exponential moving average (EMA) scalar $\tilde{\Omega}_t$ preserves coordinate gradient monotonicity and reduces early noise gradient variance by $4$--$5\times$ relative to live mass normalization. Sample-adaptive inverse temperature $\beta(x_i) \in [\beta_{\min}, \beta_{\max}]$ coupled with $-10^4$-masked LogSumExp pooling modulates out-of-distribution boundary attraction without empty-class singularities, and ambiguous exemplars populate an exponential time-decayed weighted reservoir buffer $\tilde{B}_{\mathrm{proto}}$ alongside $\ell_\infty$-projected $K$-Means base prototypes.
+
+The main contributions of this work span algorithmic design, finite-sample statistical learning theory, and systematic multi-regime validation. We present an end-to-end sparse COO matrix-factorized fuzzy-rough prototype module and sparse MLP layer that eliminates $(B, D)$ and $(B, K_{\mathrm{tot}}, D)$ dense allocations while stabilizing training via detached mass normalization, adaptive LogSumExp temperatures, and time-decayed reservoir sampling. We prove a finite-sample Rademacher generalization bound explicitly covering both active $L_0$ gate parameters and $\ell_\infty$-bounded $K_{\mathrm{tot}} \times d^*$ prototypes alongside gate discretization error, establish a quantitative prototype approximation bound linking covering radius $\epsilon_P$ to exact \L{}ukasiewicz dependency error, and analyze standalone fuzzy-rough XOR convergence across symmetric initialization to derive an explicit valid sparsity interval $(\lambda_{\min}, \lambda_{\max})$. Empirically, we conduct an extensive five-fold outer, three-fold inner nested cross-validation study across $11$ benchmarks spanning large-$N$ tabular sets ($N = 581{,}012$), continuous interaction manifolds, high-dimensional gene/digit datasets, and sparse $D = 100{,}000$ corpora against $10$ modern baselines—explicitly isolating the standalone $\lambda_{\mathrm{CE}} = 0$ and ablation $\lambda_{\mathrm{FR}} = 0$ effects across matched cardinality paths, unbiased Nogueira stability~\cite{nogueira2018stability}, redundancy, and held-out fuzzy-rough dependency.
+
+% =============================================================================
+\section{Related Work}
+% =============================================================================
+\subsection{Discrete, Hyperbox, and Distributed Fuzzy-Rough Feature Selection}
+Pawlak's classical attribute reduction model~\cite{pawlak1982rough} defines sufficient feature subsets through equivalence-class preservation $\gamma_R(D) = \gamma_C(D)$, and discernibility matrix formulations~\cite{skowron1992discernibility} proved minimal reduct extraction to be NP-hard. To process numeric attributes without brittle discretization intervals, Dubois and Prade~\cite{dubois1990rough} formulated fuzzy-rough approximations, which Jensen and Shen~\cite{jensen2004semantics} operationalized via continuous fuzzy dependency ascent and Hu et al.~\cite{hu2008neighborhood} adapted via $\delta$-neighborhood granules. Cornelis et al.~\cite{cornelis2010attribute} extended these criteria to fuzzy decision reducts preserving tolerance consistency on heterogeneous tables.
+
+Because exhaustive fuzzy similarity matrices incur quadratic $\mathcal{O}(N^2 |R|)$ compute and storage cost, recent research has focused on granular compression and cluster-level parallelism. Kumar and Sai Prasad~\cite{kumar2024hybrid} combined fuzzy min--max neural network (FMMNN) hyperbox preprocessing with fuzzy-rough evaluation on hybrid decision systems, replacing raw pairwise scans with hyperbox-level similarity relations. Advancing this trajectory, Aadarsh et al.~\cite{aadarsh2025hyperbox} derived scalable approximate reduct construction directly within FMMNN hyperbox space to maintain tight boundary approximations at reduced sample cost. For high-dimensional cluster workloads, Sowkuntla and Sai Prasad~\cite{sowkuntla2025parallel} designed a MapReduce strategy over fuzzy discernibility matrices to parallelize clause construction across distributed workers. Complementary metaheuristic wrappers—including Particle Swarm~\cite{wang2007feature}, Restrained Fish Swarm~\cite{su2017novel}, bi-objective genetic search~\cite{das2017ensemble}, and decomposition-based evolutionary fuzzy-rough optimization~\cite{zhang2007moead}—explore subset spaces stochastically. All of these granular, MapReduce, and heuristic frameworks share a common separation: subset inclusion remains a discrete combinatorial decision decoupled from continuous gradient updates over weighted feature coordinates. Diff-FRS-Landmark embeds fuzzy-rough discernibility directly inside a differentiable metric space trained via first-order stochastic gradients.
+
+\subsection{Differentiable, Kernel, and Margin-Based Feature Selection}
+Continuous embedded selectors bypass subset enumeration by parameterizing coordinate sparsity gates alongside differentiable risk objectives. Louizos et al.~\cite{louizos2018learning} introduced the stretched Hard-Concrete distribution for $L_0$ neural pruning, allowing expected active gate counts to be differentiated smoothly alongside downstream cross-entropy ($\mathcal{L}_{\mathrm{CE}} + \lambda_0 \mathcal{L}_0$). Yamada et al.~\cite{yamada2020feature} formulated Stochastic Gates (\texttt{STG}) using clipped Gaussian noise regularized directly by Gaussian survival probabilities, while Bal{\i}n et al.~\cite{balin2019concrete} proposed Concrete Autoencoders (\texttt{ConcreteAE}) learning $k$ discrete Gumbel-Softmax selector slots with annealed temperature. To induce structured sparsity without probabilistic gates, Lemhadri et al.~\cite{lemhadri2021lassonet} enforced hierarchical skip-to-hidden norm constraints in \texttt{LassoNet}. Outside neural gating, kernel independence methods such as \texttt{HSIC-Lasso}~\cite{yamada2014high} and block-averaged \texttt{Block HSIC-Lasso}~\cite{climente2019block} recover nonlinear dependencies via positive Lasso regressions over centered feature Gram matrices, whereas Model-X Knockoffs~\cite{barber2015controlling} target finite-sample false discovery control using synthetic null covariates. Fast non-neural baselines include $L_1$-regularized logistic regression (\texttt{L1-LR}), gradient-boosted trees in \texttt{CatBoost}~\cite{prokhorenkova2018catboost} and \texttt{LightGBM}~\cite{ke2017lightgbm}, and greedy information-theoretic filters such as \texttt{mRMR}~\cite{peng2005feature} and \texttt{JMI}~\cite{yang1999data}.
+
+Conceptually, maximizing fuzzy-rough margin $\mu_{\mathrm{in}}(x_i) - \mu_{\mathrm{out}}(x_i)$ over class prototypes also relates to metric-learning selectors such as Large-Margin Nearest Neighbor (\texttt{LMNN})~\cite{weinberger2009distance} and Neighbourhood Components Analysis (\texttt{NCA})~\cite{goldberger2004nca}, yet differs in three concrete respects. First, \texttt{LMNN} optimizes a dense $D \times D$ Mahalanobis matrix ($\mathcal{O}(D^2)$ parameters, intractable past $D \approx 10^4$) without sparsity gating, whereas Diff-FRS-Landmark constrains the metric to an $\mathcal{O}(D)$ diagonal Hard-Concrete gate vector normalized by detached EMA mass $\tilde{\Omega}_t$. Second, \texttt{NCA} and \texttt{LMNN} evaluate pairwise neighborhoods strictly inside each mini-batch, losing opposing boundary structure when batches lack near-boundary negatives in multi-class or imbalanced regimes; our architecture pairs learnable $\ell_\infty$-bounded class centroids with an epoch-isolated FIFO buffer $\tilde{B}_{\mathrm{proto}}$ storing hard boundary queries across batches. Third, \texttt{Diff-FRS-Landmark} retains a calibrated inverse-temperature \L{}ukasiewicz boundary formulation whose standalone objective ($\lambda_{\mathrm{CE}} = 0$) admits metric-selection learning without relying on an MLP classifier head.
+
+% =============================================================================
+\section{Unified Mathematical Framework}
+% =============================================================================
+Let $\mathcal{D}_{\mathrm{train}} = \{(x_i, y_i)\}_{i=1}^{N_{\mathrm{tr}}}$ denote the training partition within a cross-validation fold, where $x_i \in \mathbb{R}^D$ and $y_i \in \{0, \dots, K_c - 1\}$. To guarantee complete statistical isolation, feature moments, prototype initialization, and boundary memory vectors are computed exclusively inside $\mathcal{D}_{\mathrm{train}}$. Figure~\ref{fig:arch} illustrates the complete execution graph.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig1_architecture.pdf}
+\caption{End-to-end execution graph of Diff-FRS-Landmark. Sparse compressed inputs undergo fold-isolated variance damping, Hard-Concrete $L_0$ gating under detached mass scaling $\tilde{\Omega}_t$, bilinear 2D distance expansion without three-dimensional tensors, and $-10^4$-masked LogSumExp fuzzy-rough pooling coupled to $\ell_\infty$-clamped base prototypes and epoch-isolated FIFO memory $\tilde{B}_{\mathrm{proto}}$.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Fold-Isolated Standardization and Variance Damping}
+Within each fold, we compute coordinate means $\mu_{\mathrm{train}} \in \mathbb{R}^D$ and standard deviations $\sigma_{\mathrm{train}} \in \mathbb{R}_+^D$ clamped below at $10^{-4}$. For high-dimensional sparse matrices ($D \ge 10^4$), first and second uncentered moments are accumulated directly in compressed sparse row format without materializing a dense $N_{\mathrm{tr}} \times D$ array. Each mini-batch $X \in \mathbb{R}^{B \times D}$ (converted slice-wise from sparse coordinate representation only at batch granularity) is standardized as $\hat{X} = (X - \mu_{\mathrm{train}}) \oslash \sigma_{\mathrm{train}}$. Inside the prototype distance module, both queries and class prototypes $P_{\mathrm{base}} \in \mathbb{R}^{K_{\mathrm{base}} \times D}$ undergo inverse square-root variance damping:
 \begin{equation}
 \begin{split}
-    D_z^2 = \frac{1}{\Omega_t + \epsilon} \Big[ &(\tilde{X}^2 z) \mathbf{1}_{K_{\text{tot}}}^T + \mathbf{1}_B (\tilde{P}_{\text{all}}^2 z)^T \\
-    &- 2(\tilde{X}\odot\sqrt{z})(\tilde{P}_{\text{all}}\odot\sqrt{z})^T \Big],
+\tilde{X} &= \hat{X} \odot (\sigma_{\mathrm{train}} + \epsilon)^{-1/2}, \\
+\tilde{P}_{\mathrm{base}} &= P_{\mathrm{base}} \odot (\sigma_{\mathrm{train}} + \epsilon)^{-1/2},
 \end{split}
+\label{eq:inv_sqrt}
 \end{equation}
-with RBF affinities $A = \exp(-0.5 \cdot \text{clamp}(D_z^2, 0, \infty))$ and continuous \L{}ukasiewicz lower approximation $\mu_{\underline{B}}(x_i) = \text{clamp}(\mu_{\text{in}}(x_i) - \mu_{\text{out}}(x_i), 0, 1)$ computed via masked LogSumExp over same-class and different-class prototypes.
+with $\epsilon = 10^{-6}$, dampening high-variance nuisance coordinates so squared Euclidean differences stay numerically conditioned across disparate feature scales.
 
-\begin{theorem}[Rademacher Bound via Dudley's Metric Entropy Chaining]
-Let $\mathcal{H}_z = \{x \mapsto \mu_{\underline{B}}(x; z, P_{\text{all}}) \mid \|z\|_0 \le d^*\}$. With probability at least $1-\delta$ over $N$ i.i.d.\ samples:
+\subsection{Hard-Concrete $L_0$ Gates and Detached Mass Scaling}
+Attribute inclusion is parameterized through continuous Hard-Concrete gates~\cite{louizos2018learning} with per-feature log-odds $\log \alpha_j \in \mathbb{R}$ ($\alpha_j > 0$), temperature $\tau = 0.5$, and stretch bounds $(\gamma = -0.1, \zeta = 1.1)$. During training, stochastic gate samples $u \sim \mathcal{U}(0, 1)^D$ yield
 \begin{equation}
-\begin{split}
-    \sup_{z, P} \left| \mathbb{E}[\mu_{\underline{B}}(x)] - \frac{1}{N}\sum_{i=1}^N \mu_{\underline{B}}(x_i) \right| &\le \mathcal{O}\!\left(\frac{L_\beta}{\Omega_{\min}} \sqrt{\frac{d^* \log D}{N}} \log K_{\text{tot}}\right) \\
-    &\quad + \mathcal{O}\!\left(\sqrt{\frac{\log(1/\delta)}{N}}\right).
-\end{split}
+s_j = \sigma\!\left(\frac{\log u_j - \log(1 - u_j) + \log \alpha_j}{\tau}\right), \quad
+z_j = \min\!\big(1, \max(0, s_j(\zeta - \gamma) + \gamma)\big).
+\label{eq:hc_gate}
+\end{equation}
+At evaluation, deterministic gates follow $z_{\mathrm{det}, j} = \mathrm{clip}(\sigma(\log \alpha_j)(\zeta - \gamma) + \gamma, 0, 1)$, naturally thresholding active subsets at $z_{\mathrm{det}, j} > 0.5$ or yielding continuous ranking scores $z_{\mathrm{det}, j} + 10^{-3}\log\alpha_j$ without float saturation ties. Dimension-normalized $L_0$ complexity regularization takes the closed form
+\begin{equation}
+\mathcal{L}_0(\alpha) = \frac{1}{D}\sum_{j=1}^D \sigma\!\left(\log \alpha_j - \tau \log\frac{-\gamma}{\zeta}\right),
+\label{eq:l0_loss}
+\end{equation}
+ensuring that expected open-gate sparsity gradients maintain $\mathcal{O}(1/D)$ scaling commensurate with coordinate distance gradients regardless of ambient feature count $D$.
+
+To keep gated distances invariant to active dimensionality while preserving coordinate gradient monotonicity, we maintain a stop-gradient EMA mass scalar $\tilde{\Omega}_t$ initialized at $\tilde{\Omega}_0 = \sum_{j=1}^D z_{\mathrm{det},j}$ and updated per batch with momentum $\eta = 0.95$:
+\begin{equation}
+\tilde{\Omega}_t = \mathrm{stopgrad}\!\left(\eta \tilde{\Omega}_{t-1} + (1 - \eta) \max\!\Big(\sum_{j=1}^D z_j,\, \Omega_{\min}\Big)\right),
+\label{eq:omega_ema}
+\end{equation}
+where $\Omega_{\min} = 1.0$. Because $\partial \tilde{\Omega}_t / \partial z_j \equiv 0$, backpropagation updates gates purely according to feature separation rather than artificial denominator inflation.
+
+\subsection{2D Matrix-Factorized Sparse Distance Evaluation}
+Let $\mathcal{P} = [\tilde{P}_{\mathrm{base}}; \tilde{B}_{\mathrm{proto}}] \in \mathbb{R}^{K_{\mathrm{tot}} \times D}$ denote the vertical concatenation of $K_{\mathrm{base}} = K_c K_p$ learnable prototypes and up to $M_{\mathrm{buf}}$ cached boundary vectors ($K_{\mathrm{tot}} \le K_{\mathrm{base}} + M_{\mathrm{buf}}$). Base prototypes are initialized inside each fold via class-wise $K$-Means on uniformly subsampled training subsets capped at $2{,}000$ instances per class, keeping initialization time $\mathcal{O}(1)$ in $N_{\mathrm{tr}}$. Let $s = (\sigma_{\mathrm{tr}}\sqrt{\sigma_{\mathrm{tr}} + \epsilon})^{-1}$ and $c = -\mu_{\mathrm{tr}} \odot s$ represent the exact affine standardization and variance-damping coefficients satisfying $\tilde{X} = X_{\mathrm{coo}} \odot s + \mathbf{1}_B c^\top$. Rather than materializing dense $(B, D)$ or $(B, K_{\mathrm{tot}}, D)$ tensors, the weighted squared distance matrix $D_z^2 \in \mathbb{R}^{B \times K_{\mathrm{tot}}}$ evaluates row norms and cross inner products directly over sparse coordinate slices $X_{\mathrm{coo}}$:
+\begin{equation}
+D_z^2(\tilde{X}, \mathcal{P}) = \frac{1}{\tilde{\Omega}_t} \max\!\Big((\tilde{X}^2 z)\mathbf{1}_{K_{\mathrm{tot}}}^\top + \mathbf{1}_B(\mathcal{P}^2 z)^\top - 2(\tilde{X}\odot \sqrt{z})(\mathcal{P}\odot \sqrt{z})^\top,\, 0\Big),
+\label{eq:2d_dist}
+\end{equation}
+where $\tilde{X}^2 z = X_{\mathrm{coo}}^{\odot 2}(z \odot s^2) + X_{\mathrm{coo}}(2 z \odot s \odot c) + \mathbf{1}_B(c^2 \cdot z)$ and $(\tilde{X} \odot \sqrt{z})(\mathcal{P}\odot \sqrt{z})^\top = X_{\mathrm{coo}}(\mathcal{P} \odot (z \odot s))^\top + \mathbf{1}_B((c \odot z)\mathcal{P}^\top)$ execute strictly through sparse-dense matrix products. Analogously, the first hidden layer of the auxiliary MLP operates directly on sparse slices via $X_{\mathrm{coo}}((W_1 \odot z \oslash \sigma_{\mathrm{tr}})^\top) + W_1 ((-\mu_{\mathrm{tr}} \oslash \sigma_{\mathrm{tr}}) \odot z) + b_1$.
+
+\subsection{Adaptive Masked LogSumExp Bounds and Time-Decayed Reservoir Memory}
+In continuous fuzzy-rough sets, crisp equivalence classes are replaced by fuzzy similarity $A_{ik} = \exp(-\frac{1}{2}D_z^2(x_i, p_k))$ coupled via the \L{}ukasiewicz implication. Using binary class-incidence masks $M_{\mathrm{in}}, M_{\mathrm{out}} \in \{0, 1\}^{B \times K_{\mathrm{tot}}}$ marking same-class ($y_{p_k} = y_i$) and opposite-class ($y_{p_k} \neq y_i$) prototypes, each sample dynamically calibrates its inverse temperature $\beta(x_i) \in [\beta_{\min}, \beta_{\max}]$ according to local prototype affinity density $\rho_i = \max_k A_{ik}$ (or predictive softmax certainty):
+\begin{equation}
+\beta(x_i) = \beta_{\min} + (\beta_{\max} - \beta_{\min})\,\rho_i,
+\label{eq:adaptive_beta}
+\end{equation}
+broadening aggregation smoothly on low-density out-of-distribution samples while sharpening boundary focus on in-distribution clusters. Broadcasting $\beta(x_i)$ prior to $-10^4$ masking yields NaN-free LogSumExp bounds:
+\begin{align}
+\mu_{\mathrm{in}}(x_i) &= \frac{1}{\beta(x_i)}\log \sum_{k=1}^{K_{\mathrm{tot}}} \exp\!\Big(\beta(x_i) A_{ik} - 10^4 (1 - M_{\mathrm{in}, ik})\Big), \label{eq:mu_in}\\
+\mu_{\mathrm{out}}(x_i) &= \frac{1}{\beta(x_i)}\log \sum_{k=1}^{K_{\mathrm{tot}}} \exp\!\Big(\beta(x_i) A_{ik} - 10^4 (1 - M_{\mathrm{out}, ik})\Big). \label{eq:mu_out}
+\end{align}
+Whenever a mini-batch lacks matching prototypes under $M_{\mathrm{in}, i}$ or $M_{\mathrm{out}, i}$ ($h_{\mathrm{same}}(i)=0$ or $h_{\mathrm{diff}}(i)=0$), empty-mask rows are explicitly guarded ($\mu_{\mathrm{in}, i} \leftarrow 0$ or $\mu_{\mathrm{out}, i} \leftarrow 0$) so neither $\exp(-10^4)$ sums nor \texttt{NaN} gradients propagate.
+
+For the dynamic boundary buffer $\tilde{B}_{\mathrm{proto}}$ (capacity $M_{\mathrm{buf}}$), hard epoch flushes discard valuable transitional exemplars under streaming distribution drift. Instead, we maintain exponential time-decayed weighted reservoir sampling: each arriving boundary exemplar satisfying $0.001 < \mu_{\mathrm{exact}}(x_i) < 0.999$ receives priority weight $w_i = 1 - |2\mu_{\mathrm{exact}}(x_i) - 1| + \alpha_{\mathrm{res}} r_{\mathrm{CE}, i}$ and log-space A-Res key $\log k_i = \log(u_i) / w_i$ ($u_i \sim \mathcal{U}(0, 1)$). At each decay step with factor $\gamma_{\mathrm{decay}} \in (0, 1]$, buffered weights scale as $w_j \leftarrow \gamma_{\mathrm{decay}} w_j$ ($\log k_j \leftarrow \log k_j / \gamma_{\mathrm{decay}}$), evicting lowest-priority keys whenever $|\tilde{B}_{\mathrm{proto}}| > M_{\mathrm{buf}}$ while holding $\nabla_X \tilde{B}_{\mathrm{proto}} = 0$.
+
+Truncating $\max(0, \mu_{\mathrm{in}}(x_i) - \mu_{\mathrm{out}}(x_i))$ directly in the loss zeroes gradients wherever $\mu_{\mathrm{in}}(x_i) \le \mu_{\mathrm{out}}(x_i)$. We optimize the smooth dead-zone-free objective $\mathcal{L}_{\mathrm{FR}} = 1 - \frac{1}{B}\sum_{i=1}^B \frac{1}{2}(1 + \mu_{\mathrm{in}}(x_i) - \mu_{\mathrm{out}}(x_i))$ paired with optional cross-entropy and $L_0$ sparsity:
+\begin{equation}
+\mathcal{L}_{\mathrm{total}} = \lambda_{\mathrm{CE}}\mathcal{L}_{\mathrm{CE}}(\hat{X} \odot z, y) + \lambda_{\mathrm{FR}}\mathcal{L}_{\mathrm{FR}} + \lambda_0 \mathcal{L}_0(\alpha).
+\label{eq:ltotal}
+\end{equation}
+Base prototypes are projected onto $[-R_p, R_p]^D$ ($R_p = 5.0$) after every optimizer step. Algorithm~\ref{alg:diff_frs} summarizes the streaming epoch update.
+
+\begin{algorithm}[!t]
+\caption{Diff-FRS-Landmark Streaming Sparse COO Optimization}
+\label{alg:diff_frs}
+\begin{algorithmic}[1]
+\REQUIRE Training fold $\mathcal{D}_{\mathrm{train}}$, stats $(\mu_{\mathrm{tr}}, \sigma_{\mathrm{tr}})$, prototype bound $R_p$, decay $\gamma_{\mathrm{decay}}$, adaptive range $[\beta_{\min}, \beta_{\max}]$, weights $(\lambda_{\mathrm{CE}}, \lambda_{\mathrm{FR}}, \lambda_0)$.
+\STATE Fit fold-isolated $K$-Means prototypes $P_{\mathrm{base}}$; initialize empty reservoir $\tilde{B}_{\mathrm{proto}} \leftarrow \emptyset$.
+\FOR{epoch $e = 1, \dots, E$}
+    \STATE Soft-decay reservoir weights $w_j \leftarrow \gamma_{\mathrm{decay}} w_j$ and A-Res keys $\log k_j \leftarrow \log k_j / \gamma_{\mathrm{decay}}$.
+    \FOR{sparse COO mini-batch $(X_{\mathrm{coo}}, y_b)$ from loader}
+        \STATE Sample Hard-Concrete gates $z \in [0, 1]^D$ via~(\ref{eq:hc_gate}); update stop-gradient EMA mass $\tilde{\Omega}_t$ via~(\ref{eq:omega_ema}).
+        \STATE Compute sparse MLP logits (if $\lambda_{\mathrm{CE}} > 0$) without dense $(B, D)$ materialization.
+        \STATE Evaluate sparse-dense 2D distances $D_z^2$ via~(\ref{eq:2d_dist}) and adaptive $\beta(x_i) \in [\beta_{\min}, \beta_{\max}]$ via~(\ref{eq:adaptive_beta}).
+        \STATE Compute empty-safe masked LogSumExp bounds $\mu_{\mathrm{in}}, \mu_{\mathrm{out}}$ via~(\ref{eq:mu_in})--(\ref{eq:mu_out}) and loss $\mathcal{L}_{\mathrm{total}}$ via~(\ref{eq:ltotal}).
+        \STATE Backpropagate and update $(\log\alpha, P_{\mathrm{base}}, \theta_{\mathrm{MLP}})$; clamp $P_{\mathrm{base}} \leftarrow \mathrm{clip}(P_{\mathrm{base}}, -R_p, R_p)$.
+        \STATE For $0.001 < \mu_{\mathrm{exact}} < 0.999$, extract standardized boundary rows, assign $w_i$ and $\log k_i = \log u_i / w_i$, and retain top-$M_{\mathrm{buf}}$ detached reservoir entries.
+    \ENDFOR
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+% =============================================================================
+\section{Theoretical Guarantees and Systems Complexity}
+% =============================================================================
+We establish finite-sample generalization and discretization guarantees over $\ell_\infty$-bounded prototypes, quantify the finite-landmark approximation bias relative to exact sample-level dependency, and prove gradient monotonicity alongside XOR convergence bounds under standalone fuzzy-rough training.
+
+\subsection{Generalization and Finite-Prototype Approximation Bounds}
+Let $\mathcal{H}_{S} = \{x \mapsto \frac{1}{2}(1 + \mu_{\mathrm{in}}(x; z, \mathcal{P}) - \mu_{\mathrm{out}}(x; z, \mathcal{P})) : \mathrm{supp}(z) \subseteq S, |S| \le d^*, \|P_{\mathrm{base}}\|_\infty \le R_p, K_{\mathrm{tot}} \le K_{\mathrm{base}} + M_{\mathrm{buf}}\}$ denote the smooth boundary margin family restricted to at most $d^*$ active coordinates, where damped inputs satisfy $\|\tilde{x}\|_\infty \le R_x$, damped prototypes satisfy $\|\tilde{p}_k\|_\infty \le R_p$ via Algorithm~\ref{alg:diff_frs}, $R_{\max} = \max(R_x, R_p)$, and $\tilde{\Omega}_t \ge \Omega_{\min} \ge 1$. Note that because every exemplar entered into the data-dependent FIFO buffer $\tilde{B}_{\mathrm{proto}}$ also lies inside $[-R_{\max}, R_{\max}]^{d^*}$, the realized parameter pair $(z, \mathcal{P})$ is uniformly contained within the compact product domain $[0, 1]^{d^*} \times [-R_{\max}, R_{\max}]^{K_{\mathrm{tot}} \times d^*}$.
+
+\begin{theorem}[Finite-Sample Rademacher Generalization and Gate Discretization Bound]
+\label{thm:rademacher}
+Assume the $d^*$-sparse parameter space satisfies $(z, \mathcal{P}) \in [0, 1]^{d^*} \times [-R_{\max}, R_{\max}]^{K_{\mathrm{tot}} \times d^*}$. Let empirical boundary risk be $\hat{\mathcal{R}}_N(z, \mathcal{P}) = \frac{1}{N}\sum_{i=1}^N \ell_{\mathrm{FR}}(x_i, y_i; z, \mathcal{P})$ with population risk $\mathcal{R}(z, \mathcal{P}) = \mathbb{E}[\ell_{\mathrm{FR}}(X, Y; z, \mathcal{P})]$. With probability at least $1 - \delta$ over $N$ i.i.d.\ training samples, uniformly over $\mathcal{H}_S$ ($|S| \le d^*$):
+\begin{equation}
+\mathcal{R}(z, \mathcal{P}) - \hat{\mathcal{R}}_N(z, \mathcal{P}) \le \mathcal{O}\!\left(\sqrt{\frac{d^* K_{\mathrm{tot}} \log\!\big(N L_z R_{\max}\big)}{N}}\right) + 3\sqrt{\frac{\ln(2/\delta)}{2N}},
+\label{eq:rad_bound}
+\end{equation}
+where $L_z = \frac{8 R_{\max}^2 d^* + 4 R_{\max} d^*}{\Omega_{\min}}$ bounds the $\ell_\infty$ parameter Lipschitz constant of $\frac{1}{2}(\mu_{\mathrm{in}} - \mu_{\mathrm{out}})$ independently of $\beta$. Moreover, thresholding continuous training gates $z$ to deterministic evaluation gates $z_{\mathrm{det}}$ satisfies
+\begin{equation}
+\big|\hat{\mathcal{R}}_N(z_{\mathrm{det}}, \mathcal{P}) - \hat{\mathcal{R}}_N(z, \mathcal{P})\big| \le \frac{4 R_{\max}^2 d^*}{\Omega_{\min}}\|z_{\mathrm{det}} - z\|_\infty.
+\label{eq:disc_gap}
 \end{equation}
 \end{theorem}
 
-\begin{theorem}[Subspace-Conditioned Gate Monotonicity]
-Under the detached EMA normalizer $\Omega_t$ ($\partial \Omega_t / \partial z_j \equiv 0$), for any epistatic or XOR-coupled feature $j^*$ whose joint subspace update $\Delta S$ reduces boundary discernibility error ($\mathbb{E}_{x_i \in U_{\text{bound}}}[\partial D_z^2 / \partial z_{j^*} + \sum_{k \in \Delta S} \partial D_z^2 / \partial z_k] < 0$), gradient descent satisfies $\mathbb{E}_{x_i \in U_{\text{bound}}}[\partial \mathcal{L}_{\text{FR}} / \partial \theta_{j^*}] < 0$, driving $\mathbb{E}[z_{j^*}] \to 1$.
+\begin{IEEEproof}
+Because $z \in [0, 1]^{d^*}$ and $\|\tilde{x}_S\|_\infty, \|\tilde{p}_{k,S}\|_\infty \le R_{\max}$, each squared coordinate difference is bounded by $4 R_{\max}^2$. For any two parameter pairs $(z, \mathcal{P})$ and $(z', \mathcal{P}')$, perturbing $D_z^2(x, p_k)$ yields $|D_z^2(x, p_k) - D_{z'}^2(x, p_k')| \le \frac{8 R_{\max}^2 d^*}{\Omega_{\min}}\|z - z'\|_\infty + \frac{4 R_{\max} d^*}{\Omega_{\min}}\|p_k - p_k'\|_\infty$. For any $u \in \mathbb{R}_{\ge 0}^{K}$, the scaled smooth minimum $g_\beta(u) = -\frac{1}{\beta}\log\sum_{k=1}^K \exp(-\beta u_k)$ has partial derivatives $\partial g_\beta / \partial u_k \in [0, 1]$ summing to unity, making $g_\beta$ strictly $1$-Lipschitz in $\|u\|_\infty$ for every $\beta > 0$. Because $\exp(-g_\beta(\cdot))$ is $1$-Lipschitz on $(-\infty, 0]$, composing across $\mu_{\mathrm{in}}$ and $\mu_{\mathrm{out}}$ gives global parameter Lipschitz constant $L_z \le \frac{8 R_{\max}^2 d^* + 4 R_{\max} d^*}{\Omega_{\min}}$. An $\epsilon'$-net in $\ell_\infty$ over $[0, 1]^{d^*} \times [-R_{\max}, R_{\max}]^{K_{\mathrm{tot}} \times d^*}$ (which encloses every realized $\tilde{B}_{\mathrm{proto}}$ subset) has cardinality $\mathcal{N}_\infty(\epsilon', \mathcal{H}_S) \le \big(\frac{2 L_z R_{\max}}{\epsilon'}\big)^{(K_{\mathrm{tot}} + 1) d^*}$, so $\log \mathcal{N}_\infty(\epsilon', \mathcal{H}_S) = \mathcal{O}\!\big(d^* K_{\mathrm{tot}} \log(\frac{L_z R_{\max}}{\epsilon'})\big)$. Applying Dudley's metric entropy chaining integral~\cite{dudley1967sizes} at $\alpha = N^{-1/2}$, alongside symmetrization and McDiarmid's bounded-difference inequality~\cite{bartlett2002rademacher} on $\ell_{\mathrm{FR}} \in [0, 1]$, establishes~(\ref{eq:rad_bound}). Evaluating the same $z$-perturbation bound at $\mathcal{P}' = \mathcal{P}$ and $(z_{\mathrm{det}}, z)$ proves~(\ref{eq:disc_gap}).
+\end{IEEEproof}
+
+\begin{theorem}[Finite-Prototype Boundary Approximation Bound]
+\label{thm:approx}
+Let $\mu_{\underline{B}}^{\mathrm{exact}}(x) = \inf_{y_j \neq y(x)} \big(1 - \exp(-D_z^2(x, x_j))\big)$ denote the population-exact \L{}ukasiewicz lower approximation computed over all $N$ training instances $\mathcal{D}_{\mathrm{train}}$, and let $\mu_{\underline{B}}^{\mathrm{proto}}(x) = 1 - \mu_{\mathrm{out}}(x)$ denote the prototype LogSumExp lower bound using $K_{\mathrm{tot}}$ landmarks whose class-conditioned quantization radius satisfies $\max_{x_j \in \mathcal{D}_{\mathrm{train}}} \min_{p_k : y_{p_k}=y_j} \frac{1}{\sqrt{\tilde{\Omega}_t}}\|(x_j - p_k) \odot z\|_2 \le \epsilon_P$. Then for every query $x$,
+\begin{equation}
+\big|\mu_{\underline{B}}^{\mathrm{proto}}(x) - \mu_{\underline{B}}^{\mathrm{exact}}(x)\big| \le \sqrt{\frac{2}{e}}\,\epsilon_P + \frac{\ln K_{\mathrm{tot}}}{\beta}.
+\label{eq:approx_bound}
+\end{equation}
 \end{theorem}
 
-\section{Experimental Results (10-Fold Nested CV)}
-All standardization, $K$-Means base prototypes, and boundary buffers (\texttt{reset\_epoch\_boundary\_buffer()}) are isolated strictly inside each training fold of a 10-fold stratified CV pipeline, with matched cardinality budgets $k = |S^*|$ passed to \texttt{STG}, \texttt{LassoNet}, \texttt{mRMR}, and \texttt{JMI}. Table~\ref{tab:main_bench} reports downstream Random Forest, Linear SVM, and HistGB accuracy alongside Kuncheva stability ($I_K$). On Madelon (XOR-coupled parity), discrete \texttt{NSB-FSA v2} collapses to $54.00\%$ RF ($I_K=0.0010$), whereas \textbf{Diff-FRS-Landmark} achieves $86.83\%$ RF and $I_K = 0.7557$, empirically validating \textit{Theorem~2}. Across all benchmarks, omnibus Friedman testing on Kuncheva stability yields $\chi^2_F = 15.107$ ($p = 0.0194$, Fig.~\ref{fig:cd}), placing \textbf{Diff-FRS-Landmark} in the top stability tier (rank $2.25$, behind \texttt{JMI} $2.00$ and ahead of \texttt{LassoNet} $3.50$, \texttt{STG} $3.75$, \texttt{NSB-FSA v2} $6.00$, and \texttt{MOEA/D-FRFS} $6.50$). Fig.~\ref{fig:pareto} confirms that \textbf{Diff-FRS-Landmark} occupies the upper-left high-stability, sparse sweet spot. On $D=100{,}000$ sparse 20Newsgroups text (Table~\ref{tab:hd_100k}), 2D matrix factorization trains in $4.51\text{ s/epoch}$ with $1{,}113.2\text{ MB}$ host peak memory and $<75\text{ MB}$ intermediate VRAM.
+\begin{IEEEproof}
+Let $x_{j^*}$ attain $\max_{y_j \neq y(x)} \exp(-D_z^2(x, x_j))$ and $p_{k^*}$ be its nearest same-class landmark within normalized $\ell_2$ radius $\epsilon_P$. By the triangle inequality, $|D_z(x, p_{k^*}) - D_z(x, x_{j^*})| \le \epsilon_P$. Since $f(t) = \exp(-t^2)$ on $[0, \infty)$ attains maximum derivative magnitude $|f'(1/\sqrt{2})| = \sqrt{2/e} < 1$, $|\max_{p_k \notin C_x}\exp(-D_z^2(x, p_k)) - \max_{x_j \notin C_x}\exp(-D_z^2(x, x_j))| \le \sqrt{2/e}\,\epsilon_P$. Adding the LogSumExp smoothing gap $|\frac{1}{\beta}\log\sum_{k=1}^{K_{\mathrm{out}}} e^{-\beta d_k^2} - (-\min_k d_k^2)| \le \frac{\ln K_{\mathrm{tot}}}{\beta}$ establishes~(\ref{eq:approx_bound}).
+\end{IEEEproof}
 
-\begin{table}[htbp]
-\caption{Main Benchmark Results (10-Fold Nested CV, Matched Budget $k=|S^*|$)}
-\label{tab:main_bench}
+Theorem~\ref{thm:approx} explains why combining learned centroids with boundary FIFO exemplars tightens approximation fidelity: caching hard boundary instances directly shrinks $\epsilon_P$ near decision margins without incurring $\mathcal{O}(N)$ all-pairs distance scaling.
+
+\subsection{Gradient Monotonicity and Standalone XOR Convergence}
+We next verify why detaching $\tilde{\Omega}_t$ is necessary for unbiased coordinate gradients and establish convergence on continuous epistatic XOR parity from symmetric gate initialization without MLP supervision ($\lambda_{\mathrm{CE}} = 0$).
+
+\begin{theorem}[Detached Mass Monotonicity and Standalone XOR Recovery Window]
+\label{thm:monotonicity}
+Let $\Delta_{ikj}^2 = (\tilde{x}_{ij} - \tilde{p}_{kj})^2$ denote the squared difference at coordinate $j$.
+\begin{enumerate}
+\item[(a)] Under live mass normalization $\Omega(z) = \sum_{l=1}^D z_l + \epsilon$, the partial derivative satisfies
+\begin{equation}
+\frac{\partial D_z^2(x_i, p_k)}{\partial z_j}\Big|_{\mathrm{live}} = \frac{2 z_j \Delta_{ikj}^2 - D_z^2(x_i, p_k)}{\Omega(z)},
+\label{eq:live_bias}
+\end{equation}
+which becomes strictly negative whenever $2 z_j \Delta_{ikj}^2 < D_z^2(x_i, p_k)$ (violating distance monotonicity near small $z_j$ and rewarding opening uninformative gates that lower $\mathcal{L}_{\mathrm{FR}}$ via larger $\Omega(z)$). Detaching $\tilde{\Omega}_t$ yields $\frac{\partial D_z^2(x_i, p_k)}{\partial z_j} = \frac{2 z_j \Delta_{ikj}^2}{\tilde{\Omega}_t} \ge 0$ strictly everywhere.
+\item[(b)] Consider the $D$-dimensional continuous XOR distribution $X \sim \mathcal{N}(0, I_D)$ with $Y = \mathbb{I}(X_0 X_1 > 0)$, four quadrant class prototypes $\{(\pm c, \pm c, 0, \dots, 0)\}$ ($c > 0$), and symmetric gate initialization $\alpha_j = \alpha_0$ ($z_j = z^{(0)} \in (0, 1)$, $r = (z^{(0)})^2 / \tilde{\Omega}_t \ll 1$). Under standalone training ($\lambda_{\mathrm{CE}} = 0$) with detached $\tilde{\Omega}_t$, expected gradients satisfy $\mathbb{E}[\partial \mathcal{L}_{\mathrm{FR}} / \partial \log \alpha_j] > 0$ strictly for all noise coordinates $j \ge 2$, while $\mathbb{E}[\partial \mathcal{L}_{\mathrm{FR}} / \partial \log \alpha_j] = -\eta_{\mathrm{XOR}}(\beta, c, \tilde{\Omega}_t) < 0$ for $j \in \{0, 1\}$ when $\beta \ge 1$ and $r$ is below the saturation radius. Consequently, for sparsity weights satisfying
+\begin{equation}
+0 < \lambda_0 < \lambda_{\max} = \frac{D \cdot \eta_{\mathrm{XOR}}(\beta, c, \tilde{\Omega}_t)}{\kappa_0},
+\label{eq:xor_window}
+\end{equation}
+where $\kappa_0 = \partial p_{\mathrm{open}, j} / \partial \log \alpha_j > 0$, expected gradient descent drives noise gates $z_{j \ge 2} \to 0$ and XOR gates $(z_0, z_1) \to (1, 1)$. Finite-sample variance $\delta_{\mathrm{emp}}$ across $N_{\mathrm{tr}}$ draws shifts the practical lower bound to a two-sided window $(\lambda_{\min}, \lambda_{\max})$ with $\lambda_{\min} \propto D \cdot \delta_{\mathrm{emp}}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Differentiating $D_z^2(x_i, p_k) = (\sum_l z_l^2 \Delta_{ikl}^2)/\Omega(z)$ via the quotient rule gives~(\ref{eq:live_bias}); setting $\partial \tilde{\Omega}_t / \partial z_j \equiv 0$ leaves only $2 z_j \Delta_{ikj}^2 / \tilde{\Omega}_t \ge 0$. For Part~(b), let $w_{ik}^+$ and $w_{ik}^-$ denote the LogSumExp softmax attention weights entering $\mu_{\mathrm{in}}$ and $\mu_{\mathrm{out}}$. Differentiating~(\ref{eq:lfr}) with detached $\tilde{\Omega}_t$ yields
+\begin{equation}
+\frac{\partial \mathcal{L}_{\mathrm{FR}}}{\partial z_j} = \frac{z_j}{\tilde{\Omega}_t}\left(\sum_{k \in C_{y_i}} \mu_{\mathrm{in}}(x_i) w_{ik}^+ \Delta_{ikj}^2 - \sum_{k \notin C_{y_i}} \mu_{\mathrm{out}}(x_i) w_{ik}^- \Delta_{ikj}^2\right).
+\label{eq:fr_grad_general}
+\end{equation}
+For any nuisance coordinate $j \ge 2$, prototypes vanish ($\tilde{p}_{kj} = 0$), so $\Delta_{ikj}^2 = X_{ij}^2$ uniformly across all $k$. Writing the shared noise penalty $\xi_i = \frac{1}{\tilde{\Omega}_t}\sum_{l \ge 2} z_l^2 X_{il}^2$ factors $\mu_{\mathrm{in}}(x_i) = e^{-\xi_i}\tilde{\mu}_{\mathrm{in}}(X_{i0}, X_{i1})$ and $\mu_{\mathrm{out}}(x_i) = e^{-\xi_i}\tilde{\mu}_{\mathrm{out}}(X_{i0}, X_{i1})$. Because same-class quadrant prototypes strictly minimize $|X_0 \pm c|^2 + |X_1 \pm c|^2$ relative to opposite-class prototypes wherever $X_0 X_1 \neq 0$, we have $\tilde{\mu}_{\mathrm{in}} > \tilde{\mu}_{\mathrm{out}}$ almost everywhere, and by independence of $X_{ij}$:
+\[
+\mathbb{E}\!\left[\frac{\partial \ell_{\mathrm{FR}}}{\partial z_j}\right] = \frac{z_j}{\tilde{\Omega}_t}\mathbb{E}[X_{ij}^2 e^{-\xi_i}]\,\mathbb{E}[\tilde{\mu}_{\mathrm{in}} - \tilde{\mu}_{\mathrm{out}}] > 0, \quad \forall j \ge 2.
+\]
+Hence both fuzzy-rough loss and normalized $L_0$ sparsity push noise gates downward. Conversely, examine XOR coordinate $j=0$ (and symmetrically $j=1$) on quadrant $(+,+)$ with $\beta \gg 1$ concentrating weights on the nearest prototypes. On the half-space $|X_0| < |X_1|$, the nearest opposite-class prototype is $(-c, +c)$, giving $\Delta_{\mathrm{out}, 0}^2 = (|X_0| + c)^2$ against $\Delta_{\mathrm{in}, 0}^2 = (|X_0| - c)^2$ and $\mu_{\mathrm{out}} / \mu_{\mathrm{in}} = \exp(-4 c |X_0| r) = 1 - \mathcal{O}(r)$, so the bracket in~(\ref{eq:fr_grad_general}) evaluates to $-4c|X_0|\tilde{\mu}_{\mathrm{in}} + \mathcal{O}(r) < 0$. On the complementary half-space $|X_0| > |X_1|$, both nearest prototypes share coordinate $+c$, yielding positive residual $(\tilde{\mu}_{\mathrm{in}} - \tilde{\mu}_{\mathrm{out}})(|X_0|-c)^2 = \mathcal{O}(r)$. Taking expectations over symmetric $(X_0, X_1)$ gives $\mathbb{E}[\partial \ell_{\mathrm{FR}}/\partial z_0] = -\frac{z_0}{\tilde{\Omega}_t}\mathbb{E}[e^{-\xi}] (2c\,\mathbb{E}[|X_0|\mathbb{I}(|X_0|<|X_1|)\tilde{\mu}_{\mathrm{in}}] - \mathcal{O}(r)) < 0$. Since $\partial z_j / \partial \log\alpha_j > 0$ on $(0, 1)$, condition~(\ref{eq:xor_window}) guarantees strictly negative drift on $(z_0, z_1)$ alongside strictly positive pruning drift on $z_{j\ge 2}$.
+\end{IEEEproof}
+
+\subsection{Empirical Verification of Theorems 1--3}
+Before presenting downstream benchmarks, we isolate and test Theorems~1--3 directly on real sensor data (\texttt{HAR}) and synthetic $D$-dimensional XOR distributions ($N=800$--$1{,}000$, five seeds each). On \texttt{HAR}, removing the explicit $\ell_\infty$ prototype clamp causes unconstrained base centroids to drift from $5.0$ up to $\max_k \|p_k\|_\infty = 9.405$ within $25$ epochs, whereas Algorithm~\ref{alg:diff_frs} locks peak centroid norm strictly at $5.000$. Across $\beta \in \{2, 5, 10, 20, 40\}$, the empirical discretization gap $|\hat{\mathcal{R}}_N(z) - \hat{\mathcal{R}}_N(z_{\mathrm{det}})|$ remains tightly bounded between $0.0036 \pm 0.0023$ and $0.0059 \pm 0.0044$. Figure~\ref{fig:theory}(a) tracks normalized covering radius $\epsilon_P$ and exact boundary approximation mean absolute error (MAE) against landmark count $K_p \in \{2, 5, 10, 25, 50\}$: increasing $K_p$ reduces $\epsilon_P$ monotonically from $1.364$ to $0.722$, while appending $M_{\mathrm{buf}} = 100$ boundary exemplars further compresses $\epsilon_P$ to $0.660$ and holds approximation error $|\mu^{\mathrm{proto}} - \mu^{\mathrm{exact}}|$ below $0.0363$.
+
+\begin{figure*}[!t]
 \centering
+\includegraphics[width=0.96\textwidth]{figures/fig2_theory_verify.pdf}
+\caption{Empirical verification of Theorems~1--3. (a) Monotonic reduction in prototype covering radius $\epsilon_P$ with increasing $K_p$ and boundary memory $M_{\mathrm{buf}}=100$ alongside bounded lower-approximation MAE on \texttt{HAR}. (b) Standalone fuzzy-rough ($\lambda_{\mathrm{CE}}=0$) gate convergence across normalized sparsity weight $\lambda_0$, exposing the two-sided exact XOR recovery window $(\lambda_{\min}, \lambda_{\max})$ at $D=100$.}
+\label{fig:theory}
+\end{figure*}
+
+Figure~\ref{fig:theory}(b) tests Theorem~\ref{thm:monotonicity} under purely standalone optimization ($\lambda_{\mathrm{CE}} = 0$). Across five seeds on $20$-dimensional XOR ($18$ Gaussian distractors), detaching $\tilde{\Omega}_t$ reduces early batch-to-batch noise gradient variance by $4$--$5\times$ compared to live normalization ($1.0 \times 10^{-6}$ vs.\ $4.0 \times 10^{-6}$ at $z^{(0)} = 0.5$, and $1.0 \times 10^{-6}$ vs.\ $5.0 \times 10^{-6}$ at $z^{(0)} = 0.25$). Sweeping $\lambda_0$ confirms the predicted phase transitions cleanly: at $D = 20$, standalone \texttt{Diff-FRS-Landmark} recovers the exact minimal subset $\{0, 1\}$ across $\lambda_0 \in [0, 0.15]$ before collapsing above $0.20$; at $D = 100$, finite-sample noise asymmetry leaves one spurious distractor ($k=3$) below $\lambda_0 \le 0.005$, isolates $\{0, 1\}$ exactly within $\lambda_0 \in [0.010, 0.020]$, and prunes signal gates for $\lambda_0 \ge 0.050$.
+
+\subsection{Asymptotic Complexity and Memory Scaling}
+Table~\ref{tab:complexity} contrasts computational time and working memory across fuzzy-rough, evolutionary, kernel, and neural feature selectors. Discrete and granular FRFS pipelines~\cite{wang2007feature,kumar2024hybrid,sowkuntla2025parallel,aadarsh2025hyperbox} require either full-universe sorting or explicit hyperbox/discernibility evaluation scales bounded by $N^2$ or cluster MapReduce shuffles. Exact \texttt{HSIC-Lasso} materializes $\mathcal{O}(N^2 D)$ kernel Gram entries, motivating block subsampling ($B_H=64$, pre-screened to $P \le 1{,}200$ coordinates)~\cite{climente2019block}. Within Diff-FRS-Landmark, fold-isolated $K$-Means fits $K_p$ clusters on uniformly subsampled subsets capped at $2{,}000$ instances per class, costing $\mathcal{O}(I \cdot K_{\mathrm{base}} \cdot \min(N_{\mathrm{tr}}, 2000 K_c) \cdot D)$ once prior to training—constant with respect to massive $N_{\mathrm{tr}}$. Per training mini-batch, our sparse COO pipeline executes standardized affine shifts and cross inner products via sparse-dense matrix multiplication without densifying $(B, D)$ arrays, lowering working intermediates from $\mathcal{O}(BD + K_{\mathrm{tot}}D)$ ($71.25\text{ MB}$ dense-slice 2D) to $\mathcal{O}(\mathrm{nnz}_B + K_{\mathrm{tot}}D + B K_{\mathrm{tot}})$ ($46.70\text{ MB}$ saved autograd intermediates at $D=100{,}000$, vs.\ $2{,}560.0\text{ MB}$ for 3D broadcasting). Figure~\ref{fig:vram} charts theoretical distance allocation growth across $D \in [10^3, 10^5]$.
+
+\begin{table}[!t]
+\centering
+\caption{Asymptotic Complexity and Memory Regimes Across Selectors}
+\label{tab:complexity}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}llcccccc@{}}
+\begin{tabular}{@{}llll@{}}
 \toprule
-\textbf{Dataset} & \textbf{Method} & $|S^*|$ & \textbf{Time (ms)} & $I_K$ & \textbf{RF (\%)} & \textbf{SVM (\%)} & \textbf{HGB (\%)} \\
+\textbf{Method} & \textbf{Core Time Complexity} & \textbf{Peak Working Memory} & \textbf{Scale Bottleneck} \\
 \midrule
-\multirow{5}{*}{Wine}
- & \texttt{mRMR} / \texttt{JMI} & 9.1 & 377 / 340 & 0.851 / \textbf{0.915} & \textbf{98.33} & 97.78 & \textbf{96.67} \\
- & \texttt{STG} / \texttt{LassoNet} & 9.1 & 76 / 79 & 0.673 / 0.702 & \textbf{98.33} / 97.78 & \textbf{98.89} / 97.78 & 96.11 / \textbf{96.67} \\
- & \texttt{NSB-FSA v2} & 5.8 & \textbf{30.6} & 0.035 & 97.19 & 96.11 & 95.49 \\
- & \texttt{MOEA/D-FRFS} & 10.3 & 22.0 & 0.350 & 97.78 & 98.30 & \textbf{97.22} \\
- & \textbf{Diff-FRS-Landmark} & 9.1 & 504.8 & 0.779 & 97.78 & 98.33 & \textbf{96.67} \\
-\midrule
-\multirow{5}{*}{Breast C.}
- & \texttt{mRMR} / \texttt{JMI} & 3.6 & 265 / 252 & 0.465 / \textbf{0.683} & 94.56 / 93.50 & \textbf{96.49} / 94.74 & 93.86 / 93.68 \\
- & \texttt{STG} / \texttt{LassoNet} & 3.6 & 79 / 83 & 0.426 / 0.341 & 91.02 / 92.62 & 92.61 / 93.85 & 91.73 / 92.09 \\
- & \texttt{NSB-FSA v2} & 8.2 & 92.7 & 0.023 & \textbf{95.09} & \textbf{96.49} & 94.39 \\
- & \texttt{MOEA/D-FRFS} & 5.0 & \textbf{19.5} & 0.049 & 94.56 & 94.73 & 94.56 \\
- & \textbf{Diff-FRS-Landmark} & \textbf{3.6} & 1456.4 & 0.507 & 94.74 & 94.56 & \textbf{95.08} \\
-\midrule
-\multirow{5}{*}{SPECT}
- & \texttt{mRMR} / \texttt{JMI} & 3.1 & 186 / 169 & 0.326 / 0.374 & 78.29 / 78.68 & 79.42 / 79.42 & 78.68 / 78.30 \\
- & \texttt{STG} / \texttt{LassoNet} & 3.1 & 83 / 82 & 0.806 / 0.612 & 78.68 / 79.42 & 78.68 / 79.42 & 78.68 / 79.42 \\
- & \texttt{NSB-FSA v2} & 15.9 & 36.9 & 0.533 & 81.31 & \textbf{82.81} & 79.80 \\
- & \texttt{MOEA/D-FRFS} & 4.5 & \textbf{17.3} & 0.128 & \textbf{82.08} & 80.54 & \textbf{81.71} \\
- & \textbf{Diff-FRS-Landmark} & \textbf{3.1} & 800.8 & \textbf{0.816} & 78.29 & 78.29 & 78.29 \\
-\midrule
-\multirow{5}{*}{Madelon}
- & \texttt{mRMR} / \texttt{JMI} & 5.5 & 6091 / 5799 & 0.398 / \textbf{0.989} & 80.67 / 86.50 & 80.50 / 85.17 & 79.33 / \textbf{87.83} \\
- & \texttt{STG} / \texttt{LassoNet} & 5.5 & 117 / 121 & 0.687 / 0.912 & \textbf{87.50} / 87.17 & 85.33 / 85.33 & 87.33 / 87.00 \\
- & \texttt{NSB-FSA v2} & 9.2 & 103.6 & 0.001 & 54.00 & 56.33 & 56.67 \\
- & \texttt{MOEA/D-FRFS} & 7.9 & \textbf{79.5} & -0.008 & 52.50 & 55.00 & 53.50 \\
- & \textbf{Diff-FRS-Landmark} & \textbf{5.5} & 1847.2 & 0.756 & 86.83 & \textbf{85.67} & 86.50 \\
+Exact FRFS~\cite{jensen2004semantics} & $\mathcal{O}(N^2 D |R|)$ & $\mathcal{O}(N^2)$ & Quadratic in $N$ \\
+FMMNN-FRFS~\cite{kumar2024hybrid,aadarsh2025hyperbox} & $\mathcal{O}(N H D + H^2 |R|)$ & $\mathcal{O}(H D + H^2)$ & Hyperbox count $H$ \\
+MR-FDM~\cite{sowkuntla2025parallel} & MapReduce $\mathcal{O}(N^2 D / P_{\mathrm{node}})$ & Cluster shuffle & Disk/network I/O \\
+3D Diff-FRS (naive) & $\mathcal{O}(E N K_{\mathrm{tot}} D)$ & $\mathcal{O}(B K_{\mathrm{tot}} D)$ & $2.56\text{ GB}$ at $100\text{k}$ \\
+Block HSIC~\cite{climente2019block} & $\mathcal{O}(M B_H^2 P + \text{Lasso})$ & $\mathcal{O}(M B_H^2 P)$ & High-$D$ screening $P$ \\
+\texttt{STG} / \texttt{LassoNet}~\cite{yamada2020feature,lemhadri2021lassonet} & $\mathcal{O}(E N h D)$ & $\mathcal{O}(B D + h D)$ & Dense $(B,D)$ + width $h$ \\
+\texttt{ConcreteAE}~\cite{balin2019concrete} & $\mathcal{O}(E N k D)$ & $\mathcal{O}(B D + k D)$ & Slot count $k$ \\
+\textbf{Diff-FRS-Landmark} & $\mathcal{O}(E N_{\mathrm{sub}}(K_{\mathrm{tot}}\mathrm{nnz}_B/B + hD))$ & $\mathcal{O}(\mathrm{nnz}_B + (K_{\mathrm{tot}}+h)D)$ & Linear in $(D, \mathrm{nnz}_B)$ \\
 \bottomrule
-\end{tabular}%
-}
+\end{tabular}}
 \end{table}
 
-\begin{table}[htbp]
-\caption{High-Dimensional Sparse Scaling on 20Newsgroups ($2{,}266 \times 100{,}000$, $B=128$)}
-\label{tab:hd_100k}
+\begin{figure}[!t]
 \centering
+\includegraphics[width=0.95\columnwidth]{figures/fig3_memory_scaling.pdf}
+\caption{Intermediate distance tensor allocation from $D = 10^3$ to $D = 10^5$ ($K_{\mathrm{tot}} = 50$). Bilinear 2D matrix factorization avoids allocating $(B, K_{\mathrm{tot}}, D)$ buffers, cutting forward memory from $2{,}560.0\text{ MB}$ to $71.25\text{ MB}$ at $B=128$.}
+\label{fig:vram}
+\end{figure}
+
+% =============================================================================
+\section{Experimental Setup and Empirical Evaluation}
+% =============================================================================
+\subsection{Benchmarks, Regime Descriptors, and Evaluation Protocol}
+We evaluate Diff-FRS-Landmark against $10$ representative feature selection baselines across $11$ genuine benchmarks spanning five statistical data regimes summarized in Table~\ref{tab:descriptors}. Rather than relying on low-dimensional toy tables, the benchmark suite covers massive-sample classification (\texttt{Covertype} at $N=581{,}012$, class imbalance $103.13\times$; \texttt{KDDCup99} at $N=494{,}021$), dense multi-class sensor and speech manifolds (\texttt{HAR}, \texttt{ISOLET}), high-dimensional continuous and high-noise parity problems (\texttt{Gisette}, continuous \texttt{Madelon-UCI}, HDLSS proteomics \texttt{Arcene} at $D/N = 50.0$), and sparse binary text corpora ranging from $D=5{,}000$ to $D=100{,}000$ (\texttt{20News-Sci}, \texttt{20News-Comp}, \texttt{20News-Pol}, and \texttt{20News-Multi-100k}). Table~\ref{tab:descriptors} characterizes each dataset through domain-agnostic structural metrics—feature-to-sample aspect ratio $D/N$, class count $K_c$, majority-to-minority imbalance ratio, exact zero sparsity, log-scale feature standard-deviation condition index $\log_{10}(\sigma_{\max}/\sigma_{\min})$, and top-10 mutual information energy fraction.
+
+\begin{table}[!t]
+\centering
+\caption{Benchmark Suite Summary and Domain-Agnostic Statistical Descriptors}
+\label{tab:descriptors}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lcccc@{}}
+\begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-\textbf{Formulation / Metric} & \textbf{Sec / Epoch} & \textbf{Peak Memory} & $|S^*|$ & \textbf{LR Acc (\%)} \\
+\textbf{Dataset} & \textbf{$N$} & \textbf{$D$} & \textbf{$K_c$} & \textbf{Imb.} & \textbf{Zero \%} & \textbf{$\log_{10}\kappa_\sigma$} & \textbf{MI$_{10}$} \\
 \midrule
-Unfactorized 3D Broadcast (Theor.) & -- & $>2{,}560\text{ MB}$ (VRAM) & -- & -- \\
-\textbf{Diff-FRS-Landmark (2D Factored)} & \textbf{4.51 s} & \textbf{1,113.2 MB} (Host) / $<75\text{ MB}$ (VRAM) & 5,000 & 76.65 \\
+\texttt{Covertype} & 581,012 & 54 & 7 & 103.13 & 78.0 & 5.00 & 0.658 \\
+\texttt{KDDCup99} & 494,021 & 41 & 2 & 4.08 & 70.9 & 5.38 & 0.759 \\
+\texttt{HAR} & 10,299 & 561 & 6 & 1.38 & 0.0 & 1.25 & 0.029 \\
+\texttt{ISOLET} & 7,797 & 617 & 26 & 1.01 & 0.4 & 1.24 & 0.041 \\
+\texttt{Gisette} & 7,000 & 5,000 & 2 & 1.00 & 87.0 & 2.07 & 0.044 \\
+\texttt{Madelon-UCI} & 2,000 & 500 & 2 & 1.00 & 0.0 & 2.36 & 0.122 \\
+\texttt{Arcene} & 200 & 10,000 & 2 & 1.27 & 52.3 & 0.83 & 0.028 \\
+\texttt{20News-Sci} & 2,373 & 5,000 & 4 & 1.01 & 98.9 & 0.93 & 0.024 \\
+\texttt{20News-Comp} & 2,936 & 5,000 & 5 & 1.03 & 99.2 & 0.96 & 0.017 \\
+\texttt{20News-Pol} & 1,575 & 10,000 & 3 & 1.21 & 99.2 & 1.04 & 0.049 \\
+\texttt{20News-Multi-100k} & 2,266 & 100,000 & 4 & 1.25 & 99.9 & 1.31 & 0.053 \\
 \bottomrule
-\end{tabular}%
-}
+\end{tabular}}
 \end{table}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\columnwidth]{figures/diff_frs_cd_diagram.png}
-\caption{Nemenyi Critical Difference ($\text{CD}_{0.05} = 4.505$) across 7 methods for RF accuracy (left, $p=0.9998$) and Kuncheva stability (right, $p=0.0194$).}
-\label{fig:cd}
-\end{figure}
+All experiments follow a five-fold stratified outer cross-validation protocol paired with three-fold inner validation strictly isolated within each outer training partition $\mathcal{D}_{\mathrm{train}}$. Neither test folds nor downstream evaluators influence fold standardization, $K$-Means initialization, or selector hyperparameter choice. Within every outer fold, parametric selectors search compact candidate grids over the inner training splits using a fast LightGBM proxy at $k=20$ before refitting the selected configuration on full $\mathcal{D}_{\mathrm{train}}$: Joint Diff-FRS-Landmark ($\lambda_{\mathrm{CE}}=\lambda_{\mathrm{FR}}=1.0$) searches $(\lambda_0, \beta) \in \{(0.05, 10), (0.25, 12), (1.0, 15)\}$; Standalone Diff-FRS ($\lambda_{\mathrm{CE}}=0$) searches $(\lambda_0, \beta) \in \{(0.005, 10), (0.02, 12), (0.08, 15)\}$; Hard-Concrete \texttt{CE+$L_0$} ($\lambda_{\mathrm{FR}}=0$, corresponding directly to Louizos et al.~\cite{louizos2018learning}) searches $\lambda_0 \in \{0.05, 0.25, 1.0\}$; \texttt{STG}~\cite{yamada2020feature} searches $\lambda \in \{0.02, 0.1, 0.5\}$; \texttt{LassoNet}~\cite{lemhadri2021lassonet} searches $\lambda \in \{0.01, 0.05, 0.2\}$; and \texttt{L1-LR} searches $C \in \{0.1, 0.5, 2.0\}$. Remaining comparators are \texttt{ConcreteAE}~\cite{balin2019concrete} ($50$ selector slots with annealed Gumbel-Softmax temperature $\tau: 5.0 \to 0.25$), \texttt{Block-HSIC}~\cite{climente2019block} ($B_H=64$, variance-screened top $1{,}200$ coordinates when $D > 1{,}200$), \texttt{CatBoost}~\cite{prokhorenkova2018catboost}, \texttt{LightGBM}~\cite{ke2017lightgbm}, and Mutual Information / sparse $\chi^2$ (\texttt{MI}).
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\columnwidth]{figures/diff_frs_pareto_stability.png}
-\caption{Kuncheva stability ($I_K$) vs. sparsity ratio ($|S^*|/D$) across 10-fold nested CV.}
-\label{fig:pareto}
-\end{figure}
+To eliminate evaluator regularization confounders and subset-size bias, all selectors are compared at matched cardinality $k = 20$ across the $10$ core benchmarks and additionally across full cardinality paths $k \in \{5, 10, 20, 50, 100\}$ on four multi-regime datasets (\texttt{HAR}, \texttt{Gisette}, \texttt{Madelon-UCI}, and \texttt{20News-Pol}). Every evaluated subset $S_k$ is scored consistently across four tuned downstream classifiers fitted on standardized training columns using three-fold inner CV: tuned \texttt{LightGBM} (grid over tree depth and learning rate), tuned Random Forest (\texttt{RF}, grid over maximum depth and minimum leaf size), tuned Linear Support Vector Machine (\texttt{LSVM}, $C \in \{0.05, 0.25, 1.0, 5.0\}$), and tuned Logistic Regression (\texttt{LR}, $C \in \{0.05, 0.25, 1.0, 5.0\}$). Alongside predictive accuracy, we report Nogueira's asymptotically unbiased stability index $\hat{\Phi}$ with $95\%$ analytical confidence intervals~\cite{nogueira2018stability}, mean pairwise absolute Pearson redundancy $\bar{\rho}$ on held-out test folds, and held-out \L{}ukasiewicz fuzzy-rough dependency preservation $\hat{\gamma}_{S^*}(D) = \frac{1}{|U_{\mathrm{te}}|}\sum_{x_i} \inf_{y_j \neq y_i}(1 - \exp(-\|x_{i,S^*} - x_{j,S^*}\|_2^2 / |S^*|))$.
 
-\section{Conclusion}
-\textbf{Diff-FRS-Landmark} bridges continuous gradient-based $L_0$ gating with axiomatic fuzzy-rough lower approximations via 2D matrix factorization and graph-detached boundary memory, resolving both XOR-manifold collapse ($86.83\%$ vs. $54.00\%$ on Madelon) and $D=100{,}000$ sparse scalability ($4.51\text{ s/epoch}$).
+% SEC5B_TO_6_PLACEHOLDER
+
+\bibliographystyle{IEEEtran}
+\bibliography{diff_frs_refs}
 
 \end{document}

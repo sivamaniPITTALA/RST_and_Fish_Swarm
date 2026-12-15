@@ -3,8 +3,9 @@
 This file summarizes the prior work and Antigravity IDE conversations for the **RST and Fish Swarm** M.Tech thesis project so future sessions have immediate context without confusion.
 
 ## Exported Conversation Transcripts
-- **[Identifying Major Basic Research Paper (96 turns, Nov 25, 2026)](./conversation_history/f525d605_identifying_major_basic_research_paper.md)** — Conversation ID `f525d605-a937-4b44-b4ee-e90c315b387f`
-- **[Detailed Swarm Algorithm Presentation (11 turns, Oct 12, 2026)](./conversation_history/b4e3585f_detailed_swarm_algorithm_presentation.md)** — Conversation ID `b4e3585f-3fc9-4e5b-a3ac-3eddeb65a453`
+- **[NSB-FSA Evaluation, Arcene Benchmarks & Thesis Sync (26 turns, Nov 30 – Dec 1, 2026)](../conversation_history/5b99bb5f_nsb_fsa_evaluation_and_benchmarks.md)** — Conversation ID `5b99bb5f-fa7e-4370-bd6d-9bfb0772c483`
+- **[Identifying Major Basic Research Paper (96 turns, Nov 25, 2026)](../conversation_history/f525d605_identifying_major_basic_research_paper.md)** — Conversation ID `f525d605-a937-4b44-b4ee-e90c315b387f`
+- **[Detailed Swarm Algorithm Presentation (11 turns, Oct 12, 2026)](../conversation_history/b4e3585f_detailed_swarm_algorithm_presentation.md)** — Conversation ID `b4e3585f-3fc9-4e5b-a3ac-3eddeb65a453`
 
 ---
 
@@ -30,3 +31,8 @@ This file summarizes the prior work and Antigravity IDE conversations for the **
 5. **NSB-FSA & Notebook / Results Integration**
    - Implemented Negative-State Boundary FSA (`nsb_fsa.py`) and exclusive fish-swarm comparisons (`benchmark_fish_swarm_exclusive.py`).
    - Updated `Rough_Set_Theory_and_Fish_Swarm.ipynb` (`execute_and_append_to_notebook.py`) and `RESULT.md` (Tables 1–6).
+
+6. **NSB-FSA IEEE Remediation, Arcene 10,000-Feature Benchmarks & Thesis Sync (`5b99bb5f`)**
+   - Updated backward elimination in `nsb_fsa.py` to prune least-voted elite attributes first (`Madelon` runtime improved to `0.4300 ± 0.0590 s`).
+   - Evaluated `NSB-FSA` on **Arcene** (`200 × 10,000`, `1.1000 ± 0.0843 s`, 100% validity) and ran 10-fold stratified CV (SVM, RF, KNN) across all 6 datasets (`nsb_fsa_arcene_trials.csv`, `nsb_fsa_downstream_ml.csv`), plus `RFSA-Memory` Arcene CV evaluation.
+   - Updated `RESULT.md` (Tables 6–7, `find_nearest_ancestor()` $O(\text{capacity})$ bitset scan clarification, Table 5 vs. 6 protocol note), re-executed all 33 cells of `Rough_Set_Theory_and_Fish_Swarm.ipynb`, and synced `main.tex` and `Rough_Set_Theory_and_Fish_Swarm_Defense_Presentation.pptx` (17 slides).

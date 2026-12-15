@@ -1,0 +1,19 @@
+Dataset,Variant,Mean_|S*|,Kuncheva,RF_Acc_%,RF_Std,SVM_Acc_%,HistGB_Acc_%,Final_FR_Loss
+Breast Cancer,Full Model (Joint),3.5,0.5032,94.56,5.68,94.56,94.91,0.5323
+Breast Cancer,Standalone FR (lambda_CE=0),3.4,0.7078,90.33,5.4,91.57,91.74,0.6038
+Breast Cancer,CE + L0 Only (lambda_FR=0),3.9,0.4295,94.91,3.8,95.61,95.44,0.7383
+Breast Cancer,No Buffer (B=0),3.7,0.4628,94.21,5.49,94.38,94.91,0.5116
+Breast Cancer,Live Omega_t (No Detach),3.9,0.5021,94.74,3.84,95.79,95.26,0.5122
+Breast Cancer,Unmasked Softmax (No LSE),3.2,0.5795,93.85,5.27,95.26,94.91,0.3776
+SPECT Heart,Full Model (Joint),3.0,0.809,79.03,1.74,79.03,79.03,0.6047
+SPECT Heart,Standalone FR (lambda_CE=0),1.5,0.9022,79.42,1.66,79.42,79.42,0.4688
+SPECT Heart,CE + L0 Only (lambda_FR=0),3.2,0.3845,74.17,8.2,77.88,74.17,0.8909
+SPECT Heart,No Buffer (B=0),2.2,0.7485,79.79,1.66,79.42,79.79,0.6436
+SPECT Heart,Live Omega_t (No Detach),2.4,0.772,78.3,5.34,79.42,78.3,0.5828
+SPECT Heart,Unmasked Softmax (No LSE),2.0,0.7269,79.79,1.66,79.42,79.79,0.4527
+Madelon,Full Model (Joint),5.4,0.722,86.67,3.8,85.67,86.5,0.5435
+Madelon,Standalone FR (lambda_CE=0),6.0,1.0,48.67,4.14,48.17,48.83,0.5942
+Madelon,CE + L0 Only (lambda_FR=0),5.3,0.7387,86.83,4.44,85.5,86.17,0.9051
+Madelon,No Buffer (B=0),5.5,0.74,86.83,3.91,85.83,87.33,0.6264
+Madelon,Live Omega_t (No Detach),5.8,0.7331,86.33,4.14,85.33,87.33,0.5472
+Madelon,Unmasked Softmax (No LSE),5.1,0.7645,86.83,3.91,85.17,87.0,0.6267

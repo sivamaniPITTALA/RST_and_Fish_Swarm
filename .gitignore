@@ -13,3 +13,7 @@ Thumbs.db
 
 # Office lock files
 ~$*
+
+# Temporary scratch / training logs & local caches
+catboost_info/
+results/backup_before_*/

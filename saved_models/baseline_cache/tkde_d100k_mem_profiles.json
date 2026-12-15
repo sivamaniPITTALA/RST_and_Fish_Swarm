@@ -1,0 +1,58 @@
+{
+  "CE+L0": {
+    "Method": "CE+L0",
+    "Tracemalloc_MB": 238.05,
+    "Host_Peak_RSS_MB": 819.2,
+    "Fold0_Time_s": 3.11,
+    "GFLOPs": 968.25
+  },
+  "STG": {
+    "Method": "STG",
+    "Tracemalloc_MB": 67.84,
+    "Host_Peak_RSS_MB": 792.57,
+    "Fold0_Time_s": 11.84,
+    "GFLOPs": 940.03
+  },
+  "LassoNet": {
+    "Method": "LassoNet",
+    "Tracemalloc_MB": 66.69,
+    "Host_Peak_RSS_MB": 776.3,
+    "Fold0_Time_s": 14.61,
+    "GFLOPs": 940.03
+  },
+  "ConcreteAE": {
+    "Method": "ConcreteAE",
+    "Tracemalloc_MB": 66.68,
+    "Host_Peak_RSS_MB": 922.83,
+    "Fold0_Time_s": 25.87,
+    "GFLOPs": 1382.84
+  },
+  "Block-HSIC": {
+    "Method": "Block-HSIC",
+    "Tracemalloc_MB": 850.33,
+    "Host_Peak_RSS_MB": 1173.95,
+    "Fold0_Time_s": 26.16,
+    "GFLOPs": 13.17
+  },
+  "FMMNN-FRFS": {
+    "Method": "FMMNN-FRFS",
+    "Tracemalloc_MB": 240.87,
+    "Host_Peak_RSS_MB": 509.83,
+    "Fold0_Time_s": 5.04,
+    "GFLOPs": 0.27
+  },
+  "mRMR": {
+    "Method": "mRMR",
+    "Tracemalloc_MB": 15.21,
+    "Host_Peak_RSS_MB": 448.89,
+    "Fold0_Time_s": 2.01,
+    "GFLOPs": 0.02
+  },
+  "ReliefF": {
+    "Method": "ReliefF",
+    "Tracemalloc_MB": 38.83,
+    "Host_Peak_RSS_MB": 449.27,
+    "Fold0_Time_s": 10.91,
+    "GFLOPs": 0.03
+  }
+}

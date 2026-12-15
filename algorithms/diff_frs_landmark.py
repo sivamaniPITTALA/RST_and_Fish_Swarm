@@ -1,12 +1,17 @@
 """
 Diff-FRS-Landmark: Differentiable Fuzzy-Rough Feature Selection
-via Matrix-Factorized Prototype Surrogates and Time-Decayed Boundary Memory.
+via Subspace-Factorized Prototype Surrogates and Correlation-Coupled L0 Gating.
 
-Architectural pillars:
-  1. Exponential time-decayed A-Res reservoir sampling for B_proto
-  2. Sample-adaptive inverse temperature beta(x_i) in [beta_min, beta_max]
-  3. End-to-end sparse COO mini-batch slicing without dense [B, D] allocation
-  4. Stop-gradient EMA mass normalization (tilde_Omega_t) & NaN-safe masked LogSumExp
+Unified Architecture:
+  1. Adaptive Fuzzy Similarity: zero-preserving bounded cosine on sparse inputs
+     and centered Euclidean L2 (with fold-mean subtraction) on dense multi-class manifolds.
+  2. Correlation-Coupled Hard-Concrete L0 Gates: Laplacian total-variation coupling over |Sigma|
+     with stop-gradient EMA active mass (tilde_Omega_t).
+  3. Rank-r Randomized-SVD Subspace Factorization: P_base = U_proto V^T, W_1 = U_head V^T.
+  4. Calibrated Adaptive Temperature LogSumExp: beta(x_i) in [beta_min, beta_max <= 15.0]
+     with NaN-safe -10^4 class masks and empty-class guards.
+  5. End-to-End Sparse COO Slicing: pure 2D sparse-dense matrix products without [B, D]
+     or [B, K_base, D] dense materialization.
 """
 
 import time
@@ -15,7 +20,79 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from scipy.sparse import issparse
-from sklearn.cluster import KMeans
+from sklearn.utils.extmath import randomized_svd
+
+
+def select_regime_metric(X_train):
+    """
+    A-priori deterministic regime diagnostic from training-fold zero-sparsity fraction s_0
+    and dimensionality D: selects bounded cosine on high-D sparse inputs (s_0 >= 0.50 and D >= 500)
+    to preserve exact zeros, and centered Euclidean L2 otherwise to avoid angular crowding.
+    """
+    N, D = X_train.shape
+    if issparse(X_train):
+        s0 = 1.0 - float(X_train.nnz) / max(1, N * D)
+    else:
+        s0 = float(np.mean(X_train == 0.0))
+    return "cosine" if (s0 >= 0.50 and D >= 500) else "euclidean"
+
+
+def group_aware_rank_and_dedup(X_train, ranking_scores, z_det=None, k_pool: int = 400, corr_thresh: float = 0.80, max_rows: int = 1000, seed: int = 42):
+    """
+    Two-tier fold-isolated canonical representative ordering:
+    Never demotes active features (z_det > 0.5) behind pruned gates (z_det <= 0.5).
+    Within Tier 1 (active gates), greedily promotes non-redundant canonical cluster
+    leaders whose absolute Pearson correlation with previously promoted leaders is < corr_thresh.
+    """
+    N, D = X_train.shape
+    order = np.argsort(ranking_scores)[::-1].tolist()
+    m = min(D, max(k_pool, 200))
+    if D <= 1 or m <= 1:
+        return order
+
+    head = np.asarray(order[:m], dtype=np.int64)
+    if z_det is not None:
+        active_pos = [pos for pos in range(m) if z_det[int(head[pos])] > 0.5]
+        pruned_feats = [int(head[pos]) for pos in range(m) if z_det[int(head[pos])] <= 0.5]
+    else:
+        active_pos = list(range(m))
+        pruned_feats = []
+
+    if len(active_pos) <= 1:
+        return order
+
+    act_feats = np.asarray([int(head[pos]) for pos in active_pos], dtype=np.int64)
+    rng = np.random.default_rng(seed)
+    r_idx = rng.choice(N, size=min(N, max_rows), replace=False) if N > max_rows else np.arange(N)
+    if issparse(X_train):
+        Xs = X_train[r_idx][:, act_feats].toarray().astype(np.float32)
+    else:
+        Xs = np.asarray(X_train[r_idx][:, act_feats], dtype=np.float32)
+
+    Xc = Xs - Xs.mean(axis=0, keepdims=True)
+    norms = np.linalg.norm(Xc, axis=0, keepdims=True)
+    valid = (norms.ravel() > 1e-8)
+    Xn = np.zeros_like(Xc)
+    Xn[:, valid] = Xc[:, valid] / norms[:, valid]
+
+    canonical, deferred = [], []
+    chosen_cols = []
+    for pos, feat in enumerate(act_feats):
+        feat = int(feat)
+        if not valid[pos] or not chosen_cols:
+            canonical.append(feat)
+            if valid[pos]:
+                chosen_cols.append(Xn[:, pos])
+            continue
+        mat = np.column_stack(chosen_cols)
+        max_c = float(np.max(np.abs(mat.T @ Xn[:, pos])))
+        if max_c < corr_thresh:
+            canonical.append(feat)
+            chosen_cols.append(Xn[:, pos])
+        else:
+            deferred.append(feat)
+
+    return canonical + deferred + pruned_feats + order[m:]
 
 
 def scipy_to_torch_coo(X_sp):
@@ -33,6 +110,7 @@ class SparseCOOBatchLoader:
     slices directly from a CSR matrix (or dense float32 batches for dense inputs)
     without materializing dense N x D or B x D arrays.
     """
+
     def __init__(
         self,
         X,
@@ -71,22 +149,93 @@ class SparseCOOBatchLoader:
             yield bx, by
 
 
+def build_correlation_edges(X_train, top_k: int = 6, corr_thresh: float = 0.25, max_rows: int = 1000, seed: int = 42):
+    """
+    Extracts top-k sparse correlation graph edges (src, dst, |Sigma_{uv}|) strictly
+    from the training fold without materializing D x D matrices at high D.
+    """
+    N, D = X_train.shape
+    if D <= 1:
+        return torch.empty(0, dtype=torch.long), torch.empty(0, dtype=torch.long), torch.empty(0, dtype=torch.float32)
+
+    sp = issparse(X_train)
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(N, size=min(N, max_rows), replace=False) if N > max_rows else np.arange(N)
+
+    if sp:
+        Xs = X_train[idx].tocsr().astype(np.float32)
+        mu = np.asarray(Xs.mean(axis=0)).ravel()
+        ex2 = np.asarray(Xs.power(2).mean(axis=0)).ravel()
+        std = np.sqrt(np.maximum(ex2 - mu ** 2, 1e-8))
+        cand = np.where(std > 1e-5)[0]
+        if len(cand) > 4000:
+            cand = cand[np.argsort(std[cand])[-4000:]]
+        if len(cand) <= 1:
+            return torch.empty(0, dtype=torch.long), torch.empty(0, dtype=torch.long), torch.empty(0, dtype=torch.float32)
+        Z = ((Xs[:, cand].toarray() - mu[cand]) / std[cand]).astype(np.float32)
+    else:
+        Xd = np.asarray(X_train[idx], dtype=np.float32)
+        mu = Xd.mean(axis=0)
+        std = np.maximum(Xd.std(axis=0), 1e-8)
+        cand = np.where(std > 1e-5)[0]
+        if len(cand) > 4000:
+            cand = cand[np.argsort(std[cand])[-4000:]]
+        if len(cand) <= 1:
+            return torch.empty(0, dtype=torch.long), torch.empty(0, dtype=torch.long), torch.empty(0, dtype=torch.float32)
+        Z = ((Xd[:, cand] - mu[cand]) / std[cand]).astype(np.float32)
+
+    Z_t = torch.from_numpy(Z)
+    P = Z.shape[1]
+    Zt = Z_t.t()
+    n_inv = 1.0 / max(1, Z.shape[0] - 1)
+    src_list, dst_list, w_list = [], [], []
+    bs = 512
+    k_use = min(top_k, P - 1)
+    for s in range(0, P, bs):
+        e = min(P, s + bs)
+        C = torch.abs(torch.mm(Zt[s:e], Z_t)) * n_inv
+        rows = torch.arange(e - s)
+        C[rows, s + rows] = 0.0
+        vals, cols = torch.topk(C, k=k_use, dim=1)
+        mask = vals >= corr_thresh
+        if torch.any(mask):
+            r_idx, c_pos = torch.where(mask)
+            src_list.append(torch.from_numpy(cand[s + r_idx.numpy()]))
+            dst_list.append(torch.from_numpy(cand[cols[r_idx, c_pos].numpy()]))
+            w_list.append(vals[r_idx, c_pos])
+
+    if not src_list:
+        return torch.empty(0, dtype=torch.long), torch.empty(0, dtype=torch.long), torch.empty(0, dtype=torch.float32)
+    return torch.cat(src_list), torch.cat(dst_list), torch.cat(w_list)
+
+
 class HardConcreteGate(nn.Module):
     """
-    Continuous relaxation of L0 feature gates via Hard-Concrete distribution.
-    Tracks stop-gradient exponential moving average mass (tilde_Omega_t).
+    Hard-Concrete L0 gates with stop-gradient EMA active mass (tilde_Omega_t)
+    and correlation-aware Graph-Laplacian elastic stability regularization.
     """
-    def __init__(self, num_features, init_mean=0.5, tau=0.5, gamma=-0.1, zeta=1.1, ema_decay=0.95):
+
+    def __init__(self, num_features, init_mean=0.5, tau=0.5, gamma=-0.1, zeta=1.1, ema_decay=0.95, eta_stab=0.5):
         super().__init__()
         self.num_features = num_features
         self.tau = tau
         self.gamma = gamma
         self.zeta = zeta
         self.ema_decay = ema_decay
+        self.eta_stab = eta_stab
 
         init_val = np.log(init_mean) - np.log(1.0 - init_mean)
         self.log_alpha = nn.Parameter(torch.full((num_features,), init_val, dtype=torch.float32))
         self.register_buffer("running_norm_mass", torch.tensor(float(num_features * init_mean)))
+        self.register_buffer("corr_src", torch.empty(0, dtype=torch.long))
+        self.register_buffer("corr_dst", torch.empty(0, dtype=torch.long))
+        self.register_buffer("corr_w", torch.empty(0, dtype=torch.float32))
+
+    def set_correlation_edges(self, src: torch.Tensor, dst: torch.Tensor, weights: torch.Tensor):
+        dev = self.log_alpha.device
+        self.corr_src = src.to(dtype=torch.long, device=dev)
+        self.corr_dst = dst.to(dtype=torch.long, device=dev)
+        self.corr_w = weights.to(dtype=torch.float32, device=dev)
 
     def sample_gates(self):
         if self.training:
@@ -115,248 +264,231 @@ class HardConcreteGate(nn.Module):
             s_bar = s * (self.zeta - self.gamma) + self.gamma
             return torch.clamp(s_bar, 0.0, 1.0)
 
-    def get_sparsity_loss(self, normalize_dim=False):
+    def open_probabilities(self):
         term = self.log_alpha - self.tau * np.log(-self.gamma / self.zeta)
-        loss = torch.sum(torch.sigmoid(term))
-        return loss / float(self.num_features) if normalize_dim else loss
+        return torch.sigmoid(term)
+
+    def get_sparsity_loss(self, normalize_dim=False, lambda_0: float = 1.0, eta_stab: float = None):
+        """
+        Computes L0 sparsity + Graph-Laplacian correlation stability penalty:
+        R_stab(pi) = lambda_0 * mean(pi) + eta_stab * (1/D) * sum_{(u,v) in E} w_{uv} * (pi_u - pi_v)^2.
+        """
+        pi = self.open_probabilities()
+        l0_term = torch.mean(pi) if normalize_dim else torch.sum(pi)
+        loss = lambda_0 * l0_term
+        eta = self.eta_stab if eta_stab is None else eta_stab
+        if eta > 0.0 and self.corr_src.numel() > 0:
+            diff_sq = (pi[self.corr_src] - pi[self.corr_dst]).square()
+            lap_sum = torch.sum(self.corr_w * diff_sq)
+            lap_term = (lap_sum / self.num_features) if normalize_dim else lap_sum
+            loss = loss + eta * lap_term
+        return loss
 
 
 class DiffFRSLandmark(nn.Module):
     """
-    Diff-FRS-Landmark:
-    - Exponential time-decayed A-Res reservoir sampling for B_proto
-    - Sample-adaptive inverse temperature beta(x_i) in [beta_min, beta_max]
-    - Sparse COO mini-batch algebra avoiding dense [B, D] allocations
-    - Stop-gradient EMA mass tilde_Omega_t and NaN-safe -10^4 masked LogSumExp
+    Streamlined Diff-FRS-Landmark:
+    - Choice of Zero-Preserving Bounded Cosine or Centered Euclidean L2 Distance
+    - Correlation-Coupled Hard-Concrete L0 Gate Regularization
+    - Rank-r SVD Subspace Factorization (P_base = U_proto V^T, W_1 = U_head V^T)
+    - Sample-Adaptive Inverse Temperature beta(x_i) in [beta_min, beta_max <= 15.0]
+    - End-to-end Sparse COO Slicing without dense [B, D] or [B, K, D] tensors
     """
+
     def __init__(
         self,
         num_features,
         num_classes,
         kp_per_class=5,
-        buffer_size=100,
         hidden_dim=64,
+        subspace_rank=64,
+        similarity_mode="cosine",
+        cos_alpha=2.0,
+        eta_stab=0.5,
         beta=10.0,
-        beta_min=2.0,
-        beta_max=20.0,
+        beta_min=3.0,
+        beta_max=15.0,
         adaptive_beta=True,
-        beta_mode="density",
-        gamma_decay=0.85,
-        residual_weight=0.5,
         proto_bound=5.0,
         smooth_margin=True,
+        freeze_V=True,
     ):
         super().__init__()
         self.num_features = num_features
         self.num_classes = num_classes
         self.kp = kp_per_class
         self.total_base_protos = num_classes * kp_per_class
-        self.buffer_size = buffer_size
-        self.beta = beta
-        self.beta_min = beta_min
-        self.beta_max = beta_max
+        self.hidden_dim = hidden_dim
+        self.rank = min(subspace_rank, num_features)
+        self.similarity_mode = similarity_mode
+        self.cos_alpha = cos_alpha
+        self.freeze_V = bool(freeze_V)
+
+        # Strictly clamp beta_max <= 15.0 so adaptive Lipschitz factor C_beta remains tight (Theorem 1)
+        self.beta_max = min(float(beta_max), 15.0)
+        self.beta_min = max(1.0, min(float(beta_min), self.beta_max))
+        self.beta = min(float(beta), 15.0)
         self.adaptive_beta = adaptive_beta
-        self.beta_mode = beta_mode
-        self.gamma_decay = gamma_decay
-        self.residual_weight = residual_weight
         self.proto_bound = proto_bound
         self.smooth_margin = smooth_margin
 
-        # 1. Learnable Feature Gates
-        self.gates = HardConcreteGate(num_features)
+        # 1. Correlation-Aware Hard-Concrete L0 Gates
+        self.gates = HardConcreteGate(num_features, eta_stab=eta_stab)
 
-        # 2. Bounded Base Centroid Prototypes [K_base, D] (standardized feature space)
-        self.prototypes = nn.Parameter(torch.randn(self.total_base_protos, num_features))
+        # 2. Rank-r Subspace Factorization: P_base = U_proto V^T, W_1 = U_head V^T
+        self.V = nn.Parameter(
+            torch.randn(num_features, self.rank) * (1.0 / np.sqrt(max(1, num_features))),
+            requires_grad=(not self.freeze_V),
+        )
+        self.U_proto = nn.Parameter(torch.randn(self.total_base_protos, self.rank))
         proto_labels = []
         for c in range(num_classes):
             proto_labels.extend([c] * kp_per_class)
         self.register_buffer("proto_labels", torch.tensor(proto_labels, dtype=torch.long))
 
-        # 3. Time-Decayed Weighted Reservoir Boundary Buffer (B_proto)
-        self.register_buffer("boundary_protos", torch.empty(0, num_features))
-        self.register_buffer("boundary_labels", torch.empty(0, dtype=torch.long))
-        self.register_buffer("boundary_weights", torch.empty(0, dtype=torch.float32))
-        self.register_buffer("boundary_log_keys", torch.empty(0, dtype=torch.float32))
-
-        # 4. Auxiliary Downstream Classification Head
+        # 3. Subspace-Projected Auxiliary Classification Head (O((H + D) * r) parameters)
+        self.U_head = nn.Parameter(torch.randn(hidden_dim, self.rank) * (1.0 / np.sqrt(max(1, self.rank))))
+        self.head_bias = nn.Parameter(torch.zeros(hidden_dim))
         self.task_head = nn.Sequential(
-            nn.Linear(num_features, hidden_dim),
             nn.ReLU(),
             nn.BatchNorm1d(hidden_dim),
             nn.Linear(hidden_dim, num_classes),
         )
 
-    def decay_boundary_buffer(self, decay_factor=None):
-        """Applies exponential temporal decay to reservoir priority weights and A-Res keys."""
-        if self.boundary_weights.numel() == 0:
-            return
-        factor = float(self.gamma_decay if decay_factor is None else decay_factor)
-        factor = max(1e-4, min(1.0, factor))
+    def orthogonality_drift(self):
+        """Measures ||I_r - V^T V||_2 orthogonality drift (strictly ~0 when freeze_V=True)."""
         with torch.no_grad():
-            self.boundary_weights.mul_(factor).clamp_(min=1e-6)
-            # In A-Res: k = u^(1/w) -> log(k) = log(u)/w; decaying w <- factor*w scales log(k) <- log(k)/factor
-            self.boundary_log_keys.div_(factor)
-
-    def reset_epoch_boundary_buffer(self, hard: bool = False):
-        """
-        Soft exponential time-decay step across epochs for continuous reservoir adaptation
-        (pass hard=True only to explicitly wipe buffer at fold boundaries).
-        """
-        if hard:
-            dev = self.prototypes.device
-            self.boundary_protos = torch.empty(0, self.num_features, device=dev)
-            self.boundary_labels = torch.empty(0, dtype=torch.long, device=dev)
-            self.boundary_weights = torch.empty(0, dtype=torch.float32, device=dev)
-            self.boundary_log_keys = torch.empty(0, dtype=torch.float32, device=dev)
-        else:
-            self.decay_boundary_buffer(self.gamma_decay)
+            eye_r = torch.eye(self.rank, device=self.V.device, dtype=self.V.dtype)
+            gram = torch.mm(self.V.t(), self.V)
+            return float(torch.linalg.norm(eye_r - gram, ord=2).item())
 
     def project_prototypes(self):
-        """Enforces ||P_base||_inf <= R_p after gradient steps."""
+        """Enforces ||u_k||_2 <= R_p (and ||v_j||_2 <= 1 when V is learnable) so ||p_k||_inf <= R_p."""
         with torch.no_grad():
-            self.prototypes.data.clamp_(-self.proto_bound, self.proto_bound)
+            u_norms = self.U_proto.data.norm(p=2, dim=1, keepdim=True).clamp(min=1e-8)
+            u_scale = torch.clamp(self.proto_bound / u_norms, max=1.0)
+            self.U_proto.data.mul_(u_scale)
 
-    def initialize_prototypes_from_train(self, X_train, y_train, mu_train=None, std_train=None, seed=42):
+            if not self.freeze_V:
+                v_norms = self.V.data.norm(p=2, dim=1, keepdim=True).clamp(min=1e-8)
+                v_scale = torch.clamp(1.0 / v_norms, max=1.0)
+                self.V.data.mul_(v_scale)
+
+    @staticmethod
+    def _fast_kmeans_centers_r(Z_sub, kp: int, rng, n_iters: int = 8):
+        """Fast float32 Lloyd K-Means inside rank-r subspace R^r."""
+        m, r = Z_sub.shape
+        Z = np.ascontiguousarray(Z_sub, dtype=np.float32)
+        Z_norm2 = np.einsum("ij,ij->i", Z, Z)
+
+        centers = np.empty((kp, r), dtype=np.float32)
+        first = int(rng.integers(m))
+        centers[0] = Z[first]
+        min_d2 = np.maximum(Z_norm2 + float(np.dot(centers[0], centers[0])) - 2.0 * (Z @ centers[0]), 0.0)
+
+        for k in range(1, kp):
+            total = float(min_d2.sum())
+            nxt = int(rng.choice(m, p=(min_d2 / total))) if total > 1e-12 else int(rng.integers(m))
+            centers[k] = Z[nxt]
+            d2k = np.maximum(Z_norm2 + float(np.dot(centers[k], centers[k])) - 2.0 * (Z @ centers[k]), 0.0)
+            min_d2 = np.minimum(min_d2, d2k)
+
+        prev_labels = None
+        for _ in range(n_iters):
+            c_norms = np.einsum("kd,kd->k", centers, centers)[None, :]
+            d2_mat = Z_norm2[:, None] + c_norms - 2.0 * (Z @ centers.T)
+            labels = np.argmin(d2_mat, axis=1)
+            if prev_labels is not None and np.array_equal(labels, prev_labels):
+                break
+            prev_labels = labels
+            for k in range(kp):
+                mask = (labels == k)
+                if np.any(mask):
+                    centers[k] = Z[mask].mean(axis=0)
+                else:
+                    centers[k] = Z[int(np.argmax(np.min(d2_mat, axis=1)))]
+        return centers
+
+    def initialize_prototypes_from_train(
+        self, X_train, y_train, mu_train=None, std_train=None, seed=42, build_corr=True, init_subspace=True
+    ):
         """
-        Zero-leakage base prototype fitting strictly on inner training partition.
-        Subsamples uniformly up to 2,000 samples per class so KMeans cost is O(1) in N.
+        Fold-isolated initialization:
+          1. Fits orthonormal rank-r basis V via randomized_svd (zero-preserving on sparse inputs).
+          2. Fits class-wise subspace K-Means centroids U_proto in R^r.
+          3. Optionally extracts top-k correlation graph edges for stability regularization.
         """
         rng = np.random.default_rng(seed)
+        N, D = X_train.shape
+        sp_input = issparse(X_train)
+        has_stats = (mu_train is not None) and (std_train is not None)
+
         with torch.no_grad():
-            new_protos = []
+            if init_subspace:
+                n_svd = min(N, 1000)
+                svd_idx = rng.choice(N, size=n_svd, replace=False) if N > n_svd else np.arange(N)
+                if sp_input:
+                    X_svd = X_train[svd_idx].tocsr().astype(np.float32)
+                    if has_stats:
+                        inv_sqrt_s = (1.0 / np.sqrt(np.asarray(std_train, dtype=np.float32) + 1e-8)).astype(np.float32)
+                        X_svd = X_svd.multiply(inv_sqrt_s).tocsr()
+                else:
+                    X_svd = np.asarray(X_train[svd_idx], dtype=np.float32)
+                    if has_stats:
+                        X_svd = (X_svd - mu_train) / std_train
+
+                if D <= self.rank and D <= 64 and not sp_input:
+                    V_init = np.eye(D, self.rank, dtype=np.float32)
+                elif n_svd > self.rank:
+                    _, _, Vt = randomized_svd(X_svd, n_components=self.rank, n_iter=2, random_state=seed)
+                    V_init, _ = np.linalg.qr(Vt.T.astype(np.float64))
+                    V_init = V_init[:, :self.rank].astype(np.float32)
+                else:
+                    V_init = np.zeros((D, self.rank), dtype=np.float32)
+                    V_init[:min(D, self.rank), :min(D, self.rank)] = np.eye(min(D, self.rank), dtype=np.float32)
+
+                self.V.data.copy_(torch.from_numpy(V_init).to(self.V.device))
+            else:
+                V_init = self.V.data.cpu().numpy()
+
+            new_u = []
             for c in range(self.num_classes):
                 idx = np.where(y_train == c)[0]
                 if len(idx) == 0:
-                    centers = np.zeros((self.kp, self.num_features), dtype=np.float32)
-                elif len(idx) >= self.kp:
-                    sub_idx = rng.choice(idx, size=2000, replace=False) if len(idx) > 2000 else idx
-                    X_sub = X_train[sub_idx].toarray() if issparse(X_train) else np.asarray(X_train[sub_idx], dtype=np.float32)
-                    if mu_train is not None and std_train is not None:
-                        X_sub = (X_sub - mu_train) / std_train
-                    kmeans = KMeans(n_clusters=self.kp, n_init=3, random_state=seed)
-                    kmeans.fit(X_sub)
-                    centers = kmeans.cluster_centers_
+                    centers_r = np.zeros((self.kp, self.rank), dtype=np.float32)
                 else:
-                    X_sub = X_train[idx].toarray() if issparse(X_train) else np.asarray(X_train[idx], dtype=np.float32)
-                    if mu_train is not None and std_train is not None:
-                        X_sub = (X_sub - mu_train) / std_train
-                    reps = int(np.ceil(self.kp / max(1, len(idx))))
-                    centers = np.tile(X_sub, (reps, 1))[:self.kp]
-                new_protos.append(centers)
-            stacked = np.clip(np.vstack(new_protos).astype(np.float32), -self.proto_bound, self.proto_bound)
+                    sub_idx = rng.choice(idx, size=1000, replace=False) if len(idx) > 1000 else idx
+                    if sp_input:
+                        Xs = X_train[sub_idx].tocsr().astype(np.float32)
+                        if has_stats:
+                            inv_sqrt_s = (1.0 / np.sqrt(np.asarray(std_train, dtype=np.float32) + 1e-8)).astype(np.float32)
+                            Xs = Xs.multiply(inv_sqrt_s).tocsr()
+                        Z_r = np.asarray(Xs @ V_init, dtype=np.float32)
+                    else:
+                        Xd = np.asarray(X_train[sub_idx], dtype=np.float32)
+                        if has_stats:
+                            Xd = (Xd - mu_train) / std_train
+                        Z_r = Xd @ V_init
 
-            target_tensor = torch.from_numpy(stacked).to(dtype=torch.float32, device=self.prototypes.device)
-            self.prototypes.data.copy_(target_tensor)
-            self.reset_epoch_boundary_buffer(hard=True)
+                    if len(idx) >= self.kp:
+                        centers_r = self._fast_kmeans_centers_r(Z_r, self.kp, rng)
+                    else:
+                        reps = int(np.ceil(self.kp / max(1, len(idx))))
+                        centers_r = np.tile(Z_r, (reps, 1))[:self.kp]
+                new_u.append(centers_r)
 
-    @staticmethod
-    def _extract_sparse_rows_standardized(X_coo, row_indices, mu_train, std_train):
+            stacked_u = np.vstack(new_u).astype(np.float32)
+            u_n2 = np.linalg.norm(stacked_u, axis=1, keepdims=True).clip(min=1e-8)
+            stacked_u = stacked_u * np.minimum(1.0, self.proto_bound / u_n2)
+            self.U_proto.data.copy_(torch.from_numpy(stacked_u).to(self.U_proto.device))
+
+        if build_corr and self.gates.eta_stab > 0.0:
+            src, dst, cw = build_correlation_edges(X_train, seed=seed)
+            self.gates.set_correlation_edges(src, dst, cw)
+
+    def compute_adaptive_beta(self, A):
         """
-        Materializes ONLY the small candidate subset of sparse rows (m <= M_buf)
-        standardized as (X_row - mu_train) / std_train, never densifying the full [B, D] batch.
-        """
-        m = int(row_indices.numel())
-        D = X_coo.shape[1]
-        out = (-mu_train / std_train).unsqueeze(0).expand(m, D).clone()
-        X_c = X_coo.coalesce() if not X_coo.is_coalesced() else X_coo
-        coo_idx = X_c.indices()
-        coo_val = X_c.values()
-
-        # Map original batch row -> compact candidate index 0..m-1
-        B = X_coo.shape[0]
-        row_map = torch.full((B,), -1, dtype=torch.long, device=X_coo.device)
-        row_map[row_indices] = torch.arange(m, dtype=torch.long, device=X_coo.device)
-        mapped = row_map[coo_idx[0]]
-        keep = mapped >= 0
-        if torch.any(keep):
-            r_sel = mapped[keep]
-            c_sel = coo_idx[1][keep]
-            v_sel = coo_val[keep] / std_train[c_sel]
-            out.index_put_((r_sel, c_sel), v_sel, accumulate=True)
-        return out
-
-    def update_boundary_buffer(
-        self,
-        X_batch,
-        y_batch,
-        mu_exact,
-        ce_residuals=None,
-        mu_train=None,
-        std_train=None,
-        step_decay=0.98,
-    ):
-        """
-        Updates B_proto using exponential time-decayed weighted reservoir sampling (A-Res).
-        Combines temporal recency (gamma_decay) and boundary uncertainty / prediction residual,
-        keeping grad_X(B_proto) = 0 and |B_proto| <= M_buf.
-        """
-        if not self.training or self.buffer_size <= 0:
-            return
-
-        # Mild intra-epoch temporal decay so newer streaming boundary samples gain relative priority
-        if step_decay < 1.0 and self.boundary_weights.numel() > 0:
-            self.decay_boundary_buffer(step_decay)
-
-        with torch.no_grad():
-            boundary_mask = (mu_exact > 0.001) & (mu_exact < 0.999)
-            if not torch.any(boundary_mask):
-                return
-
-            cand_idx = torch.where(boundary_mask)[0]
-            # Priority weight w_i: boundary uncertainty (peaks at mu=0.5) + optional CE residual
-            unc = 1.0 - torch.abs(2.0 * mu_exact[cand_idx].detach() - 1.0)
-            w_new = unc
-            if ce_residuals is not None:
-                res_term = ce_residuals[cand_idx].detach().clamp(min=0.0, max=5.0)
-                w_new = w_new + self.residual_weight * res_term
-            w_new = w_new.clamp(min=1e-4)
-
-            # Cap per-batch candidate ingestion to buffer_size before densifying sparse rows
-            if cand_idx.numel() > self.buffer_size:
-                top_local = torch.topk(w_new, k=self.buffer_size).indices
-                cand_idx = cand_idx[top_local]
-                w_new = w_new[top_local]
-
-            if X_batch.is_sparse:
-                if mu_train is None or std_train is None:
-                    raise ValueError("mu_train and std_train are required for sparse boundary buffer extraction.")
-                conflicting_x = self._extract_sparse_rows_standardized(X_batch, cand_idx, mu_train, std_train).detach()
-            else:
-                conflicting_x = X_batch[cand_idx].detach()
-            conflicting_y = y_batch[cand_idx].detach()
-
-            # A-Res reservoir keys in log-space: log(k_i) = log(u_i) / w_i
-            u = torch.rand_like(w_new).clamp(1e-7, 1.0 - 1e-7)
-            log_k_new = torch.log(u) / w_new
-
-            if self.boundary_protos.shape[0] > 0:
-                updated_protos = torch.cat([self.boundary_protos, conflicting_x], dim=0)
-                updated_labels = torch.cat([self.boundary_labels, conflicting_y], dim=0)
-                updated_weights = torch.cat([self.boundary_weights, w_new], dim=0)
-                updated_log_keys = torch.cat([self.boundary_log_keys, log_k_new], dim=0)
-            else:
-                updated_protos = conflicting_x
-                updated_labels = conflicting_y
-                updated_weights = w_new
-                updated_log_keys = log_k_new
-
-            if updated_protos.shape[0] > self.buffer_size:
-                keep_idx = torch.topk(updated_log_keys, k=self.buffer_size, sorted=False).indices
-                updated_protos = updated_protos[keep_idx]
-                updated_labels = updated_labels[keep_idx]
-                updated_weights = updated_weights[keep_idx]
-                updated_log_keys = updated_log_keys[keep_idx]
-
-            self.boundary_protos = updated_protos.detach()
-            self.boundary_labels = updated_labels.detach()
-            self.boundary_weights = updated_weights.detach()
-            self.boundary_log_keys = updated_log_keys.detach()
-
-    def compute_adaptive_beta(self, A, logits=None):
-        """
-        Computes sample-adaptive inverse temperature beta(x_i) in [beta_min, beta_max].
-        High-density / high-certainty ID points sharpen toward beta_max; OOD points soften toward beta_min.
-        Returns shape [B, 1] suitable for broadcasting across A [B, K_tot].
+        Computes detached sample-adaptive inverse temperature beta(x_i) in [beta_min, beta_max <= 15].
         """
         B = A.shape[0]
         if not self.adaptive_beta:
@@ -364,132 +496,100 @@ class DiffFRSLandmark(nn.Module):
 
         with torch.no_grad():
             rho = A.detach().max(dim=1).values.clamp(0.0, 1.0)
-            if self.beta_mode == "entropy" and logits is not None:
-                probs = torch.softmax(logits.detach(), dim=-1).clamp(min=1e-7)
-                ent = -torch.sum(probs * torch.log(probs), dim=-1)
-                max_ent = max(1e-6, float(np.log(max(2, self.num_classes))))
-                score = (1.0 - ent / max_ent).clamp(0.0, 1.0)
-            elif self.beta_mode == "hybrid" and logits is not None:
-                probs = torch.softmax(logits.detach(), dim=-1).clamp(min=1e-7)
-                ent = -torch.sum(probs * torch.log(probs), dim=-1)
-                max_ent = max(1e-6, float(np.log(max(2, self.num_classes))))
-                cert = (1.0 - ent / max_ent).clamp(0.0, 1.0)
-                score = 0.5 * (rho + cert)
-            else:
-                score = rho
+            return (self.beta_min + (self.beta_max - self.beta_min) * rho).unsqueeze(1)
 
-            beta_vec = self.beta_min + (self.beta_max - self.beta_min) * score
-            return beta_vec.unsqueeze(1)
-
-    def sparse_task_head_forward(self, X_coo, z, mu_train, std_train):
+    def subspace_task_head_forward(self, X, z, feature_stds=None):
         """
-        Evaluates task_head on sparse COO batch without materializing dense [B, D].
-        Matches task_head(((X - mu) / std) * z) algebraically.
+        Evaluates subspace MLP head W_1 = U_head V^T on sparse COO slices (zero-preserving)
+        or centered standardized dense inputs without materializing [B, D] or [H, D] tensors.
         """
-        w1 = self.task_head[0].weight  # [H, D]
-        b1 = self.task_head[0].bias    # [H]
-        inv_std = 1.0 / std_train      # [D]
-        a_z = z * inv_std              # [D]
-        shift_z = (-mu_train * inv_std) * z  # [D]
+        if X.is_sparse:
+            X_c = X.coalesce() if not X.is_coalesced() else X
+            s_vec = (1.0 / torch.sqrt(feature_stds + 1e-8)) if feature_stds is not None else torch.ones_like(z)
+            V_z = self.V * (z * s_vec).unsqueeze(1)
+            Q = torch.sparse.mm(X_c, V_z)
+        else:
+            Q = torch.mm(X * z, self.V)
+        h = torch.mm(Q, self.U_head.t()) + self.head_bias.unsqueeze(0)
+        return self.task_head(h)
 
-        W_eff = (w1 * a_z.unsqueeze(0)).t()  # [D, H]
-        X_c = X_coo.coalesce() if not X_coo.is_coalesced() else X_coo
-        h = torch.sparse.mm(X_c, W_eff) + (w1 @ shift_z).unsqueeze(0) + b1.unsqueeze(0)
-        return self.task_head[1:](h)
-
-    def _compute_2d_distances(self, X, z, feature_stds, active_mass, mu_train=None):
+    def _compute_pairwise_distances(self, X, z, feature_stds, active_mass):
         """
-        2D Matrix-Factorized weighted distance matrix D_z^2 in [B, K_tot].
-        Supports both dense standardized X and raw sparse COO slices X_coo
-        via exact sparse-dense algebra with zero [B, D] dense materialization.
+        Computes subspace-factorized distances (bounded cosine or centered Euclidean L2) in [B, K_base]
+        strictly in 2D via sparse-dense matrix products and r x r Gram matrices.
         """
         eps = 1e-8
-        inv_sqrt_sigma = 1.0 / torch.sqrt(feature_stds + eps)  # [D]
-        has_buf = self.boundary_protos.shape[0] > 0
+        inv_sqrt_sigma = (1.0 / torch.sqrt(feature_stds + eps)) if feature_stds is not None else torch.ones_like(z)
 
-        # Base prototypes [K_base, D]: compute P_base^2 z and cross terms cleanly
-        p_base_s = self.prototypes * inv_sqrt_sigma              # [K_base, D]
-        norm_P_base = torch.matmul(p_base_s.square(), z)         # [K_base]
+        if self.similarity_mode == "cosine":
+            z_sq = z.square()
+            if X.is_sparse:
+                X_c = X.coalesce() if not X.is_coalesced() else X
+                X_sq = torch.sparse_coo_tensor(
+                    X_c.indices(), X_c.values().square(), size=X_c.shape, check_invariants=False
+                ).coalesce()
+                Q_fr = torch.sparse.mm(X_c, self.V * (z_sq * inv_sqrt_sigma).unsqueeze(1))
+                norm_X = torch.sqrt(
+                    torch.sparse.mm(X_sq, (z_sq * inv_sqrt_sigma.square()).unsqueeze(1)).clamp(min=0.0) + 1e-12
+                )
+            else:
+                X_s = X * inv_sqrt_sigma
+                Q_fr = torch.mm(X_s * z_sq, self.V)
+                norm_X = torch.sqrt(torch.sum((X_s * z).square(), dim=-1, keepdim=True).clamp(min=0.0) + 1e-12)
 
-        if has_buf:
-            with torch.no_grad():
-                b_s = self.boundary_protos * inv_sqrt_sigma      # [M_buf, D]
-                b_sq = b_s.square()
-            norm_P_buf = torch.matmul(b_sq, z)                   # [M_buf]
-            del b_sq
-            norm_P = torch.cat([norm_P_base, norm_P_buf], dim=0).unsqueeze(0)
-        else:
-            norm_P = norm_P_base.unsqueeze(0)
+            M_base = torch.mm(Q_fr, self.U_proto.t())
+            Vz = self.V * z.unsqueeze(1)
+            G_z = torch.mm(Vz.t(), Vz)
+            norm_P = torch.sqrt(
+                torch.sum(torch.mm(self.U_proto, G_z) * self.U_proto, dim=1).clamp(min=0.0) + 1e-12
+            ).unsqueeze(0)
+            cos_sim = M_base / (norm_X * norm_P + eps)
+            return torch.clamp(1.0 - cos_sim, min=0.0, max=2.0)
+
+        # Normalized Euclidean L2 distance: D_z^2 = (||x||_z^2 + ||p||_z^2 - 2 <x, p>_z) / active_mass
+        V_sz = self.V * torch.sqrt(z.clamp(min=1e-8)).unsqueeze(1)
+        G_sz = torch.mm(V_sz.t(), V_sz)
+        norm_P = torch.sum(torch.mm(self.U_proto, G_sz) * self.U_proto, dim=1).unsqueeze(0)
 
         if X.is_sparse:
-            if mu_train is None:
-                raise ValueError("mu_train is required for sparse COO distance computation.")
-            # Affine map: tilde_X = s * X_raw + c where s = 1 / (sigma * sqrt(sigma + eps)), c = -mu * s
-            s = inv_sqrt_sigma / feature_stds
-            c = -mu_train * s
             X_c = X.coalesce() if not X.is_coalesced() else X
             X_sq = torch.sparse_coo_tensor(
                 X_c.indices(), X_c.values().square(), size=X_c.shape, check_invariants=False
             ).coalesce()
-
-            norm_X = (
-                torch.sparse.mm(X_sq, (z * s.square()).unsqueeze(1))
-                + torch.sparse.mm(X_c, (2.0 * z * s * c).unsqueeze(1))
-                + torch.sum(z * c.square())
-            )  # [B, 1]
-
-            # Cross term M_xp = tilde_X @ (P_all * z)^T without storing redundant [K_tot, D] temporaries
-            z_s = z * s
-            c_z = c * z
-            M_base = torch.sparse.mm(X_c, (p_base_s * z_s).t()) + torch.matmul(p_base_s, c_z).unsqueeze(0)
-            if has_buf:
-                M_buf = torch.sparse.mm(X_c, (b_s * z_s).t()) + torch.matmul(b_s, c_z).unsqueeze(0)
-                M_xp = torch.cat([M_base, M_buf], dim=1)
-            else:
-                M_xp = M_base
+            Q_fr = torch.sparse.mm(X_c, self.V * (z * inv_sqrt_sigma).unsqueeze(1))
+            norm_X = torch.sparse.mm(X_sq, (z * inv_sqrt_sigma.square()).unsqueeze(1))
         else:
             X_s = X * inv_sqrt_sigma
-            norm_X = torch.matmul(X_s.square(), z).unsqueeze(1)  # [B, 1]
-            X_z_full = X_s * z
-            M_base = torch.mm(X_z_full, p_base_s.t())
-            if has_buf:
-                M_buf = torch.mm(X_z_full, b_s.t())
-                M_xp = torch.cat([M_base, M_buf], dim=1)
-            else:
-                M_xp = M_base
+            Q_fr = torch.mm(X_s * z, self.V)
+            norm_X = torch.matmul(X_s.square(), z).unsqueeze(1)
 
-        return torch.clamp((norm_X + norm_P - 2.0 * M_xp) / active_mass, min=0.0)
+        M_base = torch.mm(Q_fr, self.U_proto.t())
+        return torch.clamp((norm_X + norm_P - 2.0 * M_base) / active_mass, min=0.0)
 
     def compute_fuzzy_rough_loss(
         self,
         X,
         y,
         z,
-        feature_stds,
-        mu_train=None,
-        logits=None,
-        ce_residuals=None,
+        feature_stds=None,
         detach_omega=True,
         use_masked_lse=True,
-        update_buffer=True,
     ):
-        if self.boundary_protos.shape[0] > 0:
-            all_labels = torch.cat([self.proto_labels, self.boundary_labels], dim=0)
-        else:
-            all_labels = self.proto_labels
-
         if detach_omega:
             active_mass = self.gates.running_norm_mass.clamp(min=1.0)
         else:
             active_mass = torch.sum(z).clamp(min=1.0)
 
-        d_z_sq = self._compute_2d_distances(X, z, feature_stds, active_mass, mu_train=mu_train)
-        A = torch.exp(-0.5 * d_z_sq)  # [B, K_tot]
+        d_z = self._compute_pairwise_distances(X, z, feature_stds, active_mass)
+        if self.similarity_mode == "cosine":
+            A = torch.exp(-self.cos_alpha * d_z)
+        else:
+            A = torch.exp(-0.5 * d_z)
 
-        beta_vec = self.compute_adaptive_beta(A, logits=logits)  # [B, 1]
+        beta_vec = self.compute_adaptive_beta(A)
 
         B = X.shape[0]
-        same_mask = (y.unsqueeze(1) == all_labels.unsqueeze(0))
+        same_mask = (y.unsqueeze(1) == self.proto_labels.unsqueeze(0))
         diff_mask = ~same_mask
 
         mu_in = torch.zeros(B, device=A.device, dtype=A.dtype)
@@ -501,55 +601,34 @@ class DiffFRSLandmark(nn.Module):
             clamp_val = -1e4
             beta_A = beta_vec * A
             if torch.any(has_same):
-                masked_A_same = beta_A[has_same].masked_fill(~same_mask[has_same], clamp_val)
-                mu_in[has_same] = (1.0 / beta_vec[has_same, 0]) * torch.logsumexp(masked_A_same, dim=1)
+                masked_same = beta_A[has_same].masked_fill(~same_mask[has_same], clamp_val)
+                mu_in[has_same] = (1.0 / beta_vec[has_same, 0]) * torch.logsumexp(masked_same, dim=1)
             if torch.any(has_diff):
-                masked_A_diff = beta_A[has_diff].masked_fill(~diff_mask[has_diff], clamp_val)
-                mu_out[has_diff] = (1.0 / beta_vec[has_diff, 0]) * torch.logsumexp(masked_A_diff, dim=1)
+                masked_diff = beta_A[has_diff].masked_fill(~diff_mask[has_diff], clamp_val)
+                mu_out[has_diff] = (1.0 / beta_vec[has_diff, 0]) * torch.logsumexp(masked_diff, dim=1)
         else:
             w = torch.softmax(beta_vec * A, dim=1)
             mu_in = torch.sum(w * A * same_mask.float(), dim=1)
             mu_out = torch.sum(w * A * diff_mask.float(), dim=1)
 
         mu_exact = torch.clamp(mu_in - mu_out, min=0.0, max=1.0)
-        if self.smooth_margin:
-            mu_opt = 0.5 * (1.0 + mu_in - mu_out)
-        else:
-            mu_opt = mu_exact
-
-        if update_buffer and self.training:
-            self.update_boundary_buffer(
-                X, y, mu_exact,
-                ce_residuals=ce_residuals,
-                mu_train=mu_train,
-                std_train=feature_stds,
-            )
-
+        mu_opt = 0.5 * (1.0 + mu_in - mu_out) if self.smooth_margin else mu_exact
         l_fr = 1.0 - torch.mean(mu_opt)
         return l_fr, mu_exact
 
-    def forward(self, X, y=None, feature_stds=None, mu_train=None, normalize_l0=True, compute_task_head=True):
-        if X.is_sparse:
-            if feature_stds is None or mu_train is None:
-                raise ValueError("Sparse COO forward requires mu_train and feature_stds.")
-            z = self.gates.sample_gates()
-            logits = self.sparse_task_head_forward(X, z, mu_train, feature_stds) if compute_task_head else None
-        else:
-            X_gated, z = self.gates(X)
-            logits = self.task_head(X_gated) if compute_task_head else None
+    def forward(
+        self, X, y=None, feature_stds=None,
+        normalize_l0=True, compute_task_head=True, lambda_0=1.0, eta_stab=None,
+    ):
+        if X.is_sparse and feature_stds is None:
+            raise ValueError("Sparse COO forward requires feature_stds.")
+        z = self.gates.sample_gates()
+        logits = self.subspace_task_head_forward(X, z, feature_stds) if compute_task_head else None
 
-        if self.training and y is not None and feature_stds is not None:
-            ce_res = None
-            if logits is not None:
-                with torch.no_grad():
-                    ce_res = F.cross_entropy(logits.detach(), y, reduction="none")
-            l_fr, _ = self.compute_fuzzy_rough_loss(
-                X, y, z, feature_stds,
-                mu_train=mu_train,
-                logits=logits,
-                ce_residuals=ce_res,
-            )
-            l_0 = self.gates.get_sparsity_loss(normalize_dim=normalize_l0)
+        if self.training and y is not None:
+            std_arg = feature_stds if X.is_sparse else None
+            l_fr, _ = self.compute_fuzzy_rough_loss(X, y, z, std_arg)
+            l_0 = self.gates.get_sparsity_loss(normalize_dim=normalize_l0, lambda_0=lambda_0, eta_stab=eta_stab)
             return logits, l_fr, l_0, z
 
         return logits, z
@@ -562,30 +641,32 @@ def fit_diff_frs_fold(
     batch_size: int = 128,
     lr: float = 0.03,
     gate_lr: float = 0.08,
-    lambda_ce: float = 1.0,
+    lambda_ce: float = 0.10,
     lambda_fr: float = 1.0,
-    lambda_0: float = 0.2,
+    lambda_0: float = 0.05,
+    eta_stab: float = 0.5,
+    subspace_rank: int = 64,
+    similarity_mode: str = "cosine",
     beta: float = 10.0,
-    beta_min: float = 2.0,
-    beta_max: float = 20.0,
+    beta_min: float = 3.0,
+    beta_max: float = 15.0,
     adaptive_beta: bool = True,
-    beta_mode: str = "density",
-    gamma_decay: float = 0.85,
     kp_per_class: int = 5,
-    buffer_size: int = 100,
     proto_bound: float = 5.0,
     normalize_l0: bool = True,
+    freeze_V: bool = True,
+    group_dedup: bool = True,
+    corr_thresh: float = 0.80,
     max_batches_per_epoch: int = None,
     target_k: int = None,
     seed: int = 42,
 ):
-    """
-    Leak-free fold trainer for Diff-FRS-Landmark using end-to-end sparse COO slicing
-    (when X_train is scipy.sparse), exponential time-decayed boundary reservoir,
-    and sample-adaptive inverse temperature beta(x_i).
-    """
+    """Leak-free fold trainer for the unified Diff-FRS-Landmark architecture."""
     torch.manual_seed(seed)
     np.random.seed(seed)
+
+    if similarity_mode is None:
+        similarity_mode = select_regime_metric(X_train)
 
     n_samples, n_features = X_train.shape
     classes = np.unique(y_train)
@@ -610,16 +691,20 @@ def fit_diff_frs_fold(
         num_features=n_features,
         num_classes=n_classes,
         kp_per_class=kp_per_class,
-        buffer_size=buffer_size,
+        subspace_rank=subspace_rank,
+        similarity_mode=similarity_mode,
+        eta_stab=eta_stab,
         beta=beta,
         beta_min=beta_min,
         beta_max=beta_max,
         adaptive_beta=adaptive_beta,
-        beta_mode=beta_mode,
-        gamma_decay=gamma_decay,
         proto_bound=proto_bound,
+        freeze_V=freeze_V,
     )
-    model.initialize_prototypes_from_train(X_train, y_idx, mu_train=mu_train, std_train=std_train, seed=seed)
+    model.initialize_prototypes_from_train(
+        X_train, y_idx, mu_train=mu_train, std_train=std_train, seed=seed,
+        build_corr=(eta_stab > 0.0), init_subspace=True,
+    )
 
     loader = SparseCOOBatchLoader(
         X_train if sparse_mode else ((X_arr - mu_train) / std_train),
@@ -631,54 +716,63 @@ def fit_diff_frs_fold(
         seed=seed,
     )
 
+    use_task_head = lambda_ce > 0.0
+    sub_params = [model.U_proto] if freeze_V else [model.V, model.U_proto]
+    if use_task_head:
+        sub_params.extend([model.U_head, model.head_bias, *model.task_head.parameters()])
+
     opt = torch.optim.Adam([
         {"params": [model.gates.log_alpha], "lr": gate_lr},
-        {"params": [model.prototypes, *model.task_head.parameters()], "lr": lr},
+        {"params": sub_params, "lr": lr},
     ])
     ce_loss = nn.CrossEntropyLoss()
 
     t0 = time.perf_counter()
     epoch_times = []
-    use_task_head = (lambda_ce > 0.0) or (adaptive_beta and beta_mode in ("entropy", "hybrid"))
     for _ in range(num_epochs):
         ep_t0 = time.perf_counter()
-        model.reset_epoch_boundary_buffer(hard=False)  # Soft exponential decay step
         model.train()
-
         for bx, by in loader:
             opt.zero_grad()
             logits, l_fr, l_0, _ = model(
-                bx, by, std_t,
-                mu_train=(mu_t if sparse_mode else None),
+                bx, by, std_t if sparse_mode else None,
                 normalize_l0=normalize_l0,
                 compute_task_head=use_task_head,
+                lambda_0=lambda_0,
+                eta_stab=eta_stab,
             )
-            loss = lambda_fr * l_fr + lambda_0 * l_0
+            loss = lambda_fr * l_fr + l_0
             if lambda_ce > 0.0 and logits is not None:
                 loss = loss + lambda_ce * ce_loss(logits, by)
             loss.backward()
             opt.step()
             model.project_prototypes()
-
         epoch_times.append(time.perf_counter() - ep_t0)
 
     total_ms = (time.perf_counter() - t0) * 1000.0
     model.eval()
     z_det = model.gates.deterministic_gates().numpy()
+    log_a = model.gates.log_alpha.detach().numpy()
+    ranking_score = z_det + 1e-3 * log_a
+    if group_dedup:
+        ranks = group_aware_rank_and_dedup(X_train, ranking_score, z_det=z_det, k_pool=min(n_features, 400), corr_thresh=corr_thresh, seed=seed)
+    else:
+        ranks = np.argsort(ranking_score)[::-1].tolist()
 
     selected = np.where(z_det > 0.5)[0].tolist()
-    if not selected:
-        k_fb = target_k if target_k is not None else max(1, min(20, n_features))
-        selected = np.argsort(z_det)[::-1][:k_fb].tolist()
-    elif target_k is not None:
-        selected = np.argsort(z_det)[::-1][:min(target_k, n_features)].tolist()
+    if target_k is not None:
+        selected = ranks[:min(target_k, n_features)]
+    elif not selected:
+        selected = ranks[:max(1, min(20, n_features))]
 
     return {
         "model": model,
         "mu_t": mu_t,
         "std_t": std_t,
         "selected": sorted(selected),
+        "ranks": ranks,
         "gates": z_det,
         "time_ms": total_ms,
         "sec_per_epoch": float(np.mean(epoch_times)),
+        "ortho_drift": model.orthogonality_drift(),
     }

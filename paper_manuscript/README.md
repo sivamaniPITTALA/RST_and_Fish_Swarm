@@ -1,18 +1,18 @@
-# IEEE Research Paper Manuscript
+# IEEE TKDE Research Paper Manuscript (`Diff-FRS-Landmark`)
 
-This directory contains the complete, Overleaf-ready **IEEE Conference (`IEEEtran`)** manuscript synthesizing the entire research progression from classical Rough Set Fish Swarm (`RFSA-RST`) through `DIPC-SR`, `NSB-FSA v1/v2`, and continuous `NRS/FRS-NSB-FSA`.
+This directory contains the publication-ready **IEEE Transactions on Knowledge and Data Engineering (`IEEEtran` Computer Society)** regular paper (`<= 14` double-column pages) for **Diff-FRS-Landmark**.
 
 ## Files
-- [`ieee_manuscript.tex`](ieee_manuscript.tex) — Complete IEEE-formatted LaTeX manuscript (Sections I–VIII, 5 empirical tables, bibliography).
-- `figures/` — Publication figures included by the manuscript:
-  - `exclusive_fish_swarm_comparison_figure.png`
-  - `remediation_and_dipc_sr_dashboard.png`
-  - `worst_case_complexity.png`
+- [`diff_frs_manuscript.tex`](diff_frs_manuscript.tex) / [`diff_frs_manuscript.pdf`](diff_frs_manuscript.pdf) — Complete IEEE TKDE manuscript (Sections I–VI, Tables I–VIII, Bibliography).
+- [`diff_frs_refs.bib`](diff_frs_refs.bib) — Complete BibTeX bibliography.
+- [`diff_frs_rebuttal.md`](diff_frs_rebuttal.md) — Point-by-point response summary covering theoretical, algorithmic, and empirical revisions.
+- `figures/` — Publication-grade vector figures (`fig1_architecture.{pdf,png}` through `fig5_stats_and_beta.{pdf,png}`).
 
 ## How to Compile to PDF
-1. **Overleaf (Recommended):** Upload the `paper_manuscript/` folder (or `ieee_manuscript.tex` + `figures/`) to Overleaf and click **Recompile** (`pdfLaTeX`).
-2. **Local TeX Live / MiKTeX:**
-   ```bash
-   pdflatex ieee_manuscript.tex
-   pdflatex ieee_manuscript.tex
-   ```
+```bash
+cd paper_manuscript
+pdflatex -interaction=nonstopmode diff_frs_manuscript.tex
+bibtex diff_frs_manuscript
+pdflatex -interaction=nonstopmode diff_frs_manuscript.tex
+pdflatex -interaction=nonstopmode diff_frs_manuscript.tex
+```

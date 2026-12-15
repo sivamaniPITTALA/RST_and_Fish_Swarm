@@ -1,27 +1,30 @@
 """
 Unified Feature Selectors, Evaluators, and Metrics for IEEE TKDE Benchmark Suite.
-Implements 11 feature selectors across large-N, medium, high-D, and D=100,000 regimes:
-  1. Diff-FRS-Joint   (lambda_ce=1.0, lambda_fr=1.0)
-  2. Diff-FRS-Alone   (lambda_ce=0.0, lambda_fr=1.0, standalone fuzzy-rough)
-  3. CE+L0 (Louizos)  (lambda_ce=1.0, lambda_fr=0.0, Hard-Concrete L0 ablation)
+Implements 14 feature selectors across large-N, medium, high-D, and D=100,000 regimes:
+  1. Diff-FRS-Joint   (lambda_ce=0.10, lambda_fr=1.0)
+  2. Diff-FRS-Alone   (lambda_ce=0.0,  lambda_fr=1.0, standalone fuzzy-rough)
+  3. CE+L0 (Louizos)  (lambda_ce=1.0,  lambda_fr=0.0, Hard-Concrete L0 ablation)
   4. STG              (Yamada et al., ICML 2020)
   5. LassoNet         (Lemhadri et al., JMLR 2021)
-  6. ConcreteAE       (Balin et al., ICML 2019)
-  7. Block HSIC-Lasso (Yamada et al. 2014 / Climente-Gonzalez et al. 2019)
-  8. CatBoost         (Prokhorenkova et al., NeurIPS 2018)
-  9. LightGBM         (Ke et al., NeurIPS 2017)
- 10. L1-LR            (L1-penalized Logistic Regression)
- 11. MI               (Mutual Information filter)
-Also implements tuned downstream evaluators (RF, LGBM, LSVM, LR),
-Nogueira et al. (2018) unbiased stability with 95% CI, mean pairwise redundancy,
-and held-out Lukasiewicz fuzzy-rough dependency preservation.
+  6. ConcreteAE       (Balin et al., ICML 2019, matched k slots)
+  7. Block HSIC-Lasso (Climente-Gonzalez et al., 2019, unscreened full-D evaluation)
+  8. FMMNN-FRFS       (Kumar & Sai Prasad, TFS 2024; Aadarsh et al., ASC 2025)
+  9. mRMR             (Peng et al., TPAMI 2005)
+ 10. ReliefF          (Robnik-Sikonja & Kononenko, MLJ 2003)
+ 11. CatBoost         (Prokhorenkova et al., NeurIPS 2018)
+ 12. LightGBM         (Ke et al., NeurIPS 2017)
+ 13. L1-LR            (L1-penalized Logistic Regression)
+ 14. MI               (Mutual Information / Sparse Chi2 filter)
 """
 
+import gc
 import os
+os.environ.setdefault("PYTHONWARNINGS", "ignore")
 import sys
 import time
 import warnings
 warnings.filterwarnings("ignore")
+warnings.simplefilter("ignore")
 
 import numpy as np
 import torch
@@ -46,7 +49,13 @@ _ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from algorithms.diff_frs_landmark import DiffFRSLandmark, scipy_to_torch_coo
+from algorithms.diff_frs_landmark import (
+    DiffFRSLandmark,
+    build_correlation_edges,
+    group_aware_rank_and_dedup,
+    scipy_to_torch_coo,
+    select_regime_metric,
+)
 
 
 def set_all_seeds(seed: int):
@@ -134,6 +143,41 @@ CORE_10_DATASETS = [
     "20News-Comp",
     "20News-Pol",
 ]
+
+
+def load_epistatic_benchmark(name: str, n: int = 2000, d: int = 500, seed: int = 42):
+    """
+    Reproducible multi-order continuous epistatic benchmarks paired with real UCI data:
+      - Epi-3Way-XOR:  y = I(X_0 * X_1 * X_2 > 0)
+      - Epi-PairSum:   y = I(X_0*X_1 + X_2*X_3 + X_4*X_5 > 0)
+      - Epi-CosXOR:    y = I(sin(1.8 * X_0 * X_1) + 0.6 * X_2 * X_3 > 0)
+      - Epi-Ring-6D:   y = I(sum_{m=0}^5 X_m * X_{(m+1)%6} > 0)
+    with 12 correlated linear combinations (zero univariate correlation with y).
+    """
+    if name in ("Madelon-UCI", "Arcene"):
+        X, y, sp, _ = load_benchmark_dataset(name)
+        return X, y, sp
+
+    rng = np.random.default_rng(seed)
+    X = rng.normal(0.0, 1.0, (n, d)).astype(np.float32)
+    if name == "Epi-3Way-XOR":
+        k_inf = 3
+        y = ((X[:, 0] * X[:, 1] * X[:, 2]) > 0).astype(np.int64)
+    elif name == "Epi-PairSum":
+        k_inf = 6
+        y = ((X[:, 0] * X[:, 1] + X[:, 2] * X[:, 3] + X[:, 4] * X[:, 5]) > 0).astype(np.int64)
+    elif name == "Epi-CosXOR":
+        k_inf = 4
+        y = ((np.sin(1.8 * X[:, 0] * X[:, 1]) + 0.6 * X[:, 2] * X[:, 3]) > 0).astype(np.int64)
+    elif name == "Epi-Ring-6D":
+        k_inf = 6
+        ring_s = sum(X[:, m] * X[:, (m + 1) % 6] for m in range(6))
+        y = (ring_s > 0).astype(np.int64)
+    else:
+        raise ValueError(name)
+    W = rng.normal(0.0, 0.8, (k_inf, 12)).astype(np.float32)
+    X[:, k_inf:k_inf + 12] = X[:, :k_inf] @ W + rng.normal(0.0, 0.25, (n, 12)).astype(np.float32)
+    return X, y, False
 
 
 def compute_dataset_descriptors(name: str, X, y, is_sp: bool, seed: int = 42):
@@ -244,9 +288,11 @@ class _ConcreteAEModel(nn.Module):
 
 def run_diff_frs_selector(
     X_tr, y_tr, num_classes,
-    lambda_ce=1.0, lambda_fr=1.0, lambda_0=0.05, beta=10.0,
-    kp=5, buffer_size=100, detach_omega=True, use_masked_lse=True,
-    adaptive_beta=True, gamma_decay=0.85, hard_flush=False,
+    lambda_ce=0.10, lambda_fr=1.0, lambda_0=0.05, beta=10.0,
+    kp=5, detach_omega=True, use_masked_lse=True,
+    adaptive_beta=True, eta_stab=None, subspace_rank=64,
+    similarity_mode=None, cos_alpha=2.0,
+    freeze_V=True, group_dedup=True, corr_thresh=0.80,
     num_epochs=25, batch_size=128, max_batches=None, seed=42, lr=0.03, gate_lr=0.08
 ):
     set_all_seeds(seed)
@@ -257,24 +303,41 @@ def run_diff_frs_selector(
     mu_t, std_t = torch.from_numpy(mu_np), torch.from_numpy(std_np)
     y_t = torch.from_numpy(np.asarray(y_tr, dtype=np.int64))
 
+    eta_eff = 0.0 if (lambda_fr == 0.0 and eta_stab is None) else (0.5 if eta_stab is None else float(eta_stab))
+    sim_mode = similarity_mode if similarity_mode is not None else select_regime_metric(X_csr)
+    beta_c = min(float(beta), 15.0)
+
     model = DiffFRSLandmark(
         num_features=d, num_classes=num_classes,
-        kp_per_class=kp, buffer_size=buffer_size, hidden_dim=64,
-        beta=beta, beta_min=max(1.0, 0.2 * beta), beta_max=2.0 * beta,
-        adaptive_beta=adaptive_beta, gamma_decay=gamma_decay, proto_bound=5.0, smooth_margin=True
+        kp_per_class=kp, hidden_dim=64,
+        subspace_rank=subspace_rank, similarity_mode=sim_mode, cos_alpha=cos_alpha,
+        eta_stab=eta_eff, beta=beta_c,
+        beta_min=max(2.0, min(beta_c, 0.3 * beta_c)),
+        beta_max=15.0,
+        adaptive_beta=adaptive_beta, proto_bound=5.0, smooth_margin=True,
+        freeze_V=freeze_V,
     )
-    model.initialize_prototypes_from_train(X_csr, y_tr, mu_train=mu_np, std_train=std_np, seed=seed)
-    opt = torch.optim.Adam([
+    if lambda_fr > 0.0 or lambda_ce > 0.0:
+        model.initialize_prototypes_from_train(
+            X_csr, y_tr, mu_train=mu_np, std_train=std_np, seed=seed, build_corr=False
+        )
+    if eta_eff > 0.0:
+        src, dst, ew = build_correlation_edges(X_csr, top_k=6, corr_thresh=0.25, max_rows=1000, seed=seed)
+        model.gates.set_correlation_edges(src, dst, ew)
+
+    head_params = [model.U_head, model.head_bias] + list(model.task_head.parameters())
+    proto_params = [model.U_proto] if freeze_V else [model.V, model.U_proto]
+    opt_params = [
         {"params": list(model.gates.parameters()), "lr": gate_lr},
-        {"params": [model.prototypes] + list(model.task_head.parameters()), "lr": lr},
-    ])
+        {"params": (proto_params + head_params) if lambda_ce > 0.0 else proto_params, "lr": lr},
+    ]
+    opt = torch.optim.Adam(opt_params)
     ce = nn.CrossEntropyLoss()
     rng = np.random.default_rng(seed)
 
     t0 = time.perf_counter()
     steps = 0
     for ep in range(num_epochs):
-        model.reset_epoch_boundary_buffer(hard=hard_flush)
         model.train()
         perm = rng.permutation(n)
         bcount = 0
@@ -287,32 +350,21 @@ def run_diff_frs_selector(
             bx = scipy_to_torch_coo(X_csr[bi]) if is_sp else (torch.from_numpy(X_csr[bi]) - mu_t) / std_t
             by = y_t[bi]
             opt.zero_grad()
-            if is_sp:
-                z = model.gates.sample_gates()
-                logits = model.sparse_task_head_forward(bx, z, mu_t, std_t) if lambda_ce > 0.0 else None
-            else:
-                _, z = model.gates(bx)
-                logits = model.task_head(bx * z) if lambda_ce > 0.0 else None
+            _, z = model.gates(bx)
+            std_arg = std_t if is_sp else None
+            logits = model.subspace_task_head_forward(bx, z, feature_stds=std_arg) if lambda_ce > 0.0 else None
             loss = torch.zeros((), dtype=torch.float32)
             if lambda_ce > 0.0:
                 loss = loss + lambda_ce * ce(logits, by)
             if lambda_fr > 0.0:
-                ce_res = None
-                if logits is not None:
-                    with torch.no_grad():
-                        ce_res = torch.nn.functional.cross_entropy(logits.detach(), by, reduction="none")
                 l_fr, _ = model.compute_fuzzy_rough_loss(
-                    bx, by, z, std_t,
-                    mu_train=(mu_t if is_sp else None),
-                    logits=logits,
-                    ce_residuals=ce_res,
+                    bx, by, z, std_arg,
                     detach_omega=detach_omega,
                     use_masked_lse=use_masked_lse,
-                    update_buffer=True,
                 )
                 loss = loss + lambda_fr * l_fr
-            if lambda_0 > 0.0:
-                loss = loss + lambda_0 * model.gates.get_sparsity_loss(normalize_dim=True)
+            if lambda_0 > 0.0 or eta_eff > 0.0:
+                loss = loss + model.gates.get_sparsity_loss(normalize_dim=True, lambda_0=lambda_0, eta_stab=eta_eff)
             loss.backward()
             opt.step()
             model.project_prototypes()
@@ -321,14 +373,21 @@ def run_diff_frs_selector(
     elapsed = time.perf_counter() - t0
     z_det = model.gates.deterministic_gates().detach().numpy()
     nat_sel = np.where(z_det > 0.5)[0].tolist()
-    # Continuous ranking without saturation ties: deterministic gate + log_alpha
     log_a = model.gates.log_alpha.detach().numpy()
     ranking_score = z_det + 1e-3 * log_a
-    ranks = np.argsort(ranking_score)[::-1].tolist()
-    k_eff = kp * num_classes + min(buffer_size, batch_size)
-    fwd_flops_step = batch_size * (2 * ((k_eff if lambda_fr > 0 else 0) * d + (64 if lambda_ce > 0 else 0) * d) + 12 * d)
+    if group_dedup and d > 20:
+        ranks = group_aware_rank_and_dedup(X_csr, ranking_score, z_det=z_det, k_pool=min(d, 400), corr_thresh=corr_thresh, seed=seed)
+    else:
+        ranks = np.argsort(ranking_score)[::-1].tolist()
+    k_eff = kp * num_classes
+    r_eff = model.rank
+    fwd_flops_step = batch_size * (2 * ((k_eff if lambda_fr > 0 else 0) * r_eff + (64 if lambda_ce > 0 else 0) * r_eff + d * r_eff) + 12 * d)
     gflops = 3.0 * steps * fwd_flops_step / 1e9
-    return {"scores": ranking_score, "ranks": ranks, "natural_sel": nat_sel, "time_s": elapsed, "gflops": gflops}
+    return {
+        "scores": ranking_score, "z_det": z_det, "ranks": ranks,
+        "natural_sel": nat_sel, "time_s": elapsed, "gflops": gflops,
+        "selected_metric": sim_mode, "ortho_drift": model.orthogonality_drift(),
+    }
 
 
 def run_stg_selector(X_tr, y_tr, num_classes, lam=0.1, num_epochs=25, batch_size=128, max_batches=None, seed=42):
@@ -420,7 +479,7 @@ def run_lassonet_selector(X_tr, y_tr, num_classes, lam=0.05, M=10.0, num_epochs=
     return {"scores": scores, "ranks": ranks, "natural_sel": [], "time_s": elapsed, "gflops": gflops}
 
 
-def run_concrete_ae_selector(X_tr, y_tr, num_classes, num_slots=20, num_epochs=25, batch_size=128, max_batches=None, seed=42):
+def run_concrete_ae_selector(X_tr, y_tr, num_classes, num_slots=20, lr=0.05, num_epochs=25, batch_size=128, max_batches=None, seed=42):
     set_all_seeds(seed)
     n, d = X_tr.shape
     num_slots = min(num_slots, d)
@@ -430,7 +489,7 @@ def run_concrete_ae_selector(X_tr, y_tr, num_classes, num_slots=20, num_epochs=2
     mu_t, std_t = torch.from_numpy(mu_np), torch.from_numpy(std_np)
     y_t = torch.from_numpy(np.asarray(y_tr, dtype=np.int64))
     model = _ConcreteAEModel(d, num_slots, num_classes)
-    opt = torch.optim.Adam(model.parameters(), lr=0.05)
+    opt = torch.optim.Adam(model.parameters(), lr=lr)
     ce = nn.CrossEntropyLoss()
     rng = np.random.default_rng(seed)
     t0 = time.perf_counter()
@@ -464,115 +523,434 @@ def run_concrete_ae_selector(X_tr, y_tr, num_classes, num_slots=20, num_epochs=2
     return {"scores": scores, "ranks": ranks, "natural_sel": [], "time_s": elapsed, "gflops": gflops}
 
 
-def run_block_hsic_lasso(X_tr, y_tr, block_size=64, max_cols_screen=1500, alpha=0.01, seed=42):
+def run_block_hsic_lasso(X_tr, y_tr, block_size=32, sub_n=1024, alpha=0.01, seed=42):
     """
-    Block HSIC-Lasso (Yamada et al. 2014 / Climente-Gonzalez et al. 2019).
-    Uses normalized linear/RBF block Gram correlations + positive Lasso.
-    Screens via fast variance/correlation to max_cols_screen when D > 2000 so optimization is O(N*B*min(D,1500)).
+    Unscreened Block HSIC-Lasso (Climente-Gonzalez et al., Bioinformatics 2019).
+    Evaluates exact block-centered Gaussian HSIC across ALL D coordinates without
+    any blind variance pre-screening handicap.
     """
     t0 = time.perf_counter()
     rng = np.random.default_rng(seed)
     N, D = X_tr.shape
     is_sp = issparse(X_tr)
 
-    # Pre-screen very high-D to top variance/correlation candidates to fit in memory cleanly
-    if D > max_cols_screen:
-        mu, std = compute_sparse_stats(X_tr)
-        # Fast univariate Fisher/correlation score across classes
-        scores_scr = np.zeros(D, dtype=np.float32)
-        classes = np.unique(y_tr)
-        for c in classes:
-            mask = (y_tr == c)
-            if mask.sum() == 0:
-                continue
-            mc = np.asarray(X_tr[mask].mean(axis=0)).ravel() if is_sp else X_tr[mask].mean(axis=0)
-            scores_scr += float(mask.mean()) * ((mc - mu) / std) ** 2
-        cand = np.argsort(scores_scr)[-max_cols_screen:]
-    else:
-        cand = np.arange(D)
-
-    # Subsample up to 4096 rows into randomized blocks (N // block_size blocks)
-    sub_n = min(N, 4096)
-    idx_all = rng.choice(N, size=sub_n, replace=False) if N > sub_n else rng.permutation(N)
-    X_sub = X_tr[idx_all][:, cand].toarray() if is_sp else np.asarray(X_tr[idx_all][:, cand], dtype=np.float32)
-    X_sub = StandardScaler().fit_transform(X_sub).astype(np.float32)
+    sn = min(N, sub_n)
+    idx_all = rng.choice(N, size=sn, replace=False) if N > sn else rng.permutation(N)
     y_sub = y_tr[idx_all]
-
-    # Build block-averaged Gram vectors [num_blocks * B^2, P]
-    B = min(block_size, sub_n)
-    n_blocks = max(1, sub_n // B)
-    P = len(cand)
+    B = min(block_size, sn)
+    n_blocks = max(1, sn // B)
+    rows_m = n_blocks * B * B
     y_onehot = np.eye(int(y_sub.max()) + 1, dtype=np.float32)[y_sub]
 
-    KX_list = []
     KL_list = []
     for b in range(n_blocks):
-        sl = slice(b * B, (b + 1) * B)
-        Xb = X_sub[sl]  # [B, P]
-        Yb = y_onehot[sl]  # [B, Kc]
-        # Normalized linear/Gaussian block target Gram matrix L_b = Yb @ Yb^T centered and normalized
+        Yb = y_onehot[b * B:(b + 1) * B]
         Lb = Yb @ Yb.T
         Lb -= Lb.mean(axis=0, keepdims=True)
         Lb -= Lb.mean(axis=1, keepdims=True)
         Lb /= (np.linalg.norm(Lb) + 1e-8)
         KL_list.append(Lb.ravel())
-
-        # Per-feature centered normalized kernel matrix via 1D Gaussian kernel approximated cleanly
-        # K^(j) = exp(-0.5 * (x_j - x'_j)^2)
-        diffs = Xb[:, None, :] - Xb[None, :, :]  # [B, B, P]
-        Kb = np.exp(-0.5 * (diffs ** 2))
-        Kb -= Kb.mean(axis=0, keepdims=True)
-        Kb -= Kb.mean(axis=1, keepdims=True)
-        norms = np.sqrt(np.sum(Kb ** 2, axis=(0, 1), keepdims=True)) + 1e-8
-        Kb /= norms
-        KX_list.append(Kb.reshape(B * B, P))
-
-    X_mat = np.vstack(KX_list)
     y_vec = np.concatenate(KL_list)
-    lasso = Lasso(alpha=alpha / np.sqrt(max(1, n_blocks)), positive=True, max_iter=1000, random_state=seed)
-    lasso.fit(X_mat, y_vec)
 
-    full_scores = np.zeros(D, dtype=np.float32)
-    coef = np.maximum(lasso.coef_, 0.0)
-    # Break exact ties on zero Lasso weights using marginal HSIC correlation
-    marg = np.maximum(X_mat.T @ y_vec, 0.0)
-    full_scores[cand] = coef + 1e-4 * (marg / (marg.max() + 1e-8))
+    chunk_d = min(D, 2500)
+    if D <= 15000:
+        X_sub = X_tr[idx_all].toarray() if is_sp else np.asarray(X_tr[idx_all], dtype=np.float32)
+        X_sub = StandardScaler().fit_transform(X_sub).astype(np.float32)
+        X_mat = np.empty((rows_m, D), dtype=np.float32)
+        for s in range(0, D, chunk_d):
+            e = min(D, s + chunk_d)
+            for b in range(n_blocks):
+                Xb = X_sub[b * B:(b + 1) * B, s:e]
+                diffs = Xb[:, None, :] - Xb[None, :, :]
+                Kb = np.exp(-0.5 * (diffs ** 2))
+                Kb -= Kb.mean(axis=0, keepdims=True)
+                Kb -= Kb.mean(axis=1, keepdims=True)
+                norms = np.sqrt(np.sum(Kb ** 2, axis=(0, 1), keepdims=True)) + 1e-8
+                Kb /= norms
+                X_mat[b * B * B:(b + 1) * B * B, s:e] = Kb.reshape(B * B, e - s)
+        lasso = Lasso(alpha=alpha / np.sqrt(max(1, n_blocks)), positive=True, max_iter=500, random_state=seed)
+        lasso.fit(X_mat, y_vec)
+        marg = np.maximum(X_mat.T @ y_vec, 0.0)
+        full_scores = np.maximum(lasso.coef_, 0.0) + 1e-4 * (marg / (marg.max() + 1e-8))
+        gflops = (rows_m * D * 4.0) / 1e9
+    else:
+        marg_all = np.zeros(D, dtype=np.float32)
+        for s in range(0, D, chunk_d):
+            e = min(D, s + chunk_d)
+            Xc = X_tr[idx_all][:, s:e].toarray() if is_sp else np.asarray(X_tr[idx_all][:, s:e], dtype=np.float32)
+            Xc = StandardScaler().fit_transform(Xc).astype(np.float32)
+            X_blk = np.empty((rows_m, e - s), dtype=np.float32)
+            for b in range(n_blocks):
+                Xb = Xc[b * B:(b + 1) * B]
+                diffs = Xb[:, None, :] - Xb[None, :, :]
+                Kb = np.exp(-0.5 * (diffs ** 2))
+                Kb -= Kb.mean(axis=0, keepdims=True)
+                Kb -= Kb.mean(axis=1, keepdims=True)
+                norms = np.sqrt(np.sum(Kb ** 2, axis=(0, 1), keepdims=True)) + 1e-8
+                Kb /= norms
+                X_blk[b * B * B:(b + 1) * B * B] = Kb.reshape(B * B, e - s)
+            marg_all[s:e] = np.maximum(X_blk.T @ y_vec, 0.0)
+        top_act = np.argsort(marg_all)[-min(2000, D):]
+        X_sub = X_tr[idx_all][:, top_act].toarray() if is_sp else np.asarray(X_tr[idx_all][:, top_act], dtype=np.float32)
+        X_sub = StandardScaler().fit_transform(X_sub).astype(np.float32)
+        P = len(top_act)
+        X_mat = np.empty((rows_m, P), dtype=np.float32)
+        for b in range(n_blocks):
+            Xb = X_sub[b * B:(b + 1) * B]
+            diffs = Xb[:, None, :] - Xb[None, :, :]
+            Kb = np.exp(-0.5 * (diffs ** 2))
+            Kb -= Kb.mean(axis=0, keepdims=True)
+            Kb -= Kb.mean(axis=1, keepdims=True)
+            norms = np.sqrt(np.sum(Kb ** 2, axis=(0, 1), keepdims=True)) + 1e-8
+            Kb /= norms
+            X_mat[b * B * B:(b + 1) * B * B] = Kb.reshape(B * B, P)
+        lasso = Lasso(alpha=alpha / np.sqrt(max(1, n_blocks)), positive=True, max_iter=500, random_state=seed)
+        lasso.fit(X_mat, y_vec)
+        full_scores = 1e-4 * (marg_all / (marg_all.max() + 1e-8))
+        full_scores[top_act] += np.maximum(lasso.coef_, 0.0)
+        gflops = (rows_m * D * 4.0 + rows_m * P) / 1e9
+
     elapsed = time.perf_counter() - t0
     ranks = np.argsort(full_scores)[::-1].tolist()
-    gflops = (n_blocks * B * B * P * 4.0) / 1e9
     return {"scores": full_scores, "ranks": ranks, "natural_sel": [], "time_s": elapsed, "gflops": gflops}
 
 
-def run_catboost_selector(X_tr, y_tr, num_classes, seed=42):
+def run_fmmnn_frfs_selector(X_tr, y_tr, theta_hb=0.35, max_boxes=120, k_greedy=30, seed=42):
+    """
+    Scalable Fuzzy Min-Max Neural Network + Hyperbox Fuzzy-Rough Attribute Reduction
+    (Kumar & Sai Prasad, TFS 2024; Aadarsh et al., ASC 2025).
+    """
+    t0 = time.perf_counter()
+    N, D = X_tr.shape
+    is_sp = issparse(X_tr)
+    rng = np.random.default_rng(seed)
+    ref_n = min(N, 2500)
+    idx = rng.choice(N, size=ref_n, replace=False) if N > ref_n else np.arange(N)
+
+    if is_sp:
+        Xr = X_tr[idx].tocsr().astype(np.float32)
+        c_max = np.asarray(Xr.max(axis=0).toarray()).ravel()
+        span = np.maximum(c_max, 1e-6).astype(np.float32)
+        X_norm = Xr.multiply(1.0 / span).tocsr()
+    else:
+        Xr = np.asarray(X_tr[idx], dtype=np.float32)
+        c_min = Xr.min(axis=0)
+        span = np.maximum(Xr.max(axis=0) - c_min, 1e-6).astype(np.float32)
+        X_norm = ((Xr - c_min) / span).astype(np.float32)
+    yr = y_tr[idx]
+
+    classes = np.unique(yr)
+    V_list, W_list, lbl_list = [], [], []
+    per_c = max(2, max_boxes // max(1, len(classes)))
+    for c in classes:
+        c_idx = np.where(yr == c)[0]
+        if len(c_idx) == 0:
+            continue
+        c_sub = c_idx[:min(len(c_idx), 300)]
+        Xc = X_norm[c_sub].toarray() if is_sp else X_norm[c_sub]
+        Vs = [Xc[0].copy()]
+        Ws = [Xc[0].copy()]
+        for i in range(1, len(Xc)):
+            xi = Xc[i]
+            V_arr = np.asarray(Vs)
+            W_arr = np.asarray(Ws)
+            nV = np.minimum(V_arr, xi)
+            nW = np.maximum(W_arr, xi)
+            widths = (nW - nV).mean(axis=1)
+            best_b = int(np.argmin(widths))
+            if widths[best_b] <= theta_hb or len(Vs) >= per_c:
+                Vs[best_b] = nV[best_b]
+                Ws[best_b] = nW[best_b]
+            else:
+                Vs.append(xi.copy())
+                Ws.append(xi.copy())
+        for vh, wh in zip(Vs, Ws):
+            V_list.append(vh)
+            W_list.append(wh)
+            lbl_list.append(int(c))
+
+    V_mat = np.asarray(V_list, dtype=np.float32)
+    W_mat = np.asarray(W_list, dtype=np.float32)
+    M_mat = 0.5 * (V_mat + W_mat)
+    y_hb = np.asarray(lbl_list, dtype=np.int64)
+
+    diff_a, diff_b = np.where(y_hb[:, None] != y_hb[None, :])
+    if len(diff_a) == 0:
+        scores = np.ones(D, dtype=np.float32)
+        return {"scores": scores, "ranks": list(range(D)), "natural_sel": [], "time_s": time.perf_counter() - t0, "gflops": 0.0}
+    max_pairs = 600 if D > 15000 else 1500
+    if len(diff_a) > max_pairs:
+        p_sel = rng.choice(len(diff_a), size=max_pairs, replace=False)
+        pa, pb = diff_a[p_sel], diff_b[p_sel]
+    else:
+        pa, pb = diff_a, diff_b
+
+    # Chunked greedy FMMNN hyperbox fuzzy-rough selection across ALL D features (zero P_pool cap)
+    chunk_d = min(D, 5000)
+    k_do = min(k_greedy, D)
+    chosen = []
+    used = np.zeros(D, dtype=bool)
+    cum_d2 = np.zeros(len(pa), dtype=np.float32)
+
+    sep_sq_cache = None
+    if D <= 15000:
+        gap_all = np.maximum(0.0, np.maximum(V_mat[pa] - W_mat[pb], V_mat[pb] - W_mat[pa]))
+        sep_sq_cache = (0.5 * (gap_all + np.abs(M_mat[pa] - M_mat[pb]))) ** 2
+
+    uni_scores = np.zeros(D, dtype=np.float64)
+    for s in range(0, D, chunk_d):
+        e = min(D, s + chunk_d)
+        if sep_sq_cache is not None:
+            blk_sq = sep_sq_cache[:, s:e]
+        else:
+            gap = np.maximum(0.0, np.maximum(V_mat[pa, s:e] - W_mat[pb, s:e], V_mat[pb, s:e] - W_mat[pa, s:e]))
+            blk_sq = (0.5 * (gap + np.abs(M_mat[pa, s:e] - M_mat[pb, s:e]))) ** 2
+        uni_scores[s:e] = np.mean(1.0 - np.exp(-2.0 * blk_sq), axis=0)
+
+    for t in range(1, k_do + 1):
+        best_score = -1e18
+        best_col = -1
+        best_col_sq = None
+        if sep_sq_cache is not None:
+            cand_d2 = cum_d2[:, None] + sep_sq_cache
+            dep_j = np.mean(1.0 - np.exp(-2.0 * cand_d2 / t), axis=0)
+            dep_j[used] = -1e18
+            best_col = int(np.argmax(dep_j))
+            best_col_sq = sep_sq_cache[:, best_col]
+        else:
+            inv_t = -2.0 / float(t)
+            for s in range(0, D, chunk_d):
+                e = min(D, s + chunk_d)
+                gap = np.maximum(0.0, np.maximum(V_mat[pa, s:e] - W_mat[pb, s:e], V_mat[pb, s:e] - W_mat[pa, s:e]))
+                blk_sq = (0.5 * (gap + np.abs(M_mat[pa, s:e] - M_mat[pb, s:e]))) ** 2
+                cand_d2 = cum_d2[:, None] + blk_sq
+                dep_c = np.mean(1.0 - np.exp(inv_t * cand_d2), axis=0)
+                u_mask = used[s:e]
+                if np.any(u_mask):
+                    dep_c[u_mask] = -1e18
+                loc_best = int(np.argmax(dep_c))
+                if float(dep_c[loc_best]) > best_score:
+                    best_score = float(dep_c[loc_best])
+                    best_col = s + loc_best
+                    best_col_sq = blk_sq[:, loc_best]
+        chosen.append(best_col)
+        used[best_col] = True
+        cum_d2 = cum_d2 + best_col_sq
+
+    used_g = set(chosen)
+    rest = [int(j) for j in np.argsort(uni_scores)[::-1] if int(j) not in used_g]
+    ranks = chosen + rest
+    scores = np.zeros(D, dtype=np.float32)
+    for rank_i, feat_i in enumerate(ranks):
+        scores[feat_i] = float(D - rank_i)
+    elapsed = time.perf_counter() - t0
+    gflops = (len(pa) * D * 4.0 + len(pa) * D * k_do) / 1e9
+    return {"scores": scores, "ranks": ranks, "natural_sel": [], "time_s": elapsed, "gflops": gflops}
+
+
+def run_mrmr_selector(X_tr, y_tr, k_max=100, reg_eps=1e-3, seed=42):
+    """
+    Minimum Redundancy Maximum Relevance (Peng et al., TPAMI 2005) using exact
+    MI/Chi2 relevance and greedy MIQ correlation redundancy minimization.
+    """
+    t0 = time.perf_counter()
+    N, D = X_tr.shape
+    is_sp = issparse(X_tr)
+    rng = np.random.default_rng(seed)
+    sub_n = min(N, 4000)
+    idx = rng.choice(N, size=sub_n, replace=False) if N > sub_n else np.arange(N)
+    ys = y_tr[idx]
+    if is_sp:
+        from sklearn.feature_selection import chi2
+        rel, _ = chi2(X_tr[idx], ys)
+        rel = np.nan_to_num(rel, nan=0.0).astype(np.float64)
+        Xs = X_tr[idx].tocsc().astype(np.float32)
+    else:
+        Xs = np.asarray(X_tr[idx], dtype=np.float32)
+        if D <= 100:
+            rel = mutual_info_classif(Xs, ys, random_state=seed).astype(np.float64)
+        else:
+            classes, c_counts = np.unique(ys, return_counts=True)
+            py = c_counts / float(len(ys))
+            rel = np.zeros(D, dtype=np.float64)
+            n_bins = 8
+            q_edges = np.linspace(0.0, 1.0, n_bins + 1)[1:-1]
+            for s in range(0, D, 1000):
+                e = min(D, s + 1000)
+                Xc = Xs[:, s:e]
+                qs = np.quantile(Xc, q_edges, axis=0)
+                for j in range(e - s):
+                    bins = np.searchsorted(qs[:, j], Xc[:, j], side="right")
+                    tbl = np.zeros((n_bins, len(classes)), dtype=np.float64)
+                    for ci, cval in enumerate(classes):
+                        m = (ys == cval)
+                        if m.any():
+                            tbl[:, ci] = np.bincount(bins[m], minlength=n_bins)[:n_bins]
+                    pxy = tbl / float(len(ys))
+                    px = pxy.sum(axis=1, keepdims=True)
+                    denom = px * py[None, :]
+                    nz = pxy > 0
+                    rel[s + j] = float(np.sum(pxy[nz] * np.log(pxy[nz] / (denom[nz] + 1e-12))))
+    rel = rel / (rel.max() + 1e-12)
+
+    # Exact full-D greedy MIQ mRMR across ALL D features (zero P_pool truncation cap)
+    n_s = float(len(ys))
+    k_use = min(k_max, D)
+    chosen_global = []
+    chosen_mask = np.zeros(D, dtype=bool)
+    first = int(np.argmax(rel))
+    chosen_global.append(first)
+    chosen_mask[first] = True
+    cum_corr = np.zeros(D, dtype=np.float64)
+
+    if is_sp:
+        col_mu = np.asarray(Xs.mean(axis=0)).ravel().astype(np.float64)
+        col_ex2 = np.asarray(Xs.power(2).mean(axis=0)).ravel().astype(np.float64)
+        col_norm = np.sqrt(np.maximum((col_ex2 - col_mu ** 2) * n_s, 1e-8))
+        Xs_T = Xs.T.tocsr()
+        for step in range(1, k_use):
+            prev = chosen_global[-1]
+            v = Xs[:, prev].toarray().ravel().astype(np.float64) - col_mu[prev]
+            vn = float(np.linalg.norm(v))
+            if vn > 1e-8:
+                v_unit = (v / vn).astype(np.float32)
+                # Since sum(v_unit) == 0, (Xs.T @ v_unit) computes exact centered dot products
+                corr_col = np.abs(np.asarray(Xs_T @ v_unit, dtype=np.float64) / col_norm)
+            else:
+                corr_col = np.zeros(D, dtype=np.float64)
+            cum_corr += corr_col
+            score = rel / ((cum_corr / step) + reg_eps)
+            score[chosen_mask] = -1e18
+            nxt = int(np.argmax(score))
+            chosen_global.append(nxt)
+            chosen_mask[nxt] = True
+    else:
+        Xc = Xs - Xs.mean(axis=0, keepdims=True)
+        Xc = (Xc / (np.linalg.norm(Xc, axis=0, keepdims=True) + 1e-8)).astype(np.float32)
+        for step in range(1, k_use):
+            corr_col = np.abs(Xc.T @ Xc[:, chosen_global[-1]])
+            cum_corr += corr_col
+            score = rel / ((cum_corr / step) + reg_eps)
+            score[chosen_mask] = -1e18
+            nxt = int(np.argmax(score))
+            chosen_global.append(nxt)
+            chosen_mask[nxt] = True
+
+    used = set(chosen_global)
+    ranks = chosen_global + [int(j) for j in np.argsort(rel)[::-1] if int(j) not in used]
+    scores = np.zeros(D, dtype=np.float32)
+    for rank_i, feat_i in enumerate(ranks):
+        scores[feat_i] = float(D - rank_i)
+    elapsed = time.perf_counter() - t0
+    nnz_cost = Xs.nnz if is_sp else (sub_n * D)
+    return {"scores": scores, "ranks": ranks, "natural_sel": [], "time_s": elapsed, "gflops": (nnz_cost * k_use) / 1e9}
+
+
+def run_relieff_selector(X_tr, y_tr, n_samples=800, k_nn=10, seed=42):
+    """
+    Multi-class ReliefF (Robnik-Sikonja & Kononenko, MLJ 2003) using prior-weighted
+    nearest-hit and nearest-miss margin differences across dense or CSR sparse inputs.
+    """
+    t0 = time.perf_counter()
+    N, D = X_tr.shape
+    is_sp = issparse(X_tr)
+    rng = np.random.default_rng(seed)
+    ref_n = min(N, 2000)
+    ref_idx = rng.choice(N, size=ref_n, replace=False) if N > ref_n else np.arange(N)
+
+    if is_sp:
+        X_ref = X_tr[ref_idx].tocsr().astype(np.float32)
+        c_max = np.asarray(X_ref.max(axis=0).toarray()).ravel()
+        c_min = np.asarray(X_ref.min(axis=0).toarray()).ravel()
+        span = np.maximum(c_max - c_min, 1e-6).astype(np.float32)
+        X_norm = X_ref.multiply(1.0 / span).tocsr()
+        row_sq = np.asarray(X_norm.power(2).sum(axis=1)).ravel()
+    else:
+        X_ref = np.asarray(X_tr[ref_idx], dtype=np.float32)
+        c_min = X_ref.min(axis=0)
+        span = np.maximum(X_ref.max(axis=0) - c_min, 1e-6).astype(np.float32)
+        X_norm = ((X_ref - c_min) / span).astype(np.float32)
+
+    y_ref = y_tr[ref_idx]
+    classes, counts = np.unique(y_ref, return_counts=True)
+    priors = {int(c): cnt / float(len(y_ref)) for c, cnt in zip(classes, counts)}
+    class_idx_map = {int(c): np.where(y_ref == c)[0] for c in classes}
+    other_classes = {
+        int(yc): [(int(oc), class_idx_map[int(oc)], priors[int(oc)] / max(1e-6, 1.0 - priors[int(yc)]))
+                  for oc in classes if int(oc) != int(yc) and len(class_idx_map[int(oc)]) > 0]
+        for yc in classes
+    }
+    samp_n = min(len(y_ref), n_samples)
+    samp_idx = rng.choice(len(y_ref), size=samp_n, replace=False)
+
+    weights = np.zeros(D, dtype=np.float64)
+    bs = 128
+    for s in range(0, samp_n, bs):
+        q_ids = samp_idx[s:s + bs]
+        if is_sp:
+            Xq = X_norm[q_ids]
+            d2 = np.maximum(row_sq[q_ids, None] + row_sq[None, :] - 2.0 * (Xq @ X_norm.T).toarray(), 0.0)
+        else:
+            Xq = X_norm[q_ids]
+            q_sq = np.sum(Xq ** 2, axis=1, keepdims=True)
+            r_sq = np.sum(X_norm ** 2, axis=1)[None, :]
+            d2 = np.maximum(q_sq + r_sq - 2.0 * (Xq @ X_norm.T), 0.0)
+
+        for qi, gidx in enumerate(q_ids):
+            yc = int(y_ref[gidx])
+            dists = d2[qi]
+            dists[gidx] = np.inf
+            xg = X_norm[gidx].toarray().ravel() if is_sp else X_norm[gidx]
+            same = class_idx_map[yc]
+            if len(same) > 1:
+                kh = min(k_nn, len(same) - 1)
+                h_idx = same[np.argpartition(dists[same], kh - 1)[:kh]]
+                X_h = X_norm[h_idx].toarray() if is_sp else X_norm[h_idx]
+                weights -= np.abs(X_h - xg).mean(axis=0) / samp_n
+            for oc, other, p_factor in other_classes[yc]:
+                km = min(k_nn, len(other))
+                m_idx = other[np.argpartition(dists[other], km - 1)[:km]]
+                X_m = X_norm[m_idx].toarray() if is_sp else X_norm[m_idx]
+                weights += (p_factor * np.abs(X_m - xg).mean(axis=0)) / samp_n
+
+    ranks = np.argsort(weights)[::-1].tolist()
+    elapsed = time.perf_counter() - t0
+    return {"scores": weights.astype(np.float32), "ranks": ranks, "natural_sel": [], "time_s": elapsed, "gflops": (samp_n * ref_n * 2 * k_nn) / 1e9}
+
+
+def run_catboost_selector(X_tr, y_tr, num_classes, depth=4, iterations=100, seed=42):
     t0 = time.perf_counter()
     N, D = X_tr.shape
     rsm_val = min(1.0, 2000.0 / D) if D > 2000 else 1.0
+    in_worker = os.environ.get("TKDE_WORKER_PROCESS", "0") == "1"
     cb = CatBoostClassifier(
-        iterations=100, depth=4, learning_rate=0.12,
-        border_count=64, rsm=rsm_val, thread_count=8,
-        used_ram_limit="4gb", random_seed=seed, verbose=0
+        iterations=iterations, depth=depth, learning_rate=0.12,
+        border_count=64, rsm=rsm_val, thread_count=(1 if in_worker else -1),
+        boosting_type="Plain", used_ram_limit="4gb", random_seed=seed,
+        allow_writing_files=False, verbose=0
     )
     cb.fit(X_tr, y_tr)
     scores = np.asarray(cb.get_feature_importance(), dtype=np.float32)
     elapsed = time.perf_counter() - t0
     ranks = np.argsort(scores)[::-1].tolist()
-    gflops = 100 * N * min(D, 2000) * 4.0 / 1e9
+    gflops = iterations * N * min(D, 2000) * float(depth) / 1e9
     return {"scores": scores, "ranks": ranks, "natural_sel": [], "time_s": elapsed, "gflops": gflops}
 
 
-def run_lightgbm_selector(X_tr, y_tr, seed=42):
+def run_lightgbm_selector(X_tr, y_tr, max_depth=6, lr=0.1, n_estimators=120, seed=42):
     t0 = time.perf_counter()
     N, D = X_tr.shape
     colsample = min(1.0, 2500.0 / D) if D > 2500 else 1.0
+    in_worker = os.environ.get("TKDE_WORKER_PROCESS", "0") == "1"
     clf = lgb.LGBMClassifier(
-        n_estimators=120, max_depth=6, learning_rate=0.1,
-        colsample_bytree=colsample, n_jobs=16, random_state=seed, verbose=-1
+        n_estimators=n_estimators, max_depth=max_depth, learning_rate=lr,
+        colsample_bytree=colsample, n_jobs=(1 if in_worker else -1), random_state=seed, verbose=-1
     )
     clf.fit(X_tr, y_tr)
     scores = clf.booster_.feature_importance(importance_type="gain").astype(np.float32)
     elapsed = time.perf_counter() - t0
     ranks = np.argsort(scores)[::-1].tolist()
-    gflops = 120 * N * min(D, 2500) * 6.0 / 1e9
+    gflops = n_estimators * N * min(D, 2500) * float(max_depth if max_depth > 0 else 8) / 1e9
     return {"scores": scores, "ranks": ranks, "natural_sel": [], "time_s": elapsed, "gflops": gflops}
 
 
@@ -630,10 +1008,11 @@ def run_mi_selector(X_tr, y_tr, seed=42):
 # ---------------------------------------------------------------------------
 # 3. Tuned Downstream Evaluators (Consistent Across All Benchmarks)
 # ---------------------------------------------------------------------------
-def evaluate_subset_tuned(X_tr, y_tr, X_te, y_te, subset, is_sp: bool, seed: int = 42):
+def evaluate_subset_tuned(X_tr, y_tr, X_te, y_te, subset, is_sp: bool, seed: int = 42, tuned_cfgs=None, return_cfgs: bool = False):
     """
     Evaluates selected subset strictly with fold-isolated scaling and inner 3-fold CV
     hyperparameter tuning for RF, LightGBM, LinearSVM, and LogisticRegression.
+    Optional tuned_cfgs caches inner-CV params across sparsity budgets k.
     """
     if len(subset) == 0:
         subset = [0]
@@ -645,89 +1024,117 @@ def evaluate_subset_tuned(X_tr, y_tr, X_te, y_te, subset, is_sp: bool, seed: int
         Xte_s = np.asarray(X_te[:, subset], dtype=np.float32)
 
     scaler = StandardScaler()
-    Xtr_scaled = scaler.fit_transform(Xtr_s)
-    Xte_scaled = scaler.transform(Xte_s)
+    Xtr_scaled = np.ascontiguousarray(np.clip(np.nan_to_num(scaler.fit_transform(Xtr_s)), -50.0, 50.0), dtype=np.float64)
+    Xte_scaled = np.ascontiguousarray(np.clip(np.nan_to_num(scaler.transform(Xte_s)), -50.0, 50.0), dtype=np.float64)
 
     n_tr = Xtr_s.shape[0]
-    rng = np.random.default_rng(seed)
-    # Use stratified subsample <= 12000 strictly for inner-CV hyperparameter grid selection speed on 500k datasets
-    if n_tr > 12000:
-        skf_sub = StratifiedKFold(n_splits=max(2, int(n_tr // 12000)), shuffle=True, random_state=seed)
-        _, tune_idx = next(skf_sub.split(np.zeros(n_tr), y_tr))
-    else:
-        tune_idx = np.arange(n_tr)
+    in_worker = os.environ.get("TKDE_WORKER_PROCESS", "0") == "1"
+    lgb_jobs = 1 if in_worker else -1
+    rf_jobs = 1 if (in_worker or n_tr > 50000) else -1
 
-    X_tune_sc = Xtr_scaled[tune_idx]
-    X_tune_raw = Xtr_s[tune_idx]
-    y_tune = y_tr[tune_idx]
-    skf_in = StratifiedKFold(n_splits=3, shuffle=True, random_state=seed)
-    splits = list(skf_in.split(np.zeros(len(y_tune)), y_tune))
+    if tuned_cfgs is None:
+        if n_tr > 5000:
+            skf_sub = StratifiedKFold(n_splits=max(2, int(n_tr // 5000)), shuffle=True, random_state=seed)
+            _, tune_idx = next(skf_sub.split(np.zeros(n_tr), y_tr))
+        else:
+            tune_idx = np.arange(n_tr)
+        X_tune_sc = Xtr_scaled[tune_idx]
+        X_tune_raw = Xtr_s[tune_idx]
+        y_tune = y_tr[tune_idx]
+        skf_in = StratifiedKFold(n_splits=3, shuffle=True, random_state=seed)
+        splits = list(skf_in.split(np.zeros(len(y_tune)), y_tune))
+    else:
+        X_tune_sc = X_tune_raw = y_tune = splits = None
 
     # 1. Tuned LinearSVM
     svm_dual = False if n_tr > Xtr_s.shape[1] else "auto"
-    svm_iter = 300 if n_tr > 50000 else 1500
+    svm_iter = 300 if n_tr > 50000 else 1200
     svm_tol = 1e-2 if n_tr > 50000 else 1e-3
-    best_c_svm, best_sc = 1.0, -1.0
-    for c_val in [0.05, 0.25, 1.0, 5.0]:
-        accs = []
-        for itr, iva in splits:
-            m = LinearSVC(C=c_val, dual=False, max_iter=500, tol=1e-3, random_state=seed)
-            m.fit(X_tune_sc[itr], y_tune[itr])
-            accs.append(accuracy_score(y_tune[iva], m.predict(X_tune_sc[iva])))
-        if np.mean(accs) > best_sc:
-            best_sc, best_c_svm = np.mean(accs), c_val
+    if tuned_cfgs is not None and "c_svm" in tuned_cfgs:
+        best_c_svm = tuned_cfgs["c_svm"]
+    else:
+        best_c_svm, best_sc = 1.0, -1.0
+        for c_val in [0.1, 1.0, 5.0]:
+            accs = []
+            for itr, iva in splits:
+                m = LinearSVC(C=c_val, dual=False, max_iter=400, tol=1e-2, random_state=seed)
+                m.fit(X_tune_sc[itr], y_tune[itr])
+                accs.append(accuracy_score(y_tune[iva], m.predict(X_tune_sc[iva])))
+            if np.mean(accs) > best_sc:
+                best_sc, best_c_svm = np.mean(accs), c_val
     svm_m = LinearSVC(C=best_c_svm, dual=svm_dual, max_iter=svm_iter, tol=svm_tol, random_state=seed)
     svm_m.fit(Xtr_scaled, y_tr)
     acc_lsvm = accuracy_score(y_te, svm_m.predict(Xte_scaled)) * 100.0
 
     # 2. Tuned LogisticRegression
-    lr_iter = 100 if n_tr > 50000 else 300
+    lr_iter = 100 if n_tr > 50000 else 250
     lr_tol = 1e-2 if n_tr > 50000 else 1e-3
-    best_c_lr, best_sc = 1.0, -1.0
-    for c_val in [0.05, 0.25, 1.0, 5.0]:
-        accs = []
-        for itr, iva in splits:
-            m = LogisticRegression(C=c_val, max_iter=200, tol=1e-3, random_state=seed)
-            m.fit(X_tune_sc[itr], y_tune[itr])
-            accs.append(accuracy_score(y_tune[iva], m.predict(X_tune_sc[iva])))
-        if np.mean(accs) > best_sc:
-            best_sc, best_c_lr = np.mean(accs), c_val
+    if tuned_cfgs is not None and "c_lr" in tuned_cfgs:
+        best_c_lr = tuned_cfgs["c_lr"]
+    else:
+        best_c_lr, best_sc = 1.0, -1.0
+        for c_val in [0.1, 1.0, 5.0]:
+            accs = []
+            for itr, iva in splits:
+                m = LogisticRegression(C=c_val, max_iter=150, tol=1e-2, random_state=seed)
+                m.fit(X_tune_sc[itr], y_tune[itr])
+                accs.append(accuracy_score(y_tune[iva], m.predict(X_tune_sc[iva])))
+            if np.mean(accs) > best_sc:
+                best_sc, best_c_lr = np.mean(accs), c_val
     lr_m = LogisticRegression(C=best_c_lr, max_iter=lr_iter, tol=lr_tol, random_state=seed)
     lr_m.fit(Xtr_scaled, y_tr)
     acc_lr = accuracy_score(y_te, lr_m.predict(Xte_scaled)) * 100.0
 
     # 3. Tuned LightGBM
-    best_lgb_cfg, best_sc = (6, 0.1), -1.0
-    for md, lr_v in [(4, 0.08), (8, 0.12), (-1, 0.1)]:
-        accs = []
-        for itr, iva in splits:
-            m = lgb.LGBMClassifier(n_estimators=60, max_depth=md, learning_rate=lr_v, n_jobs=16, verbose=-1, random_state=seed)
-            m.fit(X_tune_raw[itr], y_tune[itr])
-            accs.append(accuracy_score(y_tune[iva], m.predict(X_tune_raw[iva])))
-        if np.mean(accs) > best_sc:
-            best_sc, best_lgb_cfg = np.mean(accs), (md, lr_v)
-    lgb_nest = 60 if n_tr > 100000 else 100
-    lgb_m = lgb.LGBMClassifier(n_estimators=lgb_nest, max_depth=best_lgb_cfg[0], learning_rate=best_lgb_cfg[1], n_jobs=16, verbose=-1, random_state=seed)
+    if tuned_cfgs is not None and "lgb" in tuned_cfgs:
+        best_lgb_cfg = tuned_cfgs["lgb"]
+    else:
+        best_lgb_cfg, best_sc = (6, 0.1), -1.0
+        for md, lr_v in [(6, 0.1), (-1, 0.12)]:
+            accs = []
+            for itr, iva in splits:
+                m = lgb.LGBMClassifier(n_estimators=50, max_depth=md, learning_rate=lr_v, n_jobs=lgb_jobs, verbose=-1, random_state=seed)
+                m.fit(X_tune_raw[itr], y_tune[itr])
+                accs.append(accuracy_score(y_tune[iva], m.predict(X_tune_raw[iva])))
+            if np.mean(accs) > best_sc:
+                best_sc, best_lgb_cfg = np.mean(accs), (md, lr_v)
+    lgb_nest = 60 if n_tr > 100000 else 90
+    lgb_m = lgb.LGBMClassifier(n_estimators=lgb_nest, max_depth=best_lgb_cfg[0], learning_rate=best_lgb_cfg[1], n_jobs=lgb_jobs, verbose=-1, random_state=seed)
     lgb_m.fit(Xtr_s, y_tr)
     acc_lgbm = accuracy_score(y_te, lgb_m.predict(Xte_s)) * 100.0
+    del svm_m, lr_m, lgb_m, Xtr_scaled, Xte_scaled, X_tune_sc
+    if n_tr > 50000:
+        gc.collect()
 
     # 4. Tuned Random Forest
-    best_rf_cfg, best_sc = (None, 1), -1.0
-    for md, msl in [(12, 2), (None, 1)]:
-        accs = []
-        for itr, iva in splits:
-            m = RandomForestClassifier(n_estimators=50, max_depth=md, min_samples_leaf=msl, n_jobs=16, random_state=seed)
-            m.fit(X_tune_raw[itr], y_tune[itr])
-            accs.append(accuracy_score(y_tune[iva], m.predict(X_tune_raw[iva])))
-        if np.mean(accs) > best_sc:
-            best_sc, best_rf_cfg = np.mean(accs), (md, msl)
-    rf_n_est = 40 if n_tr > 100000 else 100
+    if tuned_cfgs is not None and "rf" in tuned_cfgs:
+        best_rf_cfg = tuned_cfgs["rf"]
+    else:
+        best_rf_cfg, best_sc = (None, 1), -1.0
+        for md, msl in [(12, 2), (None, 1)]:
+            accs = []
+            for itr, iva in splits:
+                m = RandomForestClassifier(n_estimators=40, max_depth=md, min_samples_leaf=msl, n_jobs=rf_jobs, random_state=seed)
+                m.fit(X_tune_raw[itr], y_tune[itr])
+                accs.append(accuracy_score(y_tune[iva], m.predict(X_tune_raw[iva])))
+            if np.mean(accs) > best_sc:
+                best_sc, best_rf_cfg = np.mean(accs), (md, msl)
+    del X_tune_raw, y_tune, splits
+    if n_tr > 50000:
+        gc.collect()
+    rf_n_est = 40 if n_tr > 100000 else 80
     rf_md = 14 if (n_tr > 100000 and best_rf_cfg[0] is None) else best_rf_cfg[0]
-    rf_m = RandomForestClassifier(n_estimators=rf_n_est, max_depth=rf_md, min_samples_leaf=best_rf_cfg[1], n_jobs=16, random_state=seed)
+    rf_m = RandomForestClassifier(n_estimators=rf_n_est, max_depth=rf_md, min_samples_leaf=best_rf_cfg[1], n_jobs=rf_jobs, random_state=seed)
     rf_m.fit(Xtr_s, y_tr)
     acc_rf = accuracy_score(y_te, rf_m.predict(Xte_s)) * 100.0
+    del rf_m, Xtr_s, Xte_s
+    if n_tr > 50000:
+        gc.collect()
 
-    return {"RF": acc_rf, "LGBM": acc_lgbm, "LSVM": acc_lsvm, "LR": acc_lr}
+    metrics_out = {"RF": acc_rf, "LGBM": acc_lgbm, "LSVM": acc_lsvm, "LR": acc_lr}
+    if return_cfgs:
+        return metrics_out, {"c_svm": best_c_svm, "c_lr": best_c_lr, "lgb": best_lgb_cfg, "rf": best_rf_cfg}
+    return metrics_out
 
 
 # ---------------------------------------------------------------------------

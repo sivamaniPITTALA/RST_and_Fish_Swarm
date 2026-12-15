@@ -72,30 +72,25 @@ P.~Sowkuntla and P.~S. V.~S. Sai~Prasad, ``Parallel attribute reduction in
   high-dimensional data: An efficient {MapReduce} strategy with fuzzy
   discernibility matrix,'' \emph{Applied Soft Computing}, 2025.
 
-\bibitem{louizos2018learning}
-C.~Louizos, M.~Welling, and D.~P. Kingma, ``Learning sparse neural networks
-  through {$L_0$} regularization,'' in \emph{Proceedings of the International
-  Conference on Learning Representations (ICLR)}, 2018.
-
-\bibitem{nogueira2018stability}
-S.~Nogueira, K.~Sechidis, and G.~Brown, ``On the stability of feature selection
-  algorithms,'' \emph{Journal of Machine Learning Research}, vol.~18, no. 174,
-  pp. 1--54, 2018.
+\bibitem{cornelis2010attribute}
+C.~Cornelis, R.~Jensen, G.~Hurtado, and D.~{\'S}l{\k{e}}zak, ``Attribute
+  selection with fuzzy decision reducts,'' \emph{Information Sciences}, vol.
+  180, no.~2, pp. 209--224, 2010.
 
 \bibitem{hu2008neighborhood}
 Q.~Hu, D.~Yu, J.~Liu, and C.~Wu, ``Neighborhood rough set based heterogeneous
   feature subset selection,'' \emph{Information Sciences}, vol. 178, no.~18,
   pp. 3577--3594, 2008.
 
-\bibitem{cornelis2010attribute}
-C.~Cornelis, R.~Jensen, G.~Hurtado, and D.~{\'S}l{\k{e}}zak, ``Attribute
-  selection with fuzzy decision reducts,'' \emph{Information Sciences}, vol.
-  180, no.~2, pp. 209--224, 2010.
-
 \bibitem{zhang2007moead}
 Q.~Zhang and H.~Li, ``{MOEA/D}: A multiobjective evolutionary algorithm based
   on decomposition,'' \emph{IEEE Transactions on Evolutionary Computation},
   vol.~11, no.~6, pp. 712--731, Dec. 2007.
+
+\bibitem{louizos2018learning}
+C.~Louizos, M.~Welling, and D.~P. Kingma, ``Learning sparse neural networks
+  through {$L_0$} regularization,'' in \emph{Proceedings of the International
+  Conference on Learning Representations (ICLR)}, 2018.
 
 \bibitem{yamada2020feature}
 Y.~Yamada, O.~Lindenbaum, S.~Negahban, and Y.~Kluger, ``Feature selection using
@@ -139,6 +134,11 @@ G.~Ke, Q.~Meng, T.~Finley, T.~Wang, W.~Chen, W.~Ma, Q.~Ye, and T.-Y. Liu,
   \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~30,
   2017, pp. 3146--3154.
 
+\bibitem{robnik2003theoretical}
+M.~Robnik-{\v{S}}ikonja and I.~Kononenko, ``Theoretical and empirical analysis
+  of {ReliefF} and {RReliefF},'' \emph{Machine Learning}, vol.~53, no. 1--2,
+  pp. 23--69, 2003.
+
 \bibitem{peng2005feature}
 H.~Peng, F.~Long, and C.~Ding, ``Feature selection based on mutual information:
   Criteria of max-dependency, max-relevance, and min-redundancy,'' \emph{IEEE
@@ -160,14 +160,32 @@ J.~Goldberger, G.~E. Hinton, S.~Roweis, and R.~Salakhutdinov, ``Neighbourhood
   components analysis,'' in \emph{Advances in Neural Information Processing
   Systems (NeurIPS)}, vol.~17, 2004, pp. 513--520.
 
-\bibitem{dudley1967sizes}
-R.~M. Dudley, ``The sizes of compact subsets of {Hilbert} space and continuity
-  of {Gaussian} processes,'' \emph{Journal of Functional Analysis}, vol.~1,
-  no.~3, pp. 290--330, 1967.
+\bibitem{clarke1990optimization}
+F.~H. Clarke, \emph{Optimization and Nonsmooth Analysis}.\hskip 1em plus 0.5em
+  minus 0.4em\relax Philadelphia, PA: SIAM, 1990.
+
+\bibitem{maurer2016vector}
+A.~Maurer, ``A vector-contraction inequality for {Rademacher} complexities,''
+  in \emph{Proceedings of the International Conference on Algorithmic Learning
+  Theory (ALT)}, 2016, pp. 3--17.
 
 \bibitem{bartlett2002rademacher}
 P.~L. Bartlett and S.~Mendelson, ``Rademacher and {Gaussian} complexities: Risk
   bounds and structural results,'' \emph{Journal of Machine Learning Research},
   vol.~3, pp. 463--482, 2002.
+
+\bibitem{ghadimi2013stochastic}
+S.~Ghadimi and G.~Lan, ``Stochastic first- and zeroth-order methods for
+  nonconvex stochastic programming,'' \emph{SIAM Journal on Optimization},
+  vol.~23, no.~4, pp. 2341--2368, 2013.
+
+\bibitem{nogueira2018stability}
+S.~Nogueira, K.~Sechidis, and G.~Brown, ``On the stability of feature selection
+  algorithms,'' \emph{Journal of Machine Learning Research}, vol.~18, no. 174,
+  pp. 1--54, 2018.
+
+\bibitem{demsar2006statistical}
+J.~Dem{\v{s}}ar, ``Statistical comparisons of classifiers over multiple data
+  sets,'' \emph{Journal of Machine Learning Research}, vol.~7, pp. 1--30, 2006.
 
 \end{thebibliography}

@@ -56,3 +56,12 @@
   - Sweep `visual_step` $\in \{1, 2, 3, 4\}$ and `crowd_factor` $\in \{0.3, 0.5, 0.618, 0.8\}$ to demonstrate parameter invariance.
 - [x] **Task 14 (New — Reproducibility & Open Science):**
   - Generate `requirements.txt`, `run_all_experiments.sh`, `reproducibility/hardware_env.json`, and `reproducibility/cv_fold_manifests.json`.
+
+---
+
+## IEEE TKDE Diff-FRS-Landmark Final Overhaul Checklist
+- [x] **Frozen Orthonormal Subspace ($V^\top V = I_r$):** Eliminates orthogonality drift ($2.53 \times 10^{-7}$ vs.\ $1.18 \times 10^2$) and preserves Theorem 2 idempotency.
+- [x] **Tightened Empirical-Norm Theorem 1 Bound:** Non-vacuous $< 1.0$ Rademacher generalization bound at $N=2{,}000$ (`Madelon-UCI`) via Popoviciu LogSumExp variance bounds, Maurer contraction, and Frobenius peeling.
+- [x] **Two-Tier Active-Gate Canonical Deduplication:** Slashes correlated redundancy inside active Tier 1 gates while keeping Tier 2 pruned noise strictly behind active features.
+- [x] **Unified Single Model + Deterministic Regime Rule:** Eliminated `Joint` vs.\ `Alone` split; `lambda_ce in {0, 0.10}` tuned cleanly via inner CV alongside `select_regime_metric(X_tr)`.
+- [x] **Fair Uncapped $D=100{,}000$ Evaluation & Epistatic Noise Suite:** Removed $P_{\mathrm{pool}}$ cap on `mRMR`/`FMMNN-FRFS`, standardized 4-candidate tuning, saved `saved_models/` + `--only-proposed` cache, and expanded Table 8 to 6 epistatic/HDLSS datasets across $0\%$–$30\%$ asymmetric noise.

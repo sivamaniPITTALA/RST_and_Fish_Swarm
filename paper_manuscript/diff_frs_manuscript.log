@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.12.13)  13 DEC 2026 23:35
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.12.13)  16 DEC 2026 05:21
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -404,6 +404,12 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 45.
 (C:\Users\Admin\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
+LaTeX Font Info:    Trying to load font information for T1+pcr on input line 45
+.
+
+(C:\Users\Admin\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\t1pcr.fd
+File: t1pcr.fd 2001/06/04 font definitions for T1/pcr.
+)
 LaTeX Font Info:    Calculating math sizes for size <11.04124> on input line 45
 .
 LaTeX Font Info:    Trying to load font information for U+pzd on input line 45.
@@ -415,268 +421,424 @@ File: upzd.fd 2001/06/04 font definitions for U/pzd.
 LaTeX Font Info:    Calculating math sizes for size <9.53561> on input line 52.
 
 
-[1{C:/Users/Admin/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/Ad
-min/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [1{C:/Users/Admin/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/A
+dmin/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}
 
 
 ]
-Underfull \hbox (badness 1558) in paragraph at lines 58--59
-\T1/ppl/m/n/9.53561 miza-tion via de-tached mass nor-mal-iza-tion and dead-
+Underfull \hbox (badness 1721) in paragraph at lines 58--59
+[]\T1/ppl/m/it/9.53561 Unified Sparse Sub-space Ar-chi-tec-ture: \T1/ppl/m/n/9.
+53561 Elim-i-nat-ing
  []
 
 
-Underfull \hbox (badness 1874) in paragraph at lines 66--67
-[]\T1/ppl/m/n/9.53561 Because ex-haus-tive fuzzy sim-i-lar-ity ma-tri-ces in-cu
-r
+Underfull \hbox (badness 2197) in paragraph at lines 59--60
+[]\T1/ppl/m/it/9.53561 Tightened Non-Vacuous The-ory: \T1/ppl/m/n/9.53561 Prov-
+ing a data-
  []
 
 
-Underfull \hbox (badness 1715) in paragraph at lines 66--67
-\T1/ppl/m/n/9.53561 and Sai Prasad [10] de-signed a MapRe-duce strat-egy
+Underfull \hbox (badness 4673) in paragraph at lines 59--60
+\T1/ppl/m/n/9.53561 dependent empirical-norm Rademacher bound
  []
 
-LaTeX Font Info:    Trying to load font information for T1+pcr on input line 69
-.
-(C:\Users\Admin\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\t1pcr.fd
-File: t1pcr.fd 2001/06/04 font definitions for T1/pcr.
-)
-Underfull \hbox (badness 1668) in paragraph at lines 71--72
+
+Underfull \hbox (badness 2261) in paragraph at lines 59--60
+\T1/ppl/m/n/9.53561 (strictly $\OML/cmm/m/it/10 < \OT1/cmr/m/n/10 1$ \T1/ppl/m/
+n/9.53561 at $\OML/cmm/m/it/10 N \OT1/cmr/m/n/10 = 2[]000$ \T1/ppl/m/n/9.53561 
+via Popovi-ciu
+ []
+
+
+Underfull \hbox (badness 1590) in paragraph at lines 59--60
+\T1/ppl/m/n/9.53561 rer vec-tor con-trac-tion, and Frobe-nius peel-ing),
+ []
+
+
+Underfull \hbox (badness 1668) in paragraph at lines 72--73
 \OML/cmm/m/it/10 ^^V[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 x[]\OT1/cmr/m/n/10 )$ \
 T1/ppl/m/n/9.53561 over class pro-to-types also re-lates to metric-
  []
 
-
-Underfull \hbox (badness 1603) in paragraph at lines 71--72
-\T1/ppl/m/n/9.53561 temperature Šukasiewicz bound-ary for-mu-la-tion whose
- []
-
-[2]
-<figures/fig1_architecture.pdf, id=28, 641.75758pt x 270.43436pt>
+<figures/fig1_architecture.pdf, id=26, 641.75758pt x 259.30476pt>
 File: figures/fig1_architecture.pdf Graphic file (type pdf)
 <use figures/fig1_architecture.pdf>
-Package pdftex.def Info: figures/fig1_architecture.pdf  used on input line 80.
-(pdftex.def)             Requested size: 497.22107pt x 209.52667pt.
-
-Overfull \hbox (73.93552pt too wide) detected at line 102
-[]\OML/cmm/m/it/10 s[] \OT1/cmr/m/n/10 = \OML/cmm/m/it/10 ^^[  [] ;  z[] \OT1/c
-mr/m/n/10 = []  []1\OML/cmm/m/it/10 ; []\OT1/cmr/m/n/10 (0\OML/cmm/m/it/10 ; s[
-]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 ^^P \OMS/cmsy/m/n/10 ^^@ \OML/cmm/m/it/10 ^^
-M\OT1/cmr/m/n/10 ) + \OML/cmm/m/it/10 ^^M\OT1/cmr/m/n/10 )[]\OML/cmm/m/it/10 :
+Package pdftex.def Info: figures/fig1_architecture.pdf  used on input line 81.
+(pdftex.def)             Requested size: 486.86015pt x 196.71756pt.
+[2]
+Underfull \hbox (badness 10000) in paragraph at lines 105--107
+\T1/ppl/m/n/9.53561 At eval-u-a-tion, de-ter-min-is-tic gates $\OML/cmm/m/it/10
+ z[] \OT1/cmr/m/n/10 =
  []
 
 
-Underfull \hbox (badness 5388) in paragraph at lines 102--104
-\T1/ppl/m/n/9.53561 At eval-u-a-tion, de-ter-min-is-tic gates fol-low $\OML/cmm
-/m/it/10 z[] \OT1/cmr/m/n/10 =
+Underfull \hbox (badness 1701) in paragraph at lines 105--107
+[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 ^^[\OT1/cmr/m/n/10 ([] \OML/cmm/m/it/10 []
+\OT1/cmr/m/n/10 )(\OML/cmm/m/it/10 ^^P \OMS/cmsy/m/n/10 ^^@ \OML/cmm/m/it/10 ^^
+M\OT1/cmr/m/n/10 ) + \OML/cmm/m/it/10 ^^M; \OT1/cmr/m/n/10 0\OML/cmm/m/it/10 ; 
+\OT1/cmr/m/n/10 1)$ \T1/ppl/m/n/9.53561 de-fine the ac-tive gate
  []
 
 
-Overfull \hbox (56.5393pt too wide) detected at line 122
-[]\OML/cmm/m/it/10 D[]\OT1/cmr/m/n/10 ([]\OML/cmm/m/it/10 ; \OMS/cmsy/m/n/10 P\
-OT1/cmr/m/n/10 ) = [] []  []([]\OML/cmm/m/it/10 z\OT1/cmr/m/n/10 )\OT1/cmr/bx/n
-/10 1[] \OT1/cmr/m/n/10 + \OT1/cmr/bx/n/10 1[]\OT1/cmr/m/n/10 (\OMS/cmsy/m/n/10
- P[]\OML/cmm/m/it/10 z\OT1/cmr/m/n/10 )[] \OMS/cmsy/m/n/10 ^^@ \OT1/cmr/m/n/10 
-2([] \OMS/cmsy/m/n/10 ^^L []\OT1/cmr/m/n/10 )(\OMS/cmsy/m/n/10 P ^^L []\OT1/cmr
-/m/n/10 )[]\OML/cmm/m/it/10 ;  \OT1/cmr/m/n/10 0[]\OML/cmm/m/it/10 ;
+Underfull \hbox (badness 10000) in paragraph at lines 120--120
+ \T1/phv/b/n/9.53561 3.3 Frozen Or-thonor-mal Sub-space and A-Priori
  []
 
 
-Overfull \hbox (5.38904pt too wide) detected at line 135
-[]
- []
-
-[3]
-
-LaTeX Warning: Reference `eq:adaptive_beta' on page 4 undefined on input line 1
-58.
-
-
-Underfull \hbox (badness 2556) in paragraph at lines 160--161
-[] []\T1/ppl/m/n/9.53561 Backpropagate and up-date $\OT1/cmr/m/n/10 ([] \OML/cm
-m/m/it/10 ; P[]; ^^R[]\OT1/cmr/m/n/10 )$\T1/ppl/m/n/9.53561 ;
+Underfull \hbox (badness 10000) in paragraph at lines 128--129
+[]\T1/ppl/m/n/9.53561 Both zero-preserving bounded co-sine sim-i-lar-ity
  []
 
 
-Underfull \hbox (badness 4120) in paragraph at lines 168--168
+Underfull \hbox (badness 5105) in paragraph at lines 128--129
+\T1/ppl/m/n/9.53561 and cen-tered Eu-clidean $\OML/cmm/m/it/10 `[]$ \T1/ppl/m/n
+/9.53561 RBF sim-i-lar-ity eval-u-ate
+ []
+
+
+Underfull \hbox (badness 4846) in paragraph at lines 128--129
+\T1/ppl/m/n/9.53561 purely in 2D via sparse-dense $[]$ and $\OML/cmm/m/it/10 r 
+\OMS/cmsy/m/n/10 ^^B \OML/cmm/m/it/10 r$
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 128--129
+\T1/ppl/m/n/9.53561 Gram con-trac-tions. Un-der bounded co-sine mode,
+ []
+
+
+Underfull \hbox (badness 2951) in paragraph at lines 128--129
+\T1/ppl/m/n/9.53561 via $\OML/cmm/m/it/10 Q[] \OT1/cmr/m/n/10 = []([]\OML/cmm/m
+/it/10 ; V \OMS/cmsy/m/n/10 ^^L \OML/cmm/m/it/10 z[]\OT1/cmr/m/n/10 ) \OMS/cmsy
+/m/n/10 2 \U/msb/m/n/9.53561 R[]$\T1/ppl/m/n/9.53561 , in-ner
+ []
+
+
+Underfull \hbox (badness 1817) in paragraph at lines 128--129
+\T1/ppl/m/n/9.53561 prod-ucts $\OML/cmm/m/it/10 M[] \OT1/cmr/m/n/10 = \OML/cmm/
+m/it/10 Q[]U[]$\T1/ppl/m/n/9.53561 , and pro-to-type norms
+ []
+
+[3 <./figures/fig1_architecture.pdf>]
+Underfull \hbox (badness 10000) in paragraph at lines 139--140
+\T1/ppl/m/n/9.53561 Under bounded co-sine sim-i-lar-ity ($\OML/cmm/m/it/10 A[] 
+\OT1/cmr/m/n/10 =
+ []
+
+
+Underfull \hbox (badness 3118) in paragraph at lines 139--140
+[]\OT1/cmr/m/n/10 (\OMS/cmsy/m/n/10 ^^@\OML/cmm/m/it/10 []d[]\OT1/cmr/m/n/10 (
+\OML/cmm/m/it/10 x[]; p[]\OT1/cmr/m/n/10 ))$\T1/ppl/m/n/9.53561 , $\OML/cmm/m/i
+t/10 [] \OT1/cmr/m/n/10 = 2\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 0$\T1/ppl/m/n/9.5
+3561 ) or Gaus-sian $\OML/cmm/m/it/10 `[]$
+ []
+
+
+Underfull \hbox (badness 2261) in paragraph at lines 139--140
+\T1/ppl/m/n/9.53561 pro-to-type den-sity $\OML/cmm/m/it/10 ^^Z[] \OT1/cmr/m/n/1
+0 = [][] \OML/cmm/m/it/10 A[]$\T1/ppl/m/n/9.53561 , strictly clamp-ing
+ []
+
+
+Underfull \hbox (badness 1755) in paragraph at lines 171--171
+[] []\T1/ppl/b/n/9.53561 for \T1/ppl/m/n/9.53561 sparse COO (or cen-tered dense
+) mini-batch
+ []
+
+
+Underfull \hbox (badness 3965) in paragraph at lines 175--176
+[] []\T1/ppl/m/n/9.53561 Update $\OT1/cmr/m/n/10 ([] \OML/cmm/m/it/10 ; U[]; ^
+^R[]\OT1/cmr/m/n/10 )$ \T1/ppl/m/n/9.53561 and project rows
+ []
+
+
+Underfull \hbox (badness 4120) in paragraph at lines 183--183
  \T1/phv/b/sc/11.04124 4 The-o-ret-i-cal Guar-an-tees and Sys-tems
  []
 
-[4 <./figures/fig1_architecture.pdf>]
-Underfull \hbox (badness 2020) in paragraph at lines 177--178
-[]\T1/ppl/b/n/9.53561 Theorem 1 \T1/ppl/m/n/9.53561 (Finite-Sam-ple Rademacher 
-Gen-er-al-iza-tion
+
+Underfull \hbox (badness 4024) in paragraph at lines 188--189
+\T1/ppl/m/n/9.53561 Let $\OMS/cmsy/m/n/10 H[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 
+B[]\OT1/cmr/m/n/10 ) = []\OML/cmm/m/it/10 x \OMS/cmsy/m/n/10 7! [][]\OT1/cmr/m/
+n/10 1 + \OML/cmm/m/it/10 ^^V[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 x\OT1/cmr/m/n/
+10 ; \OML/cmm/m/it/10 z; U[]\OT1/cmr/m/n/10 ) \OMS/cmsy/m/n/10 ^^@
+ []
+
+[4]
+Overfull \hbox (117.41583pt too wide) detected at line 196
+[]\OML/cmm/m/it/10 L[] \OT1/cmr/m/n/10 = [] + []  [] \OML/cmm/m/it/10 :
+ []
+
+LaTeX Font Info:    Trying to load font information for U+euf on input line 199
+.
+(C:\Users\Admin\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\ueuf.fd
+File: ueuf.fd 2013/01/14 v3.01 Euler Fraktur
+)
+Overfull \hbox (10.35826pt too wide) detected at line 201
+[]\OMS/cmsy/m/n/10 R\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 z; U[]\OT1/cmr/m/n/10 ) \
+OMS/cmsy/m/n/10 ^^@ []\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 z; U[]\OT1/cmr/m/n/10 )
+ \OMS/cmsy/m/n/10 ^^T \OT1/cmr/m/n/10 2[](\OMS/cmsy/m/n/10 H[]\OT1/cmr/m/n/10 (
+\OML/cmm/m/it/10 B[]\OT1/cmr/m/n/10 )) + 3[]\OML/cmm/m/it/10 ;
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 177--178
-\T1/ppl/m/n/9.53561 and Gate Dis-cretiza-tion Bound)\T1/ppl/b/n/9.53561 . []\T1
-/ppl/m/it/9.53561 As-sume the $\OML/cmm/m/it/10 d[]$\T1/ppl/m/it/9.53561 -
+Overfull \hbox (14.51387pt too wide) detected at line 206
+[][]\OT1/cmr/m/n/10 (\OMS/cmsy/m/n/10 H[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 B[]\
+OT1/cmr/m/n/10 )) \OMS/cmsy/m/n/10 ^^T [][][] [] \OT1/cmr/m/n/10 + \OML/cmm/m/i
+t/10 R[]B[] \OT1/cmr/m/n/10 + 2\OML/cmm/m/it/10 B[][][]:
  []
 
 
-Underfull \hbox (badness 5637) in paragraph at lines 177--178
-\T1/ppl/m/it/9.53561 sparse pa-ram-e-ter space sat-is-fies $\OT1/cmr/m/n/10 (\O
-ML/cmm/m/it/10 z; \OMS/cmsy/m/n/10 P\OT1/cmr/m/n/10 ) \OMS/cmsy/m/n/10 2 \OT1/c
-mr/m/n/10 [0\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 1][] \OMS/cmsy/m/n/10 ^^B
+Underfull \hbox (badness 2707) in paragraph at lines 211--212
+\OML/cmm/m/it/10 w[]\OMS/cmsy/m/n/10 k[] ^^T []$\T1/ppl/m/n/9.53561 ) and $\OML
+/cmm/m/it/10 g \OMS/cmsy/m/n/10 2 \OML/cmm/m/it/10 @[]^^L\OT1/cmr/m/n/10 (\OML/
+cmm/m/it/10 A[]\OT1/cmr/m/n/10 ) = (\OML/cmm/m/it/10 ^^L[] \OMS/cmsy/m/n/10 ^^@
+
  []
 
 
-Underfull \hbox (badness 6047) in paragraph at lines 177--178
-\OT1/cmr/m/n/10 [\OMS/cmsy/m/n/10 ^^@\OML/cmm/m/it/10 R[]; R[]\OT1/cmr/m/n/10 ]
-[]$\T1/ppl/m/it/9.53561 . Let em-pir-i-cal bound-ary risk be
+Underfull \hbox (badness 1609) in paragraph at lines 211--212
+\OML/cmm/m/it/10 ^^L[]\OT1/cmr/m/n/10 )[]\OMS/cmsy/m/n/10 f\OML/cmm/m/it/10 e[]
+\OMS/cmsy/m/n/10 g$ \T1/ppl/m/n/9.53561 obeys $\OMS/cmsy/m/n/10 k\OML/cmm/m/it/
+10 g\OMS/cmsy/m/n/10 k[] ^^T \OML/cmm/m/it/10 ^^L[] \OMS/cmsy/m/n/10 ^^@ \OML/c
+mm/m/it/10 ^^L[]$\T1/ppl/m/n/9.53561 . Writ-ing
  []
 
 
-Overfull \hbox (33.9125pt too wide) detected at line 181
-[]\OMS/cmsy/m/n/10 R\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 z; \OMS/cmsy/m/n/10 P\OT1
-/cmr/m/n/10 ) \OMS/cmsy/m/n/10 ^^@ []\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 z; \OMS/
-cmsy/m/n/10 P\OT1/cmr/m/n/10 ) \OMS/cmsy/m/n/10 ^^T O  [] \OT1/cmr/m/n/10 + 3[]
-\OML/cmm/m/it/10 ;
+Overfull \hbox (16.18188pt too wide) detected at line 214
+[]\OT1/cmr/m/n/10 (\OMS/cmsy/m/n/10 H[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 B[]\OT
+1/cmr/m/n/10 )) \OMS/cmsy/m/n/10 ^^T [] \U/msb/m/n/9.53561 E[]  [] \OML/cmm/m/i
+t/10 :
  []
 
 
-Underfull \hbox (badness 1472) in paragraph at lines 190--191
-\T1/ppl/m/n/9.53561 com-pos-ing across $\OML/cmm/m/it/10 ^^V[]$ \T1/ppl/m/n/9.5
-3561 and $\OML/cmm/m/it/10 ^^V[]$ \T1/ppl/m/n/9.53561 gives global pa-ram-e-
+Underfull \hbox (badness 1527) in paragraph at lines 218--219
+[]\T1/ppl/m/n/9.53561 Since $\OMS/cmsy/m/n/10 k\OML/cmm/m/it/10 p[]\OMS/cmsy/m/
+n/10 k[] \OT1/cmr/m/n/10 = \OMS/cmsy/m/n/10 k\OML/cmm/m/it/10 V[]u[]\OMS/cmsy/m
+/n/10 k[] ^^T k\OML/cmm/m/it/10 u[]\OMS/cmsy/m/n/10 k[] ^^T \OML/cmm/m/it/10 R[
+]$\T1/ppl/m/n/9.53561 ,
  []
 
 
-Underfull \hbox (badness 1742) in paragraph at lines 190--191
-\T1/ppl/m/n/9.53561 en-closes ev-ery re-al-ized $[]$ sub-set) has car-di-nal-it
-y
+Underfull \hbox (badness 4242) in paragraph at lines 228--229
+\T1/ppl/m/it/9.53561 be the population-exact Šukasiewicz lower ap-prox-i-ma-tio
+n
  []
 
 
-Underfull \hbox (badness 1394) in paragraph at lines 195--196
-[]\T1/ppl/b/n/9.53561 Theorem 2 \T1/ppl/m/n/9.53561 (Finite-Pro-to-type Bound-a
-ry Ap-prox-i-ma-tion
+Underfull \hbox (badness 7116) in paragraph at lines 228--229
+\T1/ppl/m/it/9.53561 on $\OMS/cmsy/m/n/10 D[]$\T1/ppl/m/it/9.53561 , and $\OML/
+cmm/m/it/10 ^^V[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 x\OT1/cmr/m/n/10 ) = 1 \OMS/
+cmsy/m/n/10 ^^@ \OML/cmm/m/it/10 ^^V[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 x\OT1/c
+mr/m/n/10 )$ \T1/ppl/m/it/9.53561 be its
  []
 
 
-Underfull \hbox (badness 2165) in paragraph at lines 195--196
-\T1/ppl/m/it/9.53561 com-puted over all $\OML/cmm/m/it/10 N$ \T1/ppl/m/it/9.535
-61 train-ing in-stances $\OMS/cmsy/m/n/10 D[]$\T1/ppl/m/it/9.53561 , and let
+Underfull \hbox (badness 4556) in paragraph at lines 228--229
+\T1/ppl/m/it/9.53561 Log-Sum-Exp sur-ro-gate over $\OML/cmm/m/it/10 K[]$ \T1/pp
+l/m/it/9.53561 pro-to-types $\OML/cmm/m/it/10 P[] \OT1/cmr/m/n/10 =
  []
 
 
-Underfull \hbox (badness 1418) in paragraph at lines 203--204
- \T1/ppl/m/it/9.53561 Proof: \T1/ppl/m/n/9.53561 Let $\OML/cmm/m/it/10 x[]$ \T1
-/ppl/m/n/9.53561 at-tain $[][] []\OT1/cmr/m/n/10 (\OMS/cmsy/m/n/10 ^^@\OML/cmm/
-m/it/10 D[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 x; x[]\OT1/cmr/m/n/10 ))$
+Underfull \hbox (badness 4819) in paragraph at lines 228--229
+\OML/cmm/m/it/10 U[]V[]$\T1/ppl/m/it/9.53561 . De-fine in-vari-ant in-subspace 
+cov-er-ing ra-dius
  []
 
 
-Underfull \hbox (badness 3199) in paragraph at lines 203--204
-\T1/ppl/m/n/9.53561 and $\OML/cmm/m/it/10 p[]$ \T1/ppl/m/n/9.53561 be its near-
-est same-class land-mark within
+Underfull \hbox (badness 4569) in paragraph at lines 228--229
+[]\OMS/cmsy/m/n/10 k[]$ \T1/ppl/m/it/9.53561 and con-stant SVD pro-jec-tion res
+id-ual $\OML/cmm/m/it/10 ^^O[] \OT1/cmr/m/n/10 =
  []
 
-
-Underfull \hbox (badness 2310) in paragraph at lines 203--204
-\T1/ppl/m/n/9.53561 nor-mal-ized $\OML/cmm/m/it/10 `[]$ \T1/ppl/m/n/9.53561 ra-
-dius $\OML/cmm/m/it/10 ^^O[]$\T1/ppl/m/n/9.53561 . By the tri-an-gle in-equal-i
-ty,
+[5] [6]
+Overfull \hbox (33.47707pt too wide) detected at line 293
+[][] \U/msb/m/n/9.53561 E[]\OMS/cmsy/m/n/10 kG[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/
+10 ^^R[]\OT1/cmr/m/n/10 )\OMS/cmsy/m/n/10 k[][] ^^T [] \OT1/cmr/m/n/10 + [] = \
+OMS/cmsy/m/n/10 O  [] \OML/cmm/m/it/10 ;
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 203--204
-\T1/ppl/m/n/9.53561 on $\OT1/cmr/m/n/10 [0\OML/cmm/m/it/10 ; \OMS/cmsy/m/n/10 1
-\OT1/cmr/m/n/10 )$ \T1/ppl/m/n/9.53561 at-tains max-i-mum deriva-tive mag-ni-tu
-de
- []
-
-
-Underfull \hbox (badness 3568) in paragraph at lines 203--204
-[][] []\OT1/cmr/m/n/10 (\OMS/cmsy/m/n/10 ^^@\OML/cmm/m/it/10 D[]\OT1/cmr/m/n/10
- (\OML/cmm/m/it/10 x; x[]\OT1/cmr/m/n/10 ))\OMS/cmsy/m/n/10 j ^^T [] \OML/cmm/m
-/it/10 ^^O[]$\T1/ppl/m/n/9.53561 . Adding the
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 203--204
-\T1/ppl/m/n/9.53561 Log-Sum-Exp smooth-ing gap $\OMS/cmsy/m/n/10 j[] [] [][] \O
-ML/cmm/m/it/10 e[] \OMS/cmsy/m/n/10 ^^@
- []
-
-[5]
-Overfull \hbox (18.5572pt too wide) detected at line 235
-[][] \OT1/cmr/m/n/10 = [] [] \OML/cmm/m/it/10 :
- []
-
-<figures/fig2_theory_verify.pdf, id=218, 753.14375pt x 269.19823pt>
+<figures/fig2_theory_verify.pdf, id=238, 976.6387pt x 269.20576pt>
 File: figures/fig2_theory_verify.pdf Graphic file (type pdf)
 <use figures/fig2_theory_verify.pdf>
-Package pdftex.def Info: figures/fig2_theory_verify.pdf  used on input line 248
+Package pdftex.def Info: figures/fig2_theory_verify.pdf  used on input line 301
 .
-(pdftex.def)             Requested size: 497.22107pt x 177.72476pt.
-LaTeX Font Info:    Calculating math sizes for size <7.02625> on input line 278
+(pdftex.def)             Requested size: 507.57408pt x 139.90974pt.
+LaTeX Font Info:    Calculating math sizes for size <7.02625> on input line 332
 .
-<figures/fig3_memory_scaling.pdf, id=219, 370.33597pt x 247.4043pt>
+<figures/fig3_memory_scaling.pdf, id=239, 370.33597pt x 247.4043pt>
 File: figures/fig3_memory_scaling.pdf Graphic file (type pdf)
 <use figures/fig3_memory_scaling.pdf>
-Package pdftex.def Info: figures/fig3_memory_scaling.pdf  used on input line 28
-3.
+Package pdftex.def Info: figures/fig3_memory_scaling.pdf  used on input line 33
+7.
 (pdftex.def)             Requested size: 240.29697pt x 160.53151pt.
-[6]
-Underfull \hbox (badness 2142) in paragraph at lines 320--321
-\T1/ppl/m/n/9.53561 Stan-dalone Diff-FRS ($\OML/cmm/m/it/10 ^^U[] \OT1/cmr/m/n/
-10 = 0$\T1/ppl/m/n/9.53561 ) searches $\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 ^^U[];
- ^^L\OT1/cmr/m/n/10 ) \OMS/cmsy/m/n/10 2
+
+Underfull \hbox (badness 10000) in paragraph at lines 346--347
+\T1/ppl/m/n/9.53561 base-lines span-ning clas-si-cal/scalable rough sets
  []
 
 
-Underfull \hbox (badness 2088) in paragraph at lines 320--321
-\OMS/cmsy/m/n/10 f\OT1/cmr/m/n/10 (0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 005\OML/c
-mm/m/it/10 ; \OT1/cmr/m/n/10 10)\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 (0\OML/cmm/m
-/it/10 :\OT1/cmr/m/n/10 02\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 12)\OML/cmm/m/it/1
-0 ; \OT1/cmr/m/n/10 (0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 08\OML/cmm/m/it/10 ; \O
-T1/cmr/m/n/10 15)\OMS/cmsy/m/n/10 g$\T1/ppl/m/n/9.53561 ; Hard-Concrete \T1/pcr
-/m/n/9.53561 CE+$\OML/cmm/m/it/10 L[]$
+Underfull \hbox (badness 10000) in paragraph at lines 346--347
+\T1/ppl/m/n/9.53561 (\T1/pcr/m/n/9.53561 FMMNN-FRFS \T1/ppl/m/n/9.53561 [8], [9
+]), information-theoretic fil-ters
  []
 
 
-Underfull \hbox (badness 4726) in paragraph at lines 320--321
-\T1/ppl/m/n/9.53561 searches $\OML/cmm/m/it/10 ^^U[] \OMS/cmsy/m/n/10 2 f\OT1/c
-mr/m/n/10 0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 05\OML/cmm/m/it/10 ; \OT1/cmr/m/n/
-10 0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 25\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 1\OM
-L/cmm/m/it/10 :\OT1/cmr/m/n/10 0\OMS/cmsy/m/n/10 g$\T1/ppl/m/n/9.53561 ; \T1/pc
-r/m/n/9.53561 STG \T1/ppl/m/n/9.53561 [16] searches
+Underfull \hbox (badness 5316) in paragraph at lines 346--347
+\T1/pcr/m/n/9.53561 ConcreteAE \T1/ppl/m/n/9.53561 [16]), tree en-sem-bles (\T1
+/pcr/m/n/9.53561 CatBoost \T1/ppl/m/n/9.53561 [21],
  []
 
 
-Underfull \hbox (badness 2790) in paragraph at lines 320--321
-\OML/cmm/m/it/10 ^^U \OMS/cmsy/m/n/10 2 f\OT1/cmr/m/n/10 0\OML/cmm/m/it/10 :\OT
-1/cmr/m/n/10 02\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 0\OML/cmm/m/it/10 :\OT1/cmr/m
-/n/10 1\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 5\
-OMS/cmsy/m/n/10 g$\T1/ppl/m/n/9.53561 ; \T1/pcr/m/n/9.53561 LassoNet \T1/ppl/m/
-n/9.53561 [18] searches $\OML/cmm/m/it/10 ^^U \OMS/cmsy/m/n/10 2
+Underfull \hbox (badness 6608) in paragraph at lines 346--347
+\T1/pcr/m/n/9.53561 LightGBM \T1/ppl/m/n/9.53561 [22]), and lin-ear pe-nal-ized
+ clas-si-fi-ca-tion
  []
 
 
-Underfull \vbox (badness 2005) has occurred while \output is active []
+Underfull \hbox (badness 3668) in paragraph at lines 346--347
+\T1/ppl/m/n/9.53561 (\T1/pcr/m/n/9.53561 L1-LR\T1/ppl/m/n/9.53561 ) across $\OT
+1/cmr/m/n/10 11$ \T1/ppl/m/n/9.53561 gen-uine bench-marks sum-ma-rized
+ []
 
- [7 <./figures/fig2_theory_verify.pdf> <./figures/fig3_memory_scaling.pdf>]
-(diff_frs_manuscript.bbl) [8] (diff_frs_manuscript.aux)
+
+Underfull \hbox (badness 1616) in paragraph at lines 346--347
+\T1/ppl/m/n/9.53561 in Ta-ble 2[]. Be-yond large-$\OML/cmm/m/it/10 N$ \T1/ppl/m
+/n/9.53561 (\T1/pcr/m/n/9.53561 Covertype\T1/ppl/m/n/9.53561 , \T1/pcr/m/n/9.53
+561 KDDCup99\T1/ppl/m/n/9.53561 )
+ []
+
+
+Underfull \hbox (badness 2608) in paragraph at lines 346--347
+\T1/ppl/m/n/9.53561 core eval-u-a-tion high-lights con-tin-u-ous epistatic par-
+ity
+ []
+
+[7] [8 <./figures/fig2_theory_verify.pdf> <./figures/fig3_memory_scaling.pdf>]
+Underfull \hbox (badness 1448) in paragraph at lines 382--383
+\T1/pcr/m/n/9.53561 Diff-FRS-Alone \T1/ppl/m/n/9.53561 leads all $\OT1/cmr/m/n/
+10 14$ \T1/ppl/m/n/9.53561 se-lec-tors at $\OT1/cmr/m/n/10 86\OML/cmm/m/it/10 :
+\OT1/cmr/m/n/10 55% \OMS/cmsy/m/n/10 ^^F
+ []
+
+<figures/fig4_sparsity_curves.pdf, id=544, 751.70074pt x 506.99011pt>
+File: figures/fig4_sparsity_curves.pdf Graphic file (type pdf)
+<use figures/fig4_sparsity_curves.pdf>
+Package pdftex.def Info: figures/fig4_sparsity_curves.pdf  used on input line 4
+48.
+(pdftex.def)             Requested size: 372.91382pt x 251.514pt.
+
+Underfull \hbox (badness 1845) in paragraph at lines 454--455
+\T1/ppl/m/n/9.53561 Table 5[] eval-u-ates all $\OT1/cmr/m/n/10 14$ \T1/ppl/m/n/
+9.53561 se-lec-tors at $\OML/cmm/m/it/10 D \OT1/cmr/m/n/10 = 100[]000$
+ []
+
+
+Underfull \hbox (badness 1515) in paragraph at lines 454--455
+\T1/ppl/m/n/9.53561 (\T1/pcr/m/n/9.53561 20News-Multi-100k\T1/ppl/m/n/9.53561 ,
+ $\OML/cmm/m/it/10 k \OT1/cmr/m/n/10 = 100$\T1/ppl/m/n/9.53561 ) with iso-lated
+ sub-
+ []
+
+
+Underfull \hbox (badness 4479) in paragraph at lines 454--455
+\T1/ppl/m/n/9.53561 pro-cess OS Peak RSS mea-sure-ment. Re-mov-ing dy-
+ []
+
+
+Underfull \hbox (badness 1590) in paragraph at lines 454--455
+\T1/ppl/m/n/9.53561 namic am-bi-ent buffers and inverse-prior scal-ing low-
+ []
+
+
+Underfull \hbox (badness 1558) in paragraph at lines 454--455
+\T1/ppl/m/n/9.53561 dalone \T1/pcr/m/n/9.53561 Diff-FRS-Alone \T1/ppl/m/n/9.535
+61 reaches $\OT1/cmr/m/n/10 72\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 24%$ \T1/pcr/m/
+n/9.53561 LR \T1/ppl/m/n/9.53561 ($\OT1/cmr/m/n/10 71\OML/cmm/m/it/10 :\OT1/cmr
+/m/n/10 45%$
+ []
+
+
+Underfull \hbox (badness 1622) in paragraph at lines 454--455
+\T1/pcr/m/n/9.53561 LSVM\T1/ppl/m/n/9.53561 , $[] \OT1/cmr/m/n/10 = 0\OML/cmm/m
+/it/10 :\OT1/cmr/m/n/10 627$\T1/ppl/m/n/9.53561 ) in $\OT1/cmr/m/n/10 11\OML/cm
+m/m/it/10 :\OT1/cmr/m/n/10 46 \OMS/cmsy/m/n/10 ^^F \OT1/cmr/m/n/10 0\OML/cmm/m/
+it/10 :\OT1/cmr/m/n/10 09[]$\T1/ppl/m/n/9.53561 ---outperforming
+ []
+
+
+Underfull \hbox (badness 3168) in paragraph at lines 454--455
+\T1/pcr/m/n/9.53561 CE+$\OML/cmm/m/it/10 L[]$ \T1/ppl/m/n/9.53561 ($\OT1/cmr/m/
+n/10 64\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 56%$\T1/ppl/m/n/9.53561 ), \T1/pcr/m/n
+/9.53561 STG \T1/ppl/m/n/9.53561 ($\OT1/cmr/m/n/10 57\OML/cmm/m/it/10 :\OT1/cmr
+/m/n/10 24%$\T1/ppl/m/n/9.53561 ), \T1/pcr/m/n/9.53561 LassoNet \T1/ppl/m/n/9.5
+3561 ($\OT1/cmr/m/n/10 63\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 15%$\T1/ppl/m/n/9.53
+561 ),
+ []
+
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+
+Underfull \hbox (badness 1515) in paragraph at lines 605--606
+\T1/pcr/m/n/9.53561 HAR\T1/ppl/m/n/9.53561 , \T1/pcr/m/n/9.53561 Gisette\T1/ppl
+/m/n/9.53561 , \T1/pcr/m/n/9.53561 Madelon-UCI\T1/ppl/m/n/9.53561 , and \T1/pcr
+/m/n/9.53561 20News-Pol\T1/ppl/m/n/9.53561 . Re-
+ []
+
+[9]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+<figures/fig5_stats_and_beta.pdf, id=548, 921.1904pt x 411.69835pt>
+File: figures/fig5_stats_and_beta.pdf Graphic file (type pdf)
+<use figures/fig5_stats_and_beta.pdf>
+Package pdftex.def Info: figures/fig5_stats_and_beta.pdf  used on input line 60
+9.
+(pdftex.def)             Requested size: 466.13834pt x 208.32376pt.
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [10 <./figures/fig4_sparsity_curves.pdf>]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [11 <./figures/fig5_stats_and_beta.pdf>]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [12]
+Underfull \hbox (badness 2837) in paragraph at lines 619--620
+\T1/ppl/m/n/9.53561 subspace-factorized pro-to-types and correlation-coupled
+ []
+
+
+Underfull \hbox (badness 2027) in paragraph at lines 619--620
+\T1/ppl/m/n/9.53561 Hard-Concrete $\OML/cmm/m/it/10 L[]$ \T1/ppl/m/n/9.53561 ga
+t-ing. By pair-ing dy-namic inner-
+ []
+
+(diff_frs_manuscript.bbl) [13] [14
+
+] (diff_frs_manuscript.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
  ***********
-
-
-LaTeX Warning: There were undefined references.
-
-
-LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
-
  ) 
 Here is how much of TeX's memory you used:
- 5347 strings out of 467871
- 84264 string characters out of 5418375
- 519468 words of memory out of 5000000
- 34123 multiletter control sequences out of 15000+600000
- 738252 words of font info for 214 fonts, out of 8000000 for 9000
+ 5410 strings out of 467871
+ 85901 string characters out of 5418375
+ 575459 words of memory out of 5000000
+ 34180 multiletter control sequences out of 15000+600000
+ 740376 words of font info for 223 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 57i,16n,65p,2357b,511s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 57i,22n,65p,3296b,510s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
 cmbx10.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
 fonts/cm/cmex10.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/p
@@ -696,18 +858,19 @@ type1/public/amsfonts/cm/cmsy5.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTe
 X/fonts/type1/public/amsfonts/cm/cmsy6.pfb><C:/Users/Admin/AppData/Local/Progra
 ms/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C:/Users/Admin/AppData/Loca
 l/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/Admin/AppD
-ata/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb><C:/Us
-ers/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/urw/courier/ucrr8a.pfb><C:/
-Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/urw/helvetic/uhvb8a.pfb><
-C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/urw/helvetic/uhvr8a.pf
-b><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/urw/palatino/uplb8a
-.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/urw/palatino/upl
-r8a.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/urw/palatino/
-uplri8a.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/urw/zapfd
-ing/uzdr.pfb>
-Output written on diff_frs_manuscript.pdf (8 pages, 577953 bytes).
+ata/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/euler/eufm10.pfb><C:/User
+s/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm1
+0.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/urw/courier/ucr
+r8a.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/urw/helvetic/
+uhvb8a.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/urw/helvet
+ic/uhvr8a.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/urw/pal
+atino/uplb8a.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/urw/
+palatino/uplr8a.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/u
+rw/palatino/uplri8a.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/typ
+e1/urw/zapfding/uzdr.pfb>
+Output written on diff_frs_manuscript.pdf (14 pages, 797891 bytes).
 PDF statistics:
- 607 PDF objects out of 1000 (max. 8388607)
+ 977 PDF objects out of 1000 (max. 8388607)
  0 named destinations out of 1000 (max. 500000)
- 16 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 26 words of extra memory for PDF output out of 10000 (max. 10000000)
 

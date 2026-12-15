@@ -268,3 +268,42 @@ This benchmark evaluates the project's **Fish Swarm Optimization (FSO/AFSA) algo
 | **Madelon** | `NSB-FSA` (Seed 42) | 13 | 49.81% | 49.75% | 50.38% | 50.25% | 48.23% | 48.16% |
 | **Arcene** | `NSB-FSA` (Seed 42) | 9 | 70.50% | 70.03% | 70.00% | 69.28% | 66.50% | 66.10% |
 | **Arcene** | `RFSA-Memory` (Seed 42) | 8 | 65.50% | 64.27% | 61.50% | 59.73% | 62.50% | 60.61% |
+
+---
+
+## Table 8: `Diff-FRS-Landmark` IEEE TKDE 10-Benchmark Five-Fold Nested CV Summary (`results/tkde_main_summary.csv`, $k = 20$)
+
+Verified from `benchmarks/run_tkde_overhaul_suite.py` (5-fold stratified outer CV, balanced LGBM+LR 3-fold inner CV, frozen orthonormal $V$, two-tier active-gate canonical deduplication, and deterministic `select_regime_metric`):
+
+### 8.1 Aggregate 10-Benchmark Means Across All 13 Selectors (`k = 20`)
+
+| Selector | LGBM (%) | RF (%) | LSVM (%) | LR (%) | Nogueira $\hat{\Phi}$ | Redundancy $\bar{\rho}$ ($\downarrow$) | Held-Out $\hat{\gamma}_{S^*}$ ($\uparrow$) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `LightGBM` | **81.06** | **81.16** | **75.75** | **76.13** | 0.710 | 0.219 | 0.315 |
+| `CatBoost` | 80.26 | 80.18 | 75.11 | 75.59 | 0.630 | 0.233 | 0.307 |
+| `mRMR` | 79.73 | 78.88 | 74.86 | 75.35 | 0.621 | 0.162 | 0.333 |
+| **`Diff-FRS-Landmark`** | **79.27** | **79.57** | **74.30** | **74.66** | **0.493** | **0.212** | **0.280** |
+| `L1-LR` | 78.00 | 78.13 | 74.69 | 74.93 | 0.612 | 0.188 | 0.346 |
+| `ConcreteAE` | 76.45 | 76.43 | 73.45 | 73.92 | 0.311 | 0.149 | 0.327 |
+| `MI` | 74.67 | 74.59 | 70.64 | 71.46 | **0.740** | 0.363 | 0.264 |
+| `Block-HSIC` | 74.46 | 74.27 | 70.10 | 70.55 | 0.630 | 0.378 | 0.254 |
+| `ReliefF` | 73.48 | 73.36 | 66.78 | 66.88 | 0.712 | 0.371 | 0.217 |
+| `CE+L0` | 72.91 | 73.40 | 67.74 | 68.07 | 0.291 | 0.149 | 0.325 |
+| `FMMNN-FRFS` | 70.32 | 70.17 | 65.48 | 66.09 | 0.513 | 0.329 | 0.181 |
+| `STG` | 67.20 | 67.20 | 64.36 | 64.98 | 0.136 | 0.121 | 0.320 |
+| `LassoNet` | 66.30 | 66.00 | 63.18 | 63.52 | 0.329 | 0.127 | 0.272 |
+
+### 8.2 Per-Dataset `Diff-FRS-Landmark` Performance (`k = 20`)
+
+| Dataset | LGBM (%) | RF (%) | LSVM (%) | LR (%) | Nogueira $\hat{\Phi}$ | Redundancy $\bar{\rho}$ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Covertype` | 73.16 $\pm$ 4.08 | 73.39 | 68.70 | 69.69 | 0.460 | 0.059 |
+| `KDDCup99` | 99.94 $\pm$ 0.03 | 99.94 | 98.92 | 98.68 | 0.385 | 0.220 |
+| `HAR` | 97.53 $\pm$ 0.33 | 96.21 | 93.02 | 93.68 | 0.471 | 0.197 |
+| `ISOLET` | 82.31 $\pm$ 2.90 | 82.34 | 78.06 | 80.13 | 0.106 | 0.233 |
+| `Gisette` | 93.94 $\pm$ 0.43 | 93.97 | 90.43 | 90.66 | 0.538 | 0.409 |
+| **`Madelon-UCI`** (#1) | **87.05 $\pm$ 2.17** | **88.25** | 60.20 | 60.60 | **0.979** | 0.319 |
+| **`Arcene`** (#1) | **78.00 $\pm$ 5.42** | **81.00** | 72.50 | 72.00 | 0.028 | 0.387 |
+| `20News-Sci` | 62.11 $\pm$ 3.74 | 62.07 | 61.94 | 61.90 | 0.699 | 0.116 |
+| `20News-Comp` | 50.38 $\pm$ 0.99 | 50.24 | 50.95 | 51.06 | 0.654 | 0.073 |
+| `20News-Pol` | 68.25 $\pm$ 3.29 | 68.25 | 68.32 | 68.19 | 0.614 | 0.104 |

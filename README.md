@@ -1,9 +1,17 @@
-# Rough Set Theory & Fish Swarm Optimization — M.Tech Thesis Research
+# Rough Set Theory, Fish Swarm Optimization & Differentiable Fuzzy-Rough Feature Selection (`Diff-FRS-Landmark`)
 
 **Author:** Sivamani Pittala  
-**Affiliation:** Department of Computer and Information Sciences, University of Hyderabad  
+**Affiliation:** School of Computer and Information Sciences, University of Hyderabad  
 
-This repository is organized into clean, purpose-specific directories for algorithm development, benchmarking, notebooks, documentation, and thesis deliverables.
+> **Resume Handoff & Saved Progress:** See **[docs/RESUME_TOMORROW_LAPTOP.md](docs/RESUME_TOMORROW_LAPTOP.md)** for the complete state snapshot, verified Step 2 (`10 x 13`) benchmarks, saved model checkpoints (`saved_models/`), one-command resume instructions, and the queued Ph.D. Advisor Briefing PDF task.
+
+This repository spans discrete Rough Set Fish Swarm optimization (`RFSA-RST`, `DIPC-SR`, `NSB-FSA`) and the unified differentiable fuzzy-rough architecture **Diff-FRS-Landmark** (`paper_manuscript/diff_frs_manuscript.pdf`).
+
+### Diff-FRS-Landmark Highlights (`algorithms/diff_frs_landmark.py`)
+- **Unified Subspace & Sparse COO Engine:** Frozen QR-orthonormal randomized-SVD subspace $V \in \mathbb{R}^{D\times r}$ ($V^\top V = I_r$, orthogonality drift $2.53 \times 10^{-7}$), 2D sparse-dense $\mathrm{spmm}$ and $r\times r$ Gram contractions capping saved autograd intermediates at **`54.74 MB`** at $D = 100{,}000$ (`46.8x` below 3D broadcasting).
+- **Theory Verified (`benchmarks/run_theory_verification.py`):** Non-vacuous empirical-norm Theorem 1 Rademacher bound (`0.7309 < 1` at $N=2{,}000$, `0.8171 < 1` at $N_{\mathrm{tr}}=1{,}600$), Theorem 2 frozen-$V$ subspace approximation, Theorem 3 detached-$\tilde{\Omega}_t$ XOR convergence, and Proposition 1 $\mathcal{O}(1/\sqrt{T})$ stationarity rate (`0.00598 -> 0.00219`).
+- **Two-Tier Active-Gate Canonical Deduplication + A-Priori Metric Switch:** Ranks #1 of 13 selectors on both **`Madelon-UCI`** (`87.05%` `LGBM`, `88.25%` `RF`, $\hat{\Phi}=0.979$) and **`Arcene`** (`78.00%` `LGBM`, `81.00%` `RF`), and resolves 26-class **`ISOLET`** (`82.31%` `LGBM`, $\bar{\rho}=0.233$).
+- **Fast Cached Re-runs (`benchmarks/run_tkde_overhaul_suite.py`):** Preserves cached 12-baseline results by default unless `--recompute-baselines` is passed, with parallelized Step 4 (`ProcessPoolExecutor`).
 
 ---
 

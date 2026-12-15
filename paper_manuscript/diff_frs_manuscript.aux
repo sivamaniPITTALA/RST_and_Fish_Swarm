@@ -1,28 +1,17 @@
 \relax 
 \citation{pawlak1982rough}
-\citation{wang2007feature}
-\citation{su2017novel}
-\citation{das2017ensemble}
+\citation{wang2007feature,su2017novel,das2017ensemble}
 \citation{skowron1992discernibility}
 \citation{dubois1990rough,jensen2004semantics}
 \citation{kumar2024hybrid,aadarsh2025hyperbox}
 \citation{sowkuntla2025parallel}
-\citation{louizos2018learning}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{}\protected@file@percent }
-\citation{nogueira2018stability}
-\citation{pawlak1982rough}
-\citation{skowron1992discernibility}
-\citation{dubois1990rough}
-\citation{jensen2004semantics}
+\citation{pawlak1982rough,skowron1992discernibility}
+\citation{dubois1990rough,jensen2004semantics,cornelis2010attribute}
 \citation{hu2008neighborhood}
-\citation{cornelis2010attribute}
-\citation{kumar2024hybrid}
-\citation{aadarsh2025hyperbox}
+\citation{kumar2024hybrid,aadarsh2025hyperbox}
 \citation{sowkuntla2025parallel}
-\citation{wang2007feature}
-\citation{su2017novel}
-\citation{das2017ensemble}
-\citation{zhang2007moead}
+\citation{wang2007feature,su2017novel,das2017ensemble,zhang2007moead}
 \citation{louizos2018learning}
 \citation{yamada2020feature}
 \citation{balin2019concrete}
@@ -32,74 +21,107 @@
 \citation{barber2015controlling}
 \citation{prokhorenkova2018catboost}
 \citation{ke2017lightgbm}
+\citation{robnik2003theoretical}
 \citation{peng2005feature}
 \citation{yang1999data}
 \citation{weinberger2009distance}
 \citation{goldberger2004nca}
+\citation{louizos2018learning}
 \@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Discrete, Hyperbox, and Distributed Fuzzy-Rough Feature Selection}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Differentiable, Kernel, and Margin-Based Feature Selection}{2}{}\protected@file@percent }
-\citation{louizos2018learning}
-\@writefile{toc}{\contentsline {section}{\numberline {3}Unified Mathematical Framework}{3}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Fold-Isolated Standardization and Variance Damping}{3}{}\protected@file@percent }
-\newlabel{eq:inv_sqrt}{{1}{3}{}{equation.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Hard-Concrete $L_0$ Gates and Detached Mass Scaling}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Unified Mathematical Framework}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Fold-Isolated Standardization and Variance Damping}{2}{}\protected@file@percent }
+\newlabel{eq:inv_sqrt}{{1}{2}{}{equation.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces End-to-end execution graph of Diff-FRS-Landmark. Sparse COO slices pass through rank-$r$ SVD subspace projections ($P_{\mathrm  {base}}=U_{\mathrm  {proto}}V^\top $, $W_1=U_{\mathrm  {head}}V^\top $), correlation-coupled Hard-Concrete $L_0$ gating ($\mathcal  {L}_0 + \mathcal  {R}_{\mathrm  {stab}}$), inner-CV selected bounded cosine or $\tilde  {\Omega }_t$-detached centered Euclidean $\ell _2$ distances without 3D tensors, and $-10^4$-masked LogSumExp pooling with calibrated adaptive temperature $\beta (x_i) \le 15$.}}{3}{}\protected@file@percent }
+\newlabel{fig:arch}{{1}{3}{}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Correlation-Coupled Hard-Concrete $L_0$ Gates}{3}{}\protected@file@percent }
 \newlabel{eq:hc_gate}{{2}{3}{}{equation.2}{}}
 \newlabel{eq:l0_loss}{{3}{3}{}{equation.3}{}}
 \newlabel{eq:omega_ema}{{4}{3}{}{equation.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}2D Matrix-Factorized Sparse Distance Evaluation}{3}{}\protected@file@percent }
-\newlabel{eq:2d_dist}{{5}{3}{}{equation.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Adaptive Masked LogSumExp Bounds and Time-Decayed Reservoir Memory}{3}{}\protected@file@percent }
-\newlabel{eq:adaptive_beta}{{6}{3}{}{equation.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces End-to-end execution graph of Diff-FRS-Landmark. Sparse compressed inputs undergo fold-isolated variance damping, Hard-Concrete $L_0$ gating under detached mass scaling $\tilde  {\Omega }_t$, bilinear 2D distance expansion without three-dimensional tensors, and $-10^4$-masked LogSumExp fuzzy-rough pooling coupled to $\ell _\infty $-clamped base prototypes and epoch-isolated FIFO memory $\tilde  {B}_{\mathrm  {proto}}$.}}{4}{}\protected@file@percent }
-\newlabel{fig:arch}{{1}{4}{}{figure.1}{}}
-\newlabel{eq:mu_in}{{7}{4}{}{equation.7}{}}
-\newlabel{eq:mu_out}{{8}{4}{}{equation.8}{}}
-\newlabel{eq:ltotal}{{9}{4}{}{equation.9}{}}
-\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Diff-FRS-Landmark Streaming Sparse COO Optimization}}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Frozen Orthonormal Subspace and A-Priori Regime Metric Selection}{3}{}\protected@file@percent }
+\newlabel{eq:subspace_fac}{{5}{3}{}{equation.5}{}}
+\newlabel{eq:2d_dist}{{6}{4}{}{equation.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Adaptive Masked LogSumExp Objective}{4}{}\protected@file@percent }
+\newlabel{eq:adaptive_beta}{{7}{4}{}{equation.7}{}}
+\newlabel{eq:mu_in}{{8}{4}{}{equation.8}{}}
+\newlabel{eq:mu_out}{{9}{4}{}{equation.9}{}}
+\newlabel{eq:lfr}{{10}{4}{}{equation.10}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Diff-FRS-Landmark Unified Subspace Optimization}}{4}{}\protected@file@percent }
 \newlabel{alg:diff_frs}{{1}{4}{}{algorithm.1}{}}
+\newlabel{eq:ltotal}{{11}{4}{}{equation.11}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {4}Theoretical Guarantees and Systems Complexity}{4}{}\protected@file@percent }
-\citation{dudley1967sizes}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Empirical-Norm Generalization and Subspace Approximation Bounds}{4}{}\protected@file@percent }
+\citation{clarke1990optimization}
+\citation{maurer2016vector}
 \citation{bartlett2002rademacher}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Generalization and Finite-Prototype Approximation Bounds}{5}{}\protected@file@percent }
 \newlabel{thm:rademacher}{{1}{5}{}{theorem.1}{}}
-\newlabel{eq:rad_bound}{{10}{5}{}{equation.10}{}}
-\newlabel{eq:disc_gap}{{11}{5}{}{equation.11}{}}
+\newlabel{eq:lphi2}{{12}{5}{}{equation.12}{}}
+\newlabel{eq:rad_bound}{{13}{5}{}{equation.13}{}}
+\newlabel{eq:rad_emp}{{14}{5}{}{equation.14}{}}
 \newlabel{thm:approx}{{2}{5}{}{theorem.2}{}}
-\newlabel{eq:approx_bound}{{12}{5}{}{equation.12}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Gradient Monotonicity and Standalone XOR Convergence}{5}{}\protected@file@percent }
-\newlabel{thm:monotonicity}{{3}{5}{}{theorem.3}{}}
-\newlabel{eq:live_bias}{{13}{5}{}{equation.13}{}}
-\newlabel{eq:xor_window}{{14}{5}{}{equation.14}{}}
+\newlabel{eq:approx_bound}{{15}{5}{}{equation.15}{}}
+\citation{ghadimi2013stochastic}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Gradient Monotonicity, Bounded-Cosine Token Recovery, and XOR Convergence}{6}{}\protected@file@percent }
+\newlabel{thm:monotonicity}{{3}{6}{}{theorem.3}{}}
+\newlabel{eq:live_bias}{{16}{6}{}{equation.16}{}}
+\newlabel{eq:xor_window}{{17}{6}{}{equation.17}{}}
+\newlabel{eq:fr_grad_general}{{18}{6}{}{equation.18}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Algorithm 1 Convergence Rate and Empirical Theory Verification}{6}{}\protected@file@percent }
+\newlabel{prop:conv}{{1}{6}{}{proposition.1}{}}
 \citation{wang2007feature,kumar2024hybrid,sowkuntla2025parallel,aadarsh2025hyperbox}
-\citation{climente2019block}
+\citation{yamada2020feature}
+\citation{lemhadri2021lassonet}
+\citation{balin2019concrete}
 \citation{jensen2004semantics}
 \citation{kumar2024hybrid,aadarsh2025hyperbox}
 \citation{sowkuntla2025parallel}
+\citation{peng2005feature,robnik2003theoretical}
 \citation{climente2019block}
 \citation{yamada2020feature,lemhadri2021lassonet}
 \citation{balin2019concrete}
-\newlabel{eq:fr_grad_general}{{15}{6}{}{equation.15}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Empirical Verification of Theorems 1--3}{6}{}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Asymptotic Complexity and Memory Regimes Across Selectors}}{6}{}\protected@file@percent }
-\newlabel{tab:complexity}{{1}{6}{}{table.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Asymptotic Complexity and Memory Scaling}{6}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Experimental Setup and Empirical Evaluation}{6}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Benchmarks, Regime Descriptors, and Evaluation Protocol}{6}{}\protected@file@percent }
+\citation{kumar2024hybrid,aadarsh2025hyperbox}
+\citation{peng2005feature}
+\citation{robnik2003theoretical}
+\citation{climente2019block}
 \citation{louizos2018learning}
 \citation{yamada2020feature}
 \citation{lemhadri2021lassonet}
 \citation{balin2019concrete}
-\citation{climente2019block}
 \citation{prokhorenkova2018catboost}
 \citation{ke2017lightgbm}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Asymptotic Complexity and Transparent Memory Profiling}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Experimental Setup and Empirical Evaluation}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Benchmarks, Regime Descriptors, and Balanced Evaluation Protocol}{7}{}\protected@file@percent }
 \citation{nogueira2018stability}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Empirical verification of Theorems~1--3. (a) Monotonic reduction in prototype covering radius $\epsilon _P$ with increasing $K_p$ and boundary memory $M_{\mathrm  {buf}}=100$ alongside bounded lower-approximation MAE on \texttt  {HAR}. (b) Standalone fuzzy-rough ($\lambda _{\mathrm  {CE}}=0$) gate convergence across normalized sparsity weight $\lambda _0$, exposing the two-sided exact XOR recovery window $(\lambda _{\min }, \lambda _{\max })$ at $D=100$.}}{7}{}\protected@file@percent }
-\newlabel{fig:theory}{{2}{7}{}{figure.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Intermediate distance tensor allocation from $D = 10^3$ to $D = 10^5$ ($K_{\mathrm  {tot}} = 50$). Bilinear 2D matrix factorization avoids allocating $(B, K_{\mathrm  {tot}}, D)$ buffers, cutting forward memory from $2{,}560.0\text  { MB}$ to $71.25\text  { MB}$ at $B=128$.}}{7}{}\protected@file@percent }
-\newlabel{fig:vram}{{3}{7}{}{figure.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Benchmark Suite Summary and Domain-Agnostic Statistical Descriptors}}{7}{}\protected@file@percent }
-\newlabel{tab:descriptors}{{2}{7}{}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Empirical verification of Theorems~2--3 and Proposition~1. (a) Subspace covering radius $\epsilon _{P,r}$ and $\epsilon _{P,r}+\epsilon _{\mathrm  {proj}}$ vs.\ $K_p$ ($r=64$) on \texttt  {HAR} (Theorem~\ref {thm:approx}). (b) Frozen-$V$ vs.\ learnable-$V$ orthogonality drift $\|I_r - V_t^\top V_t\|_2$ paired with Algorithm~\ref {alg:diff_frs}'s $\min _{s\le t}\|\nabla _\theta \mathcal  {L}\|_2^2$ convergence over $T=400$ steps on \texttt  {Madelon-UCI} (Proposition~\ref {prop:conv}). (c) Standalone fuzzy-rough ($\lambda _{\mathrm  {CE}}=0$) exact XOR recovery window across $\lambda _0$ (Theorem~\ref {thm:monotonicity}).}}{8}{}\protected@file@percent }
+\newlabel{fig:theory}{{2}{8}{}{figure.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Asymptotic Time Complexity (Init + Epoch) and Memory Across Selectors}}{8}{}\protected@file@percent }
+\newlabel{tab:complexity}{{1}{8}{}{table.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Distance tensor memory allocation from $D = 10^3$ to $D = 10^5$ ($K_{\mathrm  {base}} = 50$). Frozen rank-$r$ subspace sparse-dense algebra avoids $(B, K_{\mathrm  {base}}, D)$ forward tensors ($2{,}560.0\text  { MB}$ at $B=128$), holding saved autograd intermediates to $54.74\text  { MB}$ ($46.8\times $ reduction; full Host RSS reported in Table~\ref {tab:d100k}).}}{8}{}\protected@file@percent }
+\newlabel{fig:vram}{{3}{8}{}{figure.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Benchmark Suite Summary and Domain-Agnostic Statistical Descriptors}}{8}{}\protected@file@percent }
+\newlabel{tab:descriptors}{{2}{8}{}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Multi-Regime Comparative Evaluation Across Ten Benchmarks}{8}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Large-$N$ and Ultra-High-$D$ Scaling, Memory Profiling, and Label-Noise Robustness}{9}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Mechanistic Ablation and Statistical Significance}{9}{}\protected@file@percent }
+\citation{demsar2006statistical}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Aggregate Five-Fold Nested CV Performance Across All $10$ Benchmarks at Matched Sparsity ($k = 20$)}}{10}{}\protected@file@percent }
+\newlabel{tab:main_agg}{{3}{10}{}{table.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Per-Dataset Tuned LightGBM Accuracy (\% $\pm $ std) Across Five Nested CV Folds ($k = 20$)}}{10}{}\protected@file@percent }
+\newlabel{tab:per_ds_matrix}{{4}{10}{}{table.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Matched cardinality paths $k \in \{5, 10, 20, 50, 100\}$ on \texttt  {HAR}, \texttt  {Gisette}, \texttt  {Madelon-UCI}, and \texttt  {20News-Pol} measuring tuned \texttt  {LightGBM} accuracy across five folds.}}{10}{}\protected@file@percent }
+\newlabel{fig:curves}{{4}{10}{}{figure.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Ultra-High-Dimensional ($D = 100{,}000$, \texttt  {20News-Multi-100k}) Five-Fold Comparison at $k = 100$ With Total Host RSS}}{11}{}\protected@file@percent }
+\newlabel{tab:d100k}{{5}{11}{}{table.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Large-$N$ Isolated Runtime/Host Memory Profiling (\texttt  {Covertype} $N=581\text  {k}$, \texttt  {KDDCup99} $N=494\text  {k}$) and \texttt  {Covertype} Balanced Accuracy / Macro-F1}}{11}{}\protected@file@percent }
+\newlabel{tab:largen_prof}{{6}{11}{}{table.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Non-parametric statistical tests and clamped temperature sensitivity across $10$ benchmarks and $14$ selectors ($\mathrm  {CD} = 6.27$). (a) Tuned \texttt  {LightGBM} mean accuracy ranks ($\chi _F^2 = 58.71$, $p = 8.94 \times 10^{-8}$). (b) Nogueira stability $\hat  {\Phi }$ mean ranks ($\chi _F^2 = 71.55$, $p = 4.15 \times 10^{-10}$). (c) Clamped LogSumExp inverse-temperature $\beta \le 15$ sensitivity on \texttt  {HAR}.}}{11}{}\protected@file@percent }
+\newlabel{fig:stats}{{5}{11}{}{figure.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Five-Fold Mechanistic Ablation: Isolating Fuzzy-Rough Loss ($\lambda _{\mathrm  {CE}}=0$), Cross-Entropy Gating ($\lambda _{\mathrm  {FR}}=0$), Metric Choice, and Detached vs.\ Live $\Omega _t$ Under $\ell _2$}}{12}{}\protected@file@percent }
+\newlabel{tab:ablation}{{7}{12}{}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Epistatic \& High-Dimensional Signal Recovery Under $15\%$ Training Label Noise ($k = 20$)}}{12}{}\protected@file@percent }
+\newlabel{tab:label_noise}{{8}{12}{}{table.8}{}}
 \bibstyle{IEEEtran}
 \bibdata{diff_frs_refs}
 \bibcite{pawlak1982rough}{1}
@@ -112,24 +134,31 @@
 \bibcite{kumar2024hybrid}{8}
 \bibcite{aadarsh2025hyperbox}{9}
 \bibcite{sowkuntla2025parallel}{10}
-\bibcite{louizos2018learning}{11}
-\bibcite{nogueira2018stability}{12}
-\bibcite{hu2008neighborhood}{13}
-\bibcite{cornelis2010attribute}{14}
-\bibcite{zhang2007moead}{15}
-\bibcite{yamada2020feature}{16}
-\bibcite{balin2019concrete}{17}
-\bibcite{lemhadri2021lassonet}{18}
-\bibcite{yamada2014high}{19}
-\bibcite{climente2019block}{20}
-\bibcite{barber2015controlling}{21}
-\bibcite{prokhorenkova2018catboost}{22}
-\bibcite{ke2017lightgbm}{23}
+\bibcite{cornelis2010attribute}{11}
+\bibcite{hu2008neighborhood}{12}
+\bibcite{zhang2007moead}{13}
+\bibcite{louizos2018learning}{14}
+\bibcite{yamada2020feature}{15}
+\bibcite{balin2019concrete}{16}
+\bibcite{lemhadri2021lassonet}{17}
+\bibcite{yamada2014high}{18}
+\bibcite{climente2019block}{19}
+\bibcite{barber2015controlling}{20}
+\bibcite{prokhorenkova2018catboost}{21}
+\bibcite{ke2017lightgbm}{22}
+\bibcite{robnik2003theoretical}{23}
 \bibcite{peng2005feature}{24}
 \bibcite{yang1999data}{25}
 \bibcite{weinberger2009distance}{26}
 \bibcite{goldberger2004nca}{27}
-\bibcite{dudley1967sizes}{28}
-\bibcite{bartlett2002rademacher}{29}
-\@writefile{toc}{\contentsline {section}{References}{8}{}\protected@file@percent }
-\gdef \@abspage@last{8}
+\bibcite{clarke1990optimization}{28}
+\bibcite{maurer2016vector}{29}
+\bibcite{bartlett2002rademacher}{30}
+\bibcite{ghadimi2013stochastic}{31}
+\bibcite{nogueira2018stability}{32}
+\bibcite{demsar2006statistical}{33}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion and Future Work}{13}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{13}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Biographies}{13}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Sivamani Pittala}{13}{}\protected@file@percent }
+\gdef \@abspage@last{14}

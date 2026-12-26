@@ -921,13 +921,13 @@ def run_relieff_selector(X_tr, y_tr, n_samples=800, k_nn=10, seed=42):
 def run_catboost_selector(X_tr, y_tr, num_classes, depth=4, iterations=100, seed=42):
     t0 = time.perf_counter()
     N, D = X_tr.shape
-    rsm_val = min(1.0, 2000.0 / D) if D > 2000 else 1.0
+    rsm_val = min(1.0, 1000.0 / D) if D > 1000 else 1.0
     in_worker = os.environ.get("TKDE_WORKER_PROCESS", "0") == "1"
     cb = CatBoostClassifier(
         iterations=iterations, depth=depth, learning_rate=0.12,
         border_count=64, rsm=rsm_val, thread_count=(1 if in_worker else -1),
-        boosting_type="Plain", used_ram_limit="4gb", random_seed=seed,
-        allow_writing_files=False, verbose=0
+        boosting_type="Plain", used_ram_limit=("512mb" if in_worker else "2gb"),
+        random_seed=seed, allow_writing_files=False, verbose=0
     )
     cb.fit(X_tr, y_tr)
     scores = np.asarray(cb.get_feature_importance(), dtype=np.float32)

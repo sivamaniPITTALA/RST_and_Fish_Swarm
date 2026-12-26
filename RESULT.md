@@ -307,3 +307,44 @@ Verified from `benchmarks/run_tkde_overhaul_suite.py` (5-fold stratified outer C
 | `20News-Sci` | 62.11 $\pm$ 3.74 | 62.07 | 61.94 | 61.90 | 0.699 | 0.116 |
 | `20News-Comp` | 50.38 $\pm$ 0.99 | 50.24 | 50.95 | 51.06 | 0.654 | 0.073 |
 | `20News-Pol` | 68.25 $\pm$ 3.29 | 68.25 | 68.32 | 68.19 | 0.614 | 0.104 |
+
+
+### 8.3 Ultra-High-Dimensional ($D = 100{,}000$, `20News-Multi-100k`, $k = 100$) & Large-$N$ Profiling
+
+| Selector | LSVM (%) | LR (%) | LGBM (%) | RF (%) | Nogueira $\hat{\Phi}$ | Time (s) | Host Peak RSS (MB) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Diff-FRS-Landmark`** | 71.49 | 71.00 | 70.87 | 71.23 | 0.696 | 6.70 | **828.6** |
+| `mRMR` (uncapped $D$) | **73.21** | **73.30** | 71.58 | **72.11** | 0.755 | 0.27 | 448.9 |
+| `MI` | 72.95 | 72.90 | **72.51** | 71.71 | **0.849** | 0.02 | 450.4 |
+| `LightGBM` | 72.06 | 71.62 | 71.71 | 71.89 | 0.571 | 0.56 | 451.2 |
+| `L1-LR` | 71.84 | 71.62 | 69.95 | 71.36 | 0.624 | 0.08 | 450.3 |
+| `CatBoost` | 71.45 | 71.45 | 70.52 | 71.53 | 0.490 | 19.09 | 1178.4 |
+| `ConcreteAE` | 70.52 | 70.08 | 70.08 | 70.52 | 0.411 | 25.94 | 922.8 |
+| `Block-HSIC` | 67.87 | 67.70 | 68.45 | 67.17 | 0.676 | 28.90 | 1174.0 |
+| `CE+L0` | 65.49 | 65.18 | 62.75 | 64.56 | 0.220 | 3.03 | 819.2 |
+| `LassoNet` | 63.15 | 62.58 | 62.53 | 62.36 | 0.255 | 14.43 | 776.3 |
+| `STG` | 59.53 | 59.75 | 58.03 | 58.69 | 0.113 | 11.71 | 792.6 |
+| `ReliefF` | 46.82 | 46.91 | 46.20 | 46.95 | 0.455 | 25.14 | 449.3 |
+| `FMMNN-FRFS` (uncapped $D$) | 37.20 | 36.85 | 33.23 | 37.42 | 0.218 | 6.95 | 509.8 |
+
+- Saved PyTorch autograd intermediate memory at $D = 100{,}000, r = 64$: **`54.74 MB`** ($6{,}505{,}828$ total parameters, $105{,}828$ trainable; `46.8x` below $2{,}560.0\text{ MB}$ 3D broadcasting).
+- Large-$N$ isolated runtime / Host RSS (`results/tkde_largen_profiles.csv`, `tkde_covertype_imbalance.csv`): `KDDCup99` `3.16 s` (`662.7 MB` RSS, `99.94% LGBM`), `Covertype` `4.58 s` (`786.1 MB` RSS, `52.01% BalAcc` due to $M_{\max}=60$ sub-epoch sampling across `78%` sparse binary soil/wilderness indicators).
+
+### 8.4 6-Dataset $\times$ 4-Noise-Level Epistatic Recovery & Holm-Corrected Wilcoxon Tests (`results/tkde_label_noise.csv`, `tkde_noise_holm.json`)
+
+Evaluated across `Madelon-UCI`, `Arcene`, `Epi-3Way-XOR`, `Epi-PairSum`, `Epi-CosXOR`, and `Epi-Ring-6D` under asymmetric instance-dependent label flips + Gaussian feature corruption ($\eta \in \{0\%, 10\%, 20\%, 30\%\}$, $24$ conditions total on tuned `RF`):
+
+| Comparator vs. `Diff-FRS-Landmark` | All-24 Mean $\Delta$RF (%) | All-24 $p_{\mathrm{Holm}}$ | Noisy-18 ($\eta \ge 10\%$) $\Delta$RF (%) | Noisy-18 $p_{\mathrm{Holm}}$ |
+| :--- | :---: | :---: | :---: | :---: |
+| `mRMR` | **+10.00** (23/24 wins) | `1.25e-06` | **+9.88** (18/18 wins) | `2.67e-05` |
+| `L1-LR` | **+10.51** (23/24 wins) | `7.05e-05` | **+8.59** (17/18 wins) | `6.87e-05` |
+| `CE+L0` | **+6.79** (21/24 wins) | `1.15e-04` | **+6.36** (16/18 wins) | `1.50e-03` |
+| `FMMNN-FRFS` | **+11.64** (22/24 wins) | `1.15e-04` | **+9.84** (16/18 wins) | `1.50e-03` |
+| `ReliefF` | **+3.90** (20/24 wins) | `0.00353` | **+5.09** (15/18 wins) | `0.00290` |
+| `CatBoost` | **+2.48** (19/24 wins) | `0.00719` | **+3.32** (14/18 wins) | `0.00658` |
+| `LightGBM` | **+1.67** (16/24 wins) | `0.02779` | **+2.64** (13/18 wins) | `0.01518` |
+
+### 8.5 Omnibus Friedman & Paired Wilcoxon Summary (`results/tkde_friedman_holm.json`)
+
+- Omnibus Friedman tests ($k=13$ methods, $N_{\mathrm{ds}}=10$ benchmarks, Nemenyi $\mathrm{CD}=5.770$): `LGBM` $\chi_F^2 = 49.98$ (`p=1.41e-06`), `RF` $\chi_F^2 = 57.74$ (`p=5.80e-08`), `LSVM` $\chi_F^2 = 44.31$ (`p=1.35e-05`), `LR` $\chi_F^2 = 47.75$ (`p=3.45e-06`), Nogueira $\hat{\Phi}$ $\chi_F^2 = 64.33$ (`p=3.63e-09`).
+- Paired Wilcoxon vs. `FMMNN-FRFS`: **+9.40% RF** (`p=0.00195`, `p_Holm=0.0234`), **+8.95% LGBM** (`p=0.00391`, `p_Holm=0.0469`).

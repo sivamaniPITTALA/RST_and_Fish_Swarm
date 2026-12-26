@@ -28,7 +28,7 @@
       128
     ],
     "ortho_drift": 2.6394542373964214e-07,
-    "time_s": 0.817
+    "time_s": 0.719
   },
   "HAR": {
     "checkpoint": "saved_models/har_diff_frs.pt",
@@ -59,7 +59,7 @@
       41
     ],
     "ortho_drift": 2.58550159060178e-07,
-    "time_s": 6.992
+    "time_s": 6.148
   },
   "Gisette": {
     "checkpoint": "saved_models/gisette_diff_frs.pt",
@@ -90,7 +90,7 @@
       1771
     ],
     "ortho_drift": 1.9143223539686005e-07,
-    "time_s": 8.163
+    "time_s": 8.05
   },
   "Arcene": {
     "checkpoint": "saved_models/arcene_diff_frs.pt",
@@ -121,6 +121,6 @@
       3550
     ],
     "ortho_drift": 1.265107840708879e-07,
-    "time_s": 0.643
+    "time_s": 0.571
   }
 }

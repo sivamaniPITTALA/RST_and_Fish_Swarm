@@ -1,0 +1,228 @@
+% === TABLE III: AGGREGATE 10-BENCHMARK SUMMARY ===
+\begin{table*}[!t]
+\centering
+\caption{Aggregate Five-Fold Nested CV Performance Across All $10$ Benchmarks at Matched Sparsity ($k = 20$)}
+\label{tab:main_agg}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+\textbf{Selector} & \textbf{LGBM (\%)} & \textbf{RF (\%)} & \textbf{LSVM (\%)} & \textbf{LR (\%)} & \textbf{Nogueira $\hat{\Phi}$} & \textbf{Redund. $\bar{\rho}$ ($\downarrow$)} & \textbf{Dep. $\hat{\gamma}_{S^*}$ ($\uparrow$)} & \textbf{Rank$_{\mathrm{Acc}}$} & \textbf{Rank$_{\Phi}$} & \textbf{Med. Time (s)} \\
+\midrule
+\textbf{Diff-FRS-Landmark} & 79.27 & 79.57 & 74.30 & 74.66 & 0.493$\pm$0.057 & 0.212 & 0.280 & 5.60 & 8.30 & 2.32 \\
+CE+L0 & 72.91 & 73.40 & 67.74 & 68.07 & 0.291$\pm$0.068 & 0.149 & 0.325 & 7.65 & 10.00 & 1.54 \\
+STG & 67.20 & 67.20 & 64.36 & 64.98 & 0.136$\pm$0.039 & 0.121 & 0.320 & 10.80 & 12.65 & 1.63 \\
+LassoNet & 66.30 & 66.00 & 63.18 & 63.52 & 0.329$\pm$0.064 & 0.127 & 0.272 & 10.80 & 9.90 & 2.05 \\
+ConcreteAE & 76.45 & 76.43 & 73.45 & 73.91 & 0.311$\pm$0.055 & 0.149 & 0.327 & 6.60 & 9.80 & 1.38 \\
+Block-HSIC & 74.46 & 74.27 & 70.10 & 70.54 & 0.630$\pm$0.040 & 0.378 & 0.254 & 7.80 & 4.90 & 1.02 \\
+FMMNN-FRFS & 70.32 & 70.16 & 65.48 & 66.09 & 0.513$\pm$0.076 & 0.329 & 0.181 & 9.80 & 6.95 & 1.48 \\
+mRMR & 79.73 & 78.88 & 74.86 & 75.35 & 0.621$\pm$0.050 & 0.162 & 0.333 & 5.05 & 5.65 & 0.30 \\
+ReliefF & 73.48 & 73.36 & 66.78 & 66.88 & 0.712$\pm$0.036 & 0.371 & 0.217 & 7.40 & 3.95 & 1.04 \\
+CatBoost & 80.26 & 80.18 & 75.11 & 75.59 & 0.630$\pm$0.030 & 0.233 & 0.307 & 4.40 & 5.50 & 5.82 \\
+LightGBM & \textbf{81.06} & 81.16 & 75.75 & 76.13 & 0.710$\pm$0.054 & 0.219 & 0.315 & 2.40 & 4.35 & 1.22 \\
+L1-LR & 78.00 & 78.13 & 74.69 & 74.93 & 0.612$\pm$0.051 & 0.188 & 0.346 & 5.10 & 5.40 & 0.06 \\
+MI & 74.67 & 74.59 & 70.64 & 71.46 & \textbf{0.740}$\pm$0.021 & 0.363 & 0.264 & 7.60 & 3.65 & 2.93 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% === TABLE IV: PER-DATASET DOWNSTREAM LGBM ACCURACY MATRIX ===
+\begin{table*}[!t]
+\centering
+\caption{Per-Dataset Tuned LightGBM Accuracy (\% $\pm$ std) Across Five Nested CV Folds ($k = 20$)}
+\label{tab:per_ds_matrix}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+\textbf{Selector} & \textbf{CovType} & \textbf{KDD99} & \textbf{HAR} & \textbf{ISOLET} & \textbf{Gisette} & \textbf{Madelon} & \textbf{Arcene} & \textbf{20N-Sci} & \textbf{20N-Cmp} & \textbf{20N-Pol} \\
+\midrule
+\textbf{Diff-FRS-Landmark} & 73.16$\pm$4.08 & 99.94$\pm$0.03 & 97.53$\pm$0.33 & 82.31$\pm$2.90 & 93.94$\pm$0.43 & \textbf{87.05}$\pm$2.17 & \textbf{78.00}$\pm$5.42 & 62.11$\pm$3.74 & 50.37$\pm$0.99 & 68.25$\pm$3.29 \\
+CE+L0 & 82.53$\pm$2.37 & 99.94$\pm$0.02 & 97.63$\pm$0.60 & 79.88$\pm$4.04 & 93.41$\pm$1.23 & 84.95$\pm$2.29 & 59.00$\pm$6.27 & 43.91$\pm$5.36 & 38.35$\pm$2.40 & 49.52$\pm$2.07 \\
+STG & 80.83$\pm$3.15 & 99.95$\pm$0.01 & 96.51$\pm$0.77 & 77.08$\pm$3.51 & 80.63$\pm$7.22 & 65.35$\pm$9.90 & 49.50$\pm$6.22 & 38.05$\pm$4.56 & 35.22$\pm$6.02 & 48.89$\pm$3.97 \\
+LassoNet & 82.55$\pm$0.45 & 99.93$\pm$0.03 & 96.69$\pm$0.18 & 68.74$\pm$5.20 & 79.56$\pm$4.49 & 60.45$\pm$4.42 & 57.50$\pm$12.87 & 33.21$\pm$7.41 & 38.28$\pm$2.72 & 46.10$\pm$5.67 \\
+ConcreteAE & 80.16$\pm$3.14 & 99.94$\pm$0.01 & \textbf{97.95}$\pm$0.60 & \textbf{87.33}$\pm$1.72 & \textbf{95.03}$\pm$0.79 & 72.60$\pm$4.79 & 60.50$\pm$4.47 & 57.94$\pm$2.71 & 50.17$\pm$2.08 & 62.92$\pm$2.89 \\
+Block-HSIC & \textbf{83.11}$\pm$0.11 & \textbf{99.97}$\pm$0.01 & 91.92$\pm$2.87 & 66.90$\pm$1.52 & 92.06$\pm$0.68 & 71.45$\pm$6.13 & 67.50$\pm$6.37 & 58.91$\pm$1.91 & 46.36$\pm$2.29 & 66.41$\pm$3.46 \\
+FMMNN-FRFS & 70.07$\pm$3.91 & 99.95$\pm$0.02 & 94.75$\pm$0.43 & 64.55$\pm$1.91 & 92.46$\pm$1.33 & 83.30$\pm$3.33 & 70.50$\pm$9.25 & 40.16$\pm$1.60 & 28.81$\pm$0.89 & 58.60$\pm$1.75 \\
+mRMR & 81.47$\pm$1.31 & \textbf{99.97}$\pm$0.01 & 96.60$\pm$0.34 & 84.33$\pm$1.52 & 92.77$\pm$1.26 & 79.20$\pm$2.74 & 74.00$\pm$6.75 & 65.23$\pm$1.16 & 53.95$\pm$2.20 & 69.78$\pm$2.71 \\
+ReliefF & 81.91$\pm$0.19 & \textbf{99.97}$\pm$0.01 & 94.96$\pm$0.63 & 63.99$\pm$0.90 & 94.67$\pm$0.57 & 85.85$\pm$2.11 & 76.00$\pm$8.40 & 42.82$\pm$4.02 & 41.14$\pm$2.70 & 53.46$\pm$4.14 \\
+CatBoost & 82.53$\pm$1.56 & \textbf{99.97}$\pm$0.01 & 97.20$\pm$0.57 & 82.29$\pm$2.53 & 95.00$\pm$0.46 & 84.95$\pm$1.96 & 74.00$\pm$9.94 & 63.84$\pm$1.62 & 52.11$\pm$2.28 & 70.67$\pm$2.05 \\
+LightGBM & 82.41$\pm$1.59 & \textbf{99.97}$\pm$0.01 & 97.81$\pm$0.35 & 84.64$\pm$1.61 & \textbf{95.04}$\pm$0.78 & 86.00$\pm$2.54 & 75.00$\pm$9.68 & \textbf{65.91}$\pm$1.47 & 53.00$\pm$2.29 & \textbf{70.79}$\pm$1.72 \\
+L1-LR & 82.74$\pm$0.19 & 99.95$\pm$0.02 & 97.62$\pm$0.36 & 80.66$\pm$3.36 & 93.29$\pm$1.34 & 63.00$\pm$12.15 & 74.50$\pm$8.91 & 65.36$\pm$2.01 & 53.20$\pm$2.60 & 69.71$\pm$1.64 \\
+MI & 82.70$\pm$0.23 & \textbf{99.97}$\pm$0.01 & 93.67$\pm$0.72 & 62.61$\pm$0.96 & 91.91$\pm$0.68 & 67.25$\pm$5.35 & 70.00$\pm$5.30 & 57.48$\pm$0.89 & \textbf{54.16}$\pm$1.81 & 66.92$\pm$2.51 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% === TABLE V: D=100,000 MULTI-BASELINE 5-FOLD EVALUATION ===
+\begin{table*}[!t]
+\centering
+\caption{Ultra-High-Dimensional ($D = 100{,}000$, \texttt{20News-Multi-100k}) Five-Fold Comparison at $k = 100$ With Total Host RSS}
+\label{tab:d100k}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+\textbf{Method} & \textbf{LSVM (\%)} & \textbf{LR (\%)} & \textbf{LGBM (\%)} & \textbf{RF (\%)} & \textbf{Nogueira $\hat{\Phi}$} & \textbf{Dep. $\hat{\gamma}_{S^*}$} & \textbf{Time (s)} & \textbf{GFLOPs} & \textbf{Host RSS (MB)} \\
+\midrule
+\textbf{Diff-FRS-Landmark} & 71.49$\pm$2.51 & 71.00$\pm$2.54 & 70.87$\pm$2.75 & 71.23$\pm$2.98 & 0.696$\pm$0.008 & 0.380 & 6.70$\pm$0.11 & 967.86 & 828.6 \\
+CE+L0 & 65.49$\pm$2.95 & 65.18$\pm$2.77 & 62.75$\pm$3.36 & 64.56$\pm$2.22 & 0.220$\pm$0.010 & 0.285 & 3.03$\pm$0.03 & 968.25 & 819.2 \\
+STG & 59.53$\pm$2.78 & 59.75$\pm$2.19 & 58.03$\pm$3.14 & 58.69$\pm$2.97 & 0.113$\pm$0.014 & 0.273 & 11.71$\pm$0.04 & 940.03 & 792.6 \\
+LassoNet & 63.15$\pm$3.97 & 62.58$\pm$3.67 & 62.53$\pm$4.80 & 62.36$\pm$3.10 & 0.255$\pm$0.058 & 0.360 & 14.43$\pm$0.65 & 940.03 & 776.3 \\
+ConcreteAE & 70.52$\pm$2.66 & 70.08$\pm$2.30 & 70.08$\pm$3.34 & 70.52$\pm$2.39 & 0.411$\pm$0.068 & 0.325 & 25.94$\pm$0.37 & 1382.84 & 922.8 \\
+Block-HSIC & 67.87$\pm$3.35 & 67.70$\pm$2.50 & 68.45$\pm$2.66 & 67.17$\pm$1.79 & 0.676$\pm$0.011 & 0.449 & 28.90$\pm$1.29 & 13.17 & 1174.0 \\
+FMMNN-FRFS & 37.20$\pm$3.27 & 36.85$\pm$3.36 & 33.23$\pm$5.43 & 37.42$\pm$3.40 & 0.218$\pm$0.092 & 0.130 & 6.95$\pm$0.99 & 0.31 & 509.8 \\
+mRMR & \textbf{73.21}$\pm$3.13 & 73.30$\pm$3.12 & 71.58$\pm$4.19 & 72.11$\pm$3.50 & 0.755$\pm$0.064 & 0.381 & 0.27$\pm$0.06 & 0.02 & 448.9 \\
+ReliefF & 46.82$\pm$1.75 & 46.91$\pm$1.54 & 46.20$\pm$2.68 & 46.95$\pm$2.09 & 0.455$\pm$0.179 & 0.153 & 25.14$\pm$8.04 & 0.05 & 449.3 \\
+CatBoost & 71.45$\pm$3.24 & 71.45$\pm$3.08 & 70.52$\pm$4.23 & 71.53$\pm$2.61 & 0.490$\pm$0.029 & 0.380 & 19.09$\pm$3.37 & 2.03 & 1178.4 \\
+LightGBM & 72.06$\pm$2.56 & 71.62$\pm$2.11 & 71.71$\pm$3.44 & 71.89$\pm$3.16 & 0.571$\pm$0.010 & 0.393 & 0.56$\pm$0.03 & 2.83 & 451.2 \\
+L1-LR & 71.84$\pm$2.70 & 71.62$\pm$3.04 & 69.95$\pm$2.48 & 71.36$\pm$2.67 & 0.624$\pm$0.046 & 0.371 & 0.08$\pm$0.00 & 9.06 & 450.3 \\
+MI & 72.95$\pm$3.21 & 72.90$\pm$3.51 & 72.51$\pm$3.47 & 71.71$\pm$3.87 & 0.849$\pm$0.019 & 0.369 & 0.02$\pm$0.00 & 0.36 & 450.4 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% === TABLE VI: LARGE-N RUNTIME/MEMORY & IMBALANCE METRICS ===
+\begin{table*}[!t]
+\centering
+\caption{Large-$N$ Isolated Runtime/Host Memory Profiling (\texttt{Covertype} $N=581\text{k}$, \texttt{KDDCup99} $N=494\text{k}$) and \texttt{Covertype} Balanced Accuracy / Macro-F1}
+\label{tab:largen_prof}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\textbf{Method} & \textbf{CovType Time (s)} & \textbf{CovType RSS (MB)} & \textbf{CovType BalAcc (\%)} & \textbf{CovType Macro-F1 (\%)} & \textbf{KDD99 Time (s)} & \textbf{KDD99 RSS (MB)} & \textbf{CovType TM (MB)} & \textbf{KDD99 TM (MB)} \\
+\midrule
+\textbf{Diff-FRS-Landmark} & 4.58 & 786.1 & 52.01$\pm$8.69 & 54.45$\pm$8.92 & 3.16 & 662.7 & 258.8 & 189.6 \\
+CE+L0 & 2.40 & 781.7 & 75.24$\pm$3.41 & 77.29$\pm$3.00 & 2.27 & 658.8 & 258.8 & 189.6 \\
+STG & 2.15 & 780.9 & 73.50$\pm$3.90 & 76.06$\pm$3.39 & 1.95 & 656.4 & 258.8 & 189.6 \\
+LassoNet & 2.15 & 782.0 & 77.08$\pm$0.56 & 78.96$\pm$1.54 & 2.02 & 659.9 & 258.8 & 189.6 \\
+ConcreteAE & 2.00 & 782.5 & 72.01$\pm$5.31 & 74.26$\pm$5.02 & 1.78 & 658.0 & 258.7 & 189.6 \\
+Block-HSIC & 0.02 & 572.0 & 76.83$\pm$0.55 & 78.98$\pm$0.53 & 0.02 & 477.9 & 124.6 & 86.3 \\
+FMMNN-FRFS & 0.05 & 560.8 & 45.57$\pm$6.80 & 47.18$\pm$8.75 & 0.03 & 473.4 & 124.6 & 86.3 \\
+mRMR & 0.93 & 571.1 & 74.26$\pm$2.61 & 77.01$\pm$1.90 & 0.43 & 476.7 & 124.6 & 86.3 \\
+ReliefF & 0.48 & 564.2 & 73.02$\pm$0.78 & 76.03$\pm$0.76 & 0.15 & 477.7 & 124.6 & 86.3 \\
+CatBoost & 9.17 & 959.0 & 77.08$\pm$0.32 & 78.87$\pm$0.63 & 4.31 & 616.9 & 124.6 & 86.3 \\
+LightGBM & 2.59 & 644.9 & 76.86$\pm$0.35 & 78.80$\pm$0.45 & 0.46 & 520.4 & 124.6 & 86.3 \\
+L1-LR & 0.48 & 596.6 & 76.97$\pm$0.51 & 79.23$\pm$0.93 & 0.06 & 499.0 & 124.6 & 86.3 \\
+MI & 3.54 & 582.4 & 77.10$\pm$0.70 & 79.26$\pm$1.07 & 2.33 & 494.5 & 151.1 & 104.6 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% === TABLE VII: MECHANISTIC ABLATION ===
+\begin{table*}[!t]
+\centering
+\caption{Five-Fold Mechanistic Ablation: Frozen vs.\ Learnable $V$, Active-Gate Group Deduplication, $\lambda_{\mathrm{CE}}$ Modes, and Detached $\tilde{\Omega}_t$}
+\label{tab:ablation}
+\scriptsize
+\renewcommand{\arraystretch}{0.86}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+\textbf{Dataset} & \textbf{Variant} & \textbf{LGBM (\%)} & \textbf{RF (\%)} & \textbf{LSVM (\%)} & \textbf{Nogueira $\hat{\Phi}$} & \textbf{Redund. $\bar{\rho}$} & \textbf{Dep. $\hat{\gamma}_{S^*}$} & \textbf{Ortho.\ Drift} \\
+\midrule
+HAR & \textbf{Unified (Frozen $V$ + Dedup)} & 97.72$\pm$0.30 & 96.50$\pm$0.40 & 89.94$\pm$0.38 & 0.580$\pm$0.047 & 0.337 & 0.282 & 2.7e-07 \\
+ & \texttt{CE+$L_0$} ($\lambda_{\mathrm{FR}}=0$) & 97.24$\pm$0.66 & 95.48$\pm$0.83 & 88.15$\pm$2.49 & 0.269$\pm$0.044 & 0.233 & 0.370 & 2.7e-07 \\
+ & Standalone ($\lambda_{\mathrm{CE}}=0$) & 97.44$\pm$0.45 & 95.94$\pm$0.93 & 88.13$\pm$0.34 & 0.523$\pm$0.076 & 0.286 & 0.298 & 2.7e-07 \\
+ & Joint ($\lambda_{\mathrm{CE}}=0.10$) & 97.46$\pm$0.16 & 96.02$\pm$0.24 & 90.24$\pm$0.50 & 0.606$\pm$0.034 & 0.202 & 0.386 & 2.7e-07 \\
+ & Learnable $V$ (No Freeze) & 97.49$\pm$0.45 & 95.73$\pm$0.53 & 90.06$\pm$1.48 & 0.554$\pm$0.034 & 0.290 & 0.316 & 9.9e+01 \\
+ & No Group Dedup & 97.63$\pm$0.62 & 96.61$\pm$0.44 & 89.77$\pm$0.77 & 0.539$\pm$0.050 & 0.458 & 0.217 & 2.7e-07 \\
+ & Live $\Omega_t$ ($\ell_2$, No Detach) & 96.33$\pm$0.61 & 95.18$\pm$0.59 & 89.61$\pm$0.80 & 0.653$\pm$0.035 & 0.526 & 0.172 & 2.7e-07 \\
+ & No Corr-Laplacian ($\eta_{\mathrm{stab}}=0$) & 97.85$\pm$0.76 & 96.07$\pm$1.00 & 91.33$\pm$1.66 & 0.274$\pm$0.038 & 0.236 & 0.361 & 2.7e-07 \\
+ & Fixed Global $\beta$ & 97.51$\pm$0.43 & 95.91$\pm$0.79 & 89.09$\pm$1.13 & 0.544$\pm$0.059 & 0.315 & 0.291 & 2.7e-07 \\
+ & Unmasked LogSumExp & 91.72$\pm$3.28 & 89.15$\pm$3.56 & 79.98$\pm$5.46 & 0.036$\pm$0.025 & 0.237 & 0.322 & 2.7e-07 \\
+\midrule
+Gisette & \textbf{Unified (Frozen $V$ + Dedup)} & 94.06$\pm$0.41 & 93.86$\pm$0.68 & 90.10$\pm$0.60 & 0.513$\pm$0.069 & 0.426 & 0.277 & 3.0e-07 \\
+ & \texttt{CE+$L_0$} ($\lambda_{\mathrm{FR}}=0$) & 87.89$\pm$2.25 & 87.24$\pm$2.24 & 84.71$\pm$2.55 & 0.041$\pm$0.036 & 0.081 & 0.341 & 3.0e-07 \\
+ & Standalone ($\lambda_{\mathrm{CE}}=0$) & 93.63$\pm$0.56 & 93.81$\pm$0.69 & 90.17$\pm$0.93 & 0.593$\pm$0.089 & 0.424 & 0.273 & 3.0e-07 \\
+ & Joint ($\lambda_{\mathrm{CE}}=0.10$) & 94.20$\pm$0.61 & 93.94$\pm$0.24 & 89.69$\pm$1.08 & 0.458$\pm$0.065 & 0.421 & 0.281 & 3.0e-07 \\
+ & Learnable $V$ (No Freeze) & 93.06$\pm$1.50 & 92.94$\pm$1.63 & 88.77$\pm$1.65 & 0.413$\pm$0.066 & 0.453 & 0.287 & 7.9e+02 \\
+ & No Group Dedup & 93.76$\pm$0.66 & 93.76$\pm$0.68 & 89.27$\pm$1.38 & 0.553$\pm$0.074 & 0.445 & 0.239 & 3.0e-07 \\
+ & Live $\Omega_t$ ($\ell_2$, No Detach) & 91.33$\pm$1.03 & 91.19$\pm$1.20 & 89.36$\pm$1.19 & 0.784$\pm$0.034 & 0.590 & 0.175 & 3.0e-07 \\
+ & No Corr-Laplacian ($\eta_{\mathrm{stab}}=0$) & 94.13$\pm$0.47 & 94.04$\pm$0.33 & 90.09$\pm$0.71 & 0.468$\pm$0.101 & 0.412 & 0.285 & 3.0e-07 \\
+ & Fixed Global $\beta$ & 93.94$\pm$0.36 & 93.96$\pm$0.79 & 90.03$\pm$0.84 & 0.523$\pm$0.049 & 0.430 & 0.277 & 3.0e-07 \\
+ & Unmasked LogSumExp & 94.59$\pm$0.62 & 94.37$\pm$0.74 & 89.46$\pm$1.58 & 0.443$\pm$0.061 & 0.373 & 0.280 & 3.0e-07 \\
+\midrule
+Madelon-UCI & \textbf{Unified (Frozen $V$ + Dedup)} & 86.35$\pm$3.14 & 88.05$\pm$2.33 & 60.30$\pm$2.83 & 0.958$\pm$0.044 & 0.316 & 0.237 & 2.0e-07 \\
+ & \texttt{CE+$L_0$} ($\lambda_{\mathrm{FR}}=0$) & 72.30$\pm$9.38 & 71.35$\pm$10.27 & 57.10$\pm$6.43 & 0.130$\pm$0.035 & 0.059 & 0.519 & 2.0e-07 \\
+ & Standalone ($\lambda_{\mathrm{CE}}=0$) & 86.85$\pm$2.43 & 88.80$\pm$2.18 & 60.60$\pm$2.25 & 1.000$\pm$0.000 & 0.324 & 0.227 & 2.0e-07 \\
+ & Joint ($\lambda_{\mathrm{CE}}=0.10$) & 83.55$\pm$1.94 & 82.00$\pm$2.49 & 58.35$\pm$2.34 & 0.266$\pm$0.032 & 0.101 & 0.475 & 2.0e-07 \\
+ & Learnable $V$ (No Freeze) & 86.40$\pm$1.86 & 88.25$\pm$1.65 & 60.70$\pm$2.06 & 0.979$\pm$0.022 & 0.317 & 0.233 & 8.5e+01 \\
+ & No Group Dedup & 87.05$\pm$2.22 & 88.20$\pm$2.99 & 60.80$\pm$1.89 & 0.979$\pm$0.022 & 0.319 & 0.233 & 2.0e-07 \\
+ & Live $\Omega_t$ ($\ell_2$, No Detach) & 86.20$\pm$2.12 & 88.15$\pm$2.29 & 60.60$\pm$2.25 & 1.000$\pm$0.000 & 0.324 & 0.227 & 2.0e-07 \\
+ & No Corr-Laplacian ($\eta_{\mathrm{stab}}=0$) & 84.70$\pm$1.69 & 86.20$\pm$2.51 & 59.30$\pm$2.41 & 0.797$\pm$0.009 & 0.255 & 0.310 & 2.0e-07 \\
+ & Fixed Global $\beta$ & 86.75$\pm$2.18 & 87.15$\pm$1.86 & 59.65$\pm$2.99 & 0.943$\pm$0.036 & 0.311 & 0.242 & 2.0e-07 \\
+ & Unmasked LogSumExp & 86.30$\pm$2.17 & 88.25$\pm$2.28 & 60.60$\pm$2.25 & 1.000$\pm$0.000 & 0.324 & 0.227 & 2.0e-07 \\
+\midrule
+20News-Pol & \textbf{Unified (Frozen $V$ + Dedup)} & 67.56$\pm$0.96 & 67.87$\pm$1.46 & 68.32$\pm$1.72 & 0.504$\pm$0.068 & 0.100 & 0.281 & 3.4e-07 \\
+ & \texttt{CE+$L_0$} ($\lambda_{\mathrm{FR}}=0$) & 46.29$\pm$2.87 & 48.25$\pm$1.93 & 47.62$\pm$2.45 & 0.058$\pm$0.023 & 0.058 & 0.137 & 3.4e-07 \\
+ & Standalone ($\lambda_{\mathrm{CE}}=0$) & 69.46$\pm$2.75 & 69.59$\pm$2.65 & 69.84$\pm$2.76 & 0.649$\pm$0.052 & 0.105 & 0.286 & 3.4e-07 \\
+ & Joint ($\lambda_{\mathrm{CE}}=0.10$) & 64.51$\pm$3.01 & 65.14$\pm$3.12 & 65.02$\pm$3.23 & 0.344$\pm$0.079 & 0.077 & 0.244 & 3.4e-07 \\
+ & Learnable $V$ (No Freeze) & 68.57$\pm$2.41 & 69.08$\pm$2.28 & 69.21$\pm$2.45 & 0.634$\pm$0.045 & 0.128 & 0.268 & 1.5e+03 \\
+ & No Group Dedup & 66.86$\pm$1.39 & 67.17$\pm$0.97 & 67.43$\pm$1.32 & 0.519$\pm$0.084 & 0.117 & 0.273 & 3.4e-07 \\
+ & Live $\Omega_t$ ($\ell_2$, No Detach) & 56.89$\pm$4.61 & 57.65$\pm$4.86 & 57.90$\pm$5.16 & 0.238$\pm$0.050 & 0.069 & 0.191 & 3.4e-07 \\
+ & No Corr-Laplacian ($\eta_{\mathrm{stab}}=0$) & 67.05$\pm$3.93 & 66.92$\pm$3.66 & 67.37$\pm$3.98 & 0.579$\pm$0.065 & 0.102 & 0.287 & 3.4e-07 \\
+ & Fixed Global $\beta$ & 67.62$\pm$0.59 & 67.94$\pm$1.12 & 68.25$\pm$1.25 & 0.509$\pm$0.061 & 0.095 & 0.280 & 3.4e-07 \\
+ & Unmasked LogSumExp & 68.38$\pm$2.22 & 69.21$\pm$1.66 & 69.27$\pm$1.66 & 0.534$\pm$0.044 & 0.102 & 0.280 & 3.4e-07 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% === TABLE VIII: 6-DATASET x 4-NOISE-LEVEL EPISTATIC ROBUSTNESS ===
+\begin{table*}[!t]
+\centering
+\caption{High-Order Epistatic & HDLSS Signal Recovery Across Asymmetric Instance-Dependent Label + Feature Noise ($k = 20$, Five-Fold \texttt{RF} Accuracy \%)}
+\label{tab:label_noise}
+\scriptsize
+\renewcommand{\arraystretch}{0.86}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+\textbf{Dataset} & \textbf{$\eta$} & \textbf{Diff-FRS} & \textbf{CE+$L_0$} & \textbf{FMMNN} & \textbf{mRMR} & \textbf{ReliefF} & \textbf{CatB} & \textbf{LGBM} & \textbf{L1-LR} \\
+\midrule
+Madelon-UCI & 0\% & \textbf{88.35} & 87.05 & 84.85 & 78.70 & 88.15 & 86.70 & 86.80 & 64.65 \\
+ & 10\% & \textbf{86.65} & 83.10 & 83.80 & 67.05 & 84.15 & 81.75 & 82.25 & 73.25 \\
+ & 20\% & \textbf{78.05} & 67.15 & 74.10 & 57.15 & 68.15 & 64.85 & 66.00 & 61.15 \\
+ & 30\% & 58.20 & 55.30 & \textbf{60.40} & 50.35 & 51.95 & 52.25 & 52.40 & 54.00 \\
+\midrule
+Arcene & 0\% & \textbf{81.00} & 61.50 & 68.00 & 70.00 & 72.50 & 73.00 & 76.50 & 76.50 \\
+ & 10\% & 69.00 & 61.00 & 65.50 & 65.00 & 69.00 & \textbf{70.50} & 66.50 & 65.00 \\
+ & 20\% & \textbf{70.00} & 57.50 & 64.50 & 61.00 & 69.00 & 68.00 & 68.00 & 65.50 \\
+ & 30\% & 58.50 & 55.50 & 58.50 & 55.50 & \textbf{60.00} & 57.50 & 57.00 & 59.50 \\
+\midrule
+Epi-3Way-XOR & 0\% & 78.85 & 59.35 & 74.95 & 79.50 & 89.80 & 91.60 & \textbf{92.20} & 72.80 \\
+ & 10\% & \textbf{82.40} & 55.25 & 68.80 & 67.30 & 76.35 & 81.80 & 81.55 & 70.05 \\
+ & 20\% & 59.90 & 54.35 & 59.15 & 55.70 & 58.70 & 61.80 & \textbf{62.15} & 58.50 \\
+ & 30\% & \textbf{54.00} & 51.80 & 53.20 & 53.40 & 52.45 & 53.50 & 51.55 & 51.85 \\
+\midrule
+Epi-PairSum & 0\% & 89.45 & \textbf{90.40} & 56.15 & 74.65 & 87.75 & 89.40 & 89.60 & 77.15 \\
+ & 10\% & 83.20 & 86.15 & 52.60 & 67.80 & 81.50 & 82.00 & \textbf{86.20} & 68.75 \\
+ & 20\% & \textbf{76.00} & 71.10 & 51.10 & 58.90 & 58.75 & 66.90 & 68.10 & 60.80 \\
+ & 30\% & \textbf{59.55} & 52.85 & 51.15 & 52.75 & 51.00 & 53.50 & 53.45 & 53.20 \\
+\midrule
+Epi-CosXOR & 0\% & 87.45 & 78.80 & 70.40 & 75.40 & 86.55 & 85.50 & \textbf{87.60} & 65.10 \\
+ & 10\% & \textbf{85.05} & 80.00 & 61.60 & 70.45 & 80.65 & 81.05 & 83.40 & 68.45 \\
+ & 20\% & \textbf{76.75} & 58.60 & 57.40 & 59.25 & 59.45 & 66.75 & 68.40 & 57.95 \\
+ & 30\% & \textbf{58.30} & 51.20 & 51.25 & 53.25 & 51.60 & 52.55 & 52.85 & 52.30 \\
+\midrule
+Epi-Ring-6D & 0\% & \textbf{89.50} & 89.15 & 58.15 & 74.20 & 87.90 & 88.60 & 89.25 & 60.75 \\
+ & 10\% & 78.65 & 83.35 & 64.00 & 71.30 & 81.95 & 83.55 & \textbf{83.90} & 70.95 \\
+ & 20\% & 71.30 & 68.85 & 52.85 & 62.35 & 61.10 & 67.45 & \textbf{72.50} & 60.60 \\
+ & 30\% & 53.85 & 51.75 & 52.25 & 53.00 & 52.05 & 53.95 & \textbf{55.70} & 53.00 \\
+\midrule
+Noisy-18 $\Delta$RF / $p_{\mathrm{Holm}}$ & -- & \textbf{Ref.} & +6.4 (0.001) & +9.8 (0.001) & +9.9 (2.7e-05) & +5.1 (0.003) & +3.3 (0.007) & +2.6 (0.015) & +8.6 (6.9e-05) \\
+All-24 $\Delta$RF / $p_{\mathrm{Holm}}$ & -- & \textbf{Ref.} & +6.8 (1.1e-04) & +11.6 (1.1e-04) & +10.0 (1.3e-06) & +3.9 (0.004) & +2.5 (0.007) & +1.7 (0.028) & +10.5 (7.0e-05) \\
+\bottomrule
+\end{tabular}}
+\end{table*}

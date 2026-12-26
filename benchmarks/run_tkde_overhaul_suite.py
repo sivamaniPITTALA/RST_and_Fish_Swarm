@@ -650,7 +650,8 @@ def _noise_task_worker(task):
 
 
 def run_step4_ablation_noise_and_beta():
-    n_workers = max(1, (os.cpu_count() or 2) - 1)
+    from concurrent.futures import as_completed
+    n_workers = min(3, max(1, (os.cpu_count() or 2) - 1))
     print(f"\n=== Step 4: Parallelized Mechanistic Ablation, 6-Dataset Epistatic Noise Suite & Beta Sweep (workers={n_workers}) ===")
     abl_datasets = ["HAR", "Gisette", "Madelon-UCI", "20News-Pol"]
     variants = [
@@ -671,7 +672,9 @@ def run_step4_ablation_noise_and_beta():
     abl_tasks = [(ds, vname, kw) for ds in abl_datasets for vname, kw in variants if (ds, vname) not in done_abl]
     if abl_tasks:
         with ProcessPoolExecutor(max_workers=n_workers, initializer=_worker_init) as pool:
-            for row in pool.map(_ablation_variant_worker, abl_tasks):
+            futs = [pool.submit(_ablation_variant_worker, t) for t in abl_tasks]
+            for fut in as_completed(futs):
+                row = fut.result()
                 abl_rows.append(row)
                 done_abl.add((row["Dataset"], row["Variant"]))
                 pd.DataFrame(abl_rows).to_csv(abl_csv, index=False)
@@ -694,7 +697,9 @@ def run_step4_ablation_noise_and_beta():
     ]
     if noise_tasks:
         with ProcessPoolExecutor(max_workers=n_workers, initializer=_worker_init) as pool:
-            for row in pool.map(_noise_task_worker, noise_tasks):
+            futs = [pool.submit(_noise_task_worker, t) for t in noise_tasks]
+            for fut in as_completed(futs):
+                row = fut.result()
                 noise_rows.append(row)
                 done_noise.add((row["Dataset"], round(float(row["Noise_Rate"]), 2), row["Method"]))
                 pd.DataFrame(noise_rows).to_csv(noise_csv, index=False)

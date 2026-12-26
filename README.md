@@ -3,7 +3,7 @@
 **Author:** Sivamani Pittala  
 **Affiliation:** School of Computer and Information Sciences, University of Hyderabad  
 
-> **Resume Handoff & Saved Progress:** See **[docs/RESUME_TOMORROW_LAPTOP.md](docs/RESUME_TOMORROW_LAPTOP.md)** for the complete state snapshot, verified Step 2 (`10 x 13`) benchmarks, saved model checkpoints (`saved_models/`), one-command resume instructions, and the queued Ph.D. Advisor Briefing PDF task.
+> **IEEE TKDE Manuscript & Benchmark Status:** Complete verified evaluation (`paper_manuscript/diff_frs_manuscript.pdf`, **13 pages**) and cached model/baseline checkpoints (`saved_models/`) are up to date. See **[docs/RESUME_TOMORROW_LAPTOP.md](docs/RESUME_TOMORROW_LAPTOP.md)** for the full session status and **[RESULT.md](RESULT.md)** for complete verified tables.
 
 This repository spans discrete Rough Set Fish Swarm optimization (`RFSA-RST`, `DIPC-SR`, `NSB-FSA`) and the unified differentiable fuzzy-rough architecture **Diff-FRS-Landmark** (`paper_manuscript/diff_frs_manuscript.pdf`).
 
@@ -93,6 +93,11 @@ RST_and_Fish_Swarm/
 Run any benchmark directly from the project root:
 
 ```bash
+# Run Diff-FRS-Landmark unit tests, theory verification, & TKDE overhaul benchmarks
+python -m unittest tests/test_diff_frs_enhancements.py -v
+python benchmarks/run_theory_verification.py
+python benchmarks/run_tkde_overhaul_suite.py
+
 # Run exclusive Fish Swarm comparison (RFSA-RST, RFSA-Memory, RFSA-MG, DIPC-SR, NSB-FSA)
 python benchmarks/benchmark_fish_swarm_exclusive.py
 

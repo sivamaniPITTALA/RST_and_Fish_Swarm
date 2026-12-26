@@ -35,7 +35,7 @@
 
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-Classical Rough Set Theory (RST) and Fuzzy-Rough Feature Selection (FRFS) identify informative attribute subsets through boundary consistency, yet exact discernibility evaluation scales poorly on modern data tables. Discrete subset wrappers partition equivalence classes at $\mathcal{O}(|R|\cdot |U|\log |U|)$ cost per candidate evaluation and fail on continuous epistatic interaction manifolds, while continuous FRFS incurs quadratic $\mathcal{O}(N^2 |R|)$ pairwise similarity overhead and naive neural implementations allocate $(B, K_{\mathrm{base}}, D)$ broadcast tensors exceeding $2.56\text{ GB}$ at $D = 100{,}000$. We introduce \textbf{Diff-FRS-Landmark}, a unified differentiable neural-rough selector operating in a continuous Hard-Concrete $L_0$ metric space ($z \in [0, 1]^D$) backed by rank-$r$ randomized-SVD subspace-factorized prototypes ($P_{\mathrm{base}} = U_{\mathrm{proto}} V^\top$) and sparse coordinate (COO) slicing. Rather than allocating $(B, D)$ or $(B, K_{\mathrm{base}}, D)$ tensors, the factorized distance module operates solely through sparse-dense matrix products and $r \times r$ Gram contractions, capping saved autograd intermediates at $68.04\text{ MB}$ ($6.51\text{M}$ trainable parameters at $r=64$, $711.5\text{ MB}$--$711.8\text{ MB}$ total Host RSS at $D=100{,}000$). An inner cross-validation metric grid dynamically pairs zero-preserving bounded cosine similarity with centered Euclidean $\ell_2$ distance normalized by detached exponential moving average gate mass $\tilde{\Omega}_t$, avoiding uncentered angular crowding on multi-class dense manifolds. Correlation-coupled Graph-Laplacian gate regularization ($\mathcal{R}_{\mathrm{stab}}$) and sample-adaptive inverse temperatures $\beta(x_i) \in [\beta_{\min}, 15]$ inside $-10^4$-masked LogSumExp pooling stabilize high-dimensional training. We establish a nonsmooth Clarke-subdifferential Rademacher generalization bound with row-norm-clamped prototypes ($\|p_k\|_\infty \le R_p = 5.0$), a subspace-aligned finite-prototype approximation bound incorporating the rank-$r$ projection residual, and a standalone XOR convergence interval $(\lambda_{\min}, \lambda_{\max})$, evaluating across $11$ benchmarks ($N \le 581{,}012$, $D \le 100{,}000$) and $15\%$ label-noise stress tests against $13$ baselines including \texttt{mRMR}, \texttt{ReliefF}, hyperbox \texttt{FMMNN-FRFS}, and unscreened \texttt{Block-HSIC}. Empirically, \textbf{Diff-FRS-Landmark} leads all comparators on non-linear epistatic parity (\texttt{Madelon-UCI}: $86.55\%$ \texttt{LightGBM}, $87.95\%$ \texttt{RF}, $\hat{\Phi}=1.000$) and noisy epistatic recovery ($85.20\%$ \texttt{RF}, $\hat{\Phi}=1.000$ under $15\%$ label noise), matches top tree and linear selectors on sparse $D=100{,}000$ text (\texttt{20News-Multi-100k}: $72.24\%$ \texttt{LR}), and significantly outperforms prior hyperbox rough-set (\texttt{FMMNN-FRFS}, $p=0.00195$) and $L_0$ neural baselines (\texttt{CE+$L_0$}, \texttt{STG}, \texttt{LassoNet}).
+Classical Rough Set Theory (RST) and Fuzzy-Rough Feature Selection (FRFS) identify informative attribute subsets through boundary consistency, yet exact discernibility evaluation scales poorly on high-dimensional data tables. Discrete wrappers partition equivalence classes at $\mathcal{O}(|R|\cdot |U|\log |U|)$ cost per candidate and fail on continuous epistatic manifolds, while continuous FRFS incurs $\mathcal{O}(N^2 |R|)$ pairwise similarity overhead and naive neural implementations allocate $(B, K_{\mathrm{base}}, D)$ broadcast tensors exceeding $2.56\text{ GB}$ at $D = 100{,}000$. We present \textbf{Diff-FRS-Landmark}, a unified differentiable selector operating in a Hard-Concrete $L_0$ metric space ($z \in [0, 1]^D$) backed by a frozen QR-orthonormal randomized-SVD subspace ($P_{\mathrm{base}} = U_{\mathrm{proto}} V^\top$) and sparse coordinate (COO) slicing. Computing factorized distances via sparse-dense matrix products and $r \times r$ Gram contractions caps saved autograd intermediates at $54.74\text{ MB}$ ($6.51\text{M}$ total parameters, $105{,}828$ trainable at $r=64$, $828.6\text{ MB}$ total Host RSS at $D=100{,}000$). A deterministic sparsity/class-count regime rule switches between zero-preserving bounded cosine similarity and centered Euclidean $\ell_2$ distance normalized by detached exponential moving average gate mass $\tilde{\Omega}_t$, paired with Graph-Laplacian gate coupling ($\mathcal{R}_{\mathrm{stab}}$), two-tier canonical gate deduplication, and clamped adaptive temperatures $\beta(x_i) \le 15$ inside $-10^4$-masked LogSumExp pooling. We prove an empirical-norm Rademacher generalization bound ($< 1$ at $N=2{,}000$), an orthogonality-preserving subspace approximation bound, and an $\mathcal{O}(1/\sqrt{T})$ stationarity rate. Evaluated across $11$ benchmarks ($N \le 581{,}012$, $D \le 100{,}000$) and $24$ epistatic/HDLSS corruption conditions (up to $30\%$ asymmetric label and feature noise) against $12$ baselines, \textbf{Diff-FRS-Landmark} leads all selectors on \texttt{Madelon-UCI} ($87.05\%$ \texttt{LightGBM}, $88.25\%$ \texttt{RF}, $\hat{\Phi}=0.979$) and \texttt{Arcene} ($78.00\%$ \texttt{LightGBM}, $81.00\%$ \texttt{RF}), outperforms all $7$ noise comparators with Holm-corrected significance across the $24$ conditions ($p_{\mathrm{Holm}} \le 0.028$ on \texttt{RF}, including $+2.6$ points over \texttt{LightGBM} at $p_{\mathrm{Holm}}=0.015$ under label corruption), matches top tree and linear selectors at $D=100{,}000$ ($71.49\%$ \texttt{LSVM}, $71.00\%$ \texttt{LR}, $\hat{\Phi}=0.696$ in $6.70\text{ s}$), and significantly outperforms hyperbox \texttt{FMMNN-FRFS} ($+9.40\%$ \texttt{RF}, $p_{\mathrm{Holm}}=0.023$).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -190,28 +190,31 @@ Let $\mathcal{H}_{S}(B_F) = \big\{x \mapsto \frac{1}{2}\big(1 + \mu_{\mathrm{in}
 \begin{theorem}[Data-Dependent Empirical-Norm Rademacher Bound]
 \label{thm:rademacher}
 Assume frozen orthonormal $V$ ($V^\top V = I_r$), row-norm bounds $\|u_k\|_2 \le R_p$, and adaptive temperature $\beta(A_i) = \beta_{\min} + (\beta_{\max} - \beta_{\min})\max_k A_{ik} \in [\beta_{\min}, \beta_{\max}]$ ($\beta_{\max} \le 15$). Let $\bar{K} = \max(K_p, (K_c - 1)K_p)$ and define the adaptive-$\beta$ LogSumExp $\ell_2$-Lipschitz constant
-\begin{equation}
-L_{\phi, 2} = \frac{1}{\sqrt{2}} + \frac{\beta_{\max}-\beta_{\min}}{2}\!\left[\frac{\ln(K_c-1)}{\beta_{\min}^2} + \max_{\rho\in[0,1]}\min\!\left(\frac{\rho^2}{8},\frac{\ln \bar{K}}{(\beta_{\min} + (\beta_{\max}-\beta_{\min})\rho)^2}\right)\right].
+\begin{multline}
+L_{\phi, 2} = \frac{1}{\sqrt{2}} + \frac{\beta_{\max}-\beta_{\min}}{2}\!\Bigg[\frac{\ln(K_c-1)}{\beta_{\min}^2} \\
++ \max_{\rho\in[0,1]}\min\!\left(\frac{\rho^2}{8},\frac{\ln \bar{K}}{(\beta_{\min} + (\beta_{\max}-\beta_{\min})\rho)^2}\right)\Bigg].
 \label{eq:lphi2}
-\end{equation}
+\end{multline}
 For fixed active support $S$ ($|S| = d^*$) with normalized mass $\tilde{\Omega} \ge \Omega_{\min}$, uniformly over all hypotheses in $\mathcal{H}_S$ falling in shell $\|P_{\mathrm{base},S}\|_F \in (B_{m-1}, B_m]$ ($m = \max(1, \lceil\log_2\|P_{\mathrm{base},S}\|_F\rceil)$, $\delta_m = \frac{\delta}{m(m+1)}$), with probability at least $1 - \delta$ over $N$ i.i.d.\ draws:
-\begin{equation}
-\mathcal{R}(z, U_{\mathrm{proto}}) - \hat{\mathcal{R}}_N(z, U_{\mathrm{proto}}) \le 2\widehat{\mathfrak{R}}_N(\mathcal{H}_S(B_m)) + 3\sqrt{\frac{\ln(2/\delta_m)}{2N}},
+\begin{multline}
+\mathcal{R}(z, U_{\mathrm{proto}}) - \hat{\mathcal{R}}_N(z, U_{\mathrm{proto}}) \le 2\widehat{\mathfrak{R}}_N(\mathcal{H}_S(B_m)) \\
++ 3\sqrt{\frac{\ln(2/\delta_m)}{2N}},
 \label{eq:rad_bound}
-\end{equation}
+\end{multline}
 where the empirical Rademacher complexity satisfies
-\begin{equation}
-\widehat{\mathfrak{R}}_N(\mathcal{H}_S(B_m)) \le \frac{\sqrt{2 K_{\mathrm{base}}}\, L_{\phi, 2}}{2\Omega_{\min}\sqrt{N}}\Big(\sqrt{d^*}\,\hat{S}_{4, S} + R_p B_m + 2 B_m \hat{S}_{2, S}\Big).
+\begin{multline}
+\widehat{\mathfrak{R}}_N(\mathcal{H}_S(B_m)) \le \frac{\sqrt{2 K_{\mathrm{base}}}\, L_{\phi, 2}}{2\Omega_{\min}\sqrt{N}}\Big(\sqrt{d^*}\,\hat{S}_{4, S} \\
++ R_p B_m + 2 B_m \hat{S}_{2, S}\Big).
 \label{eq:rad_emp}
-\end{equation}
+\end{multline}
 Moreover, deterministic gate thresholding $z \to z_{\mathrm{det}}$ obeys the adaptive-$C_\beta$ discretization bound $|\hat{\mathcal{R}}_N(z_{\mathrm{det}}) - \hat{\mathcal{R}}_N(z)| \le C_\beta \frac{2 R_{\max}^2 d^*}{\tilde{\Omega}_t}\|z_{\mathrm{det}} - z\|_\infty$, with $C_\beta = 1 + \frac{\beta_{\max}-\beta_{\min}}{\beta_{\min}^2}\ln K_{\mathrm{base}}$.
 \end{theorem}
 
 \begin{IEEEproof}
 Applying Clarke's chain rule to $\ell_{\mathrm{FR}}(A_i) = \frac{1}{2}(1 - \phi_{\beta(A_i)}(A_{i,\mathrm{same}}) + \phi_{\beta(A_i)}(A_{i,\mathrm{diff}}))$ yields $\xi \in \partial_A^C \ell_{\mathrm{FR}}(A_i)$ given by $\xi = \frac{1}{2}(w_{\mathrm{diff}} - w_{\mathrm{same}}) + \frac{H(w_{\mathrm{diff}}) - H(w_{\mathrm{same}})}{2\beta(A_i)^2} g$, where $w_{\mathrm{same}}$ and $w_{\mathrm{diff}}$ have disjoint supports ($\|w_{\mathrm{diff}} - w_{\mathrm{same}}\|_2 \le \sqrt{2}$) and $g \in \partial^C \beta(A_i) = (\beta_{\max}-\beta_{\min})\mathrm{conv}\{e_{k^*}\}$ obeys $\|g\|_2 \le \beta_{\max}-\beta_{\min}$. Writing $H(w_I) = -\ln|I| + D_{\mathrm{KL}}(w_I \,\|\, \mathrm{Unif}_{|I|})$ and expressing $D_{\mathrm{KL}}(w(\beta a)\,\|\,\mathrm{Unif}) = \int_0^\beta t\,\mathrm{Var}_{w(t)}(a)\,dt \le \frac{\beta^2 \rho^2}{8}$ via Popoviciu's variance bound on $a_k \in [0, \rho]$ ($\rho = \max_k A_{ik} \in [0, 1]$) gives $\frac{|H(w_{\mathrm{diff}})-H(w_{\mathrm{same}})|}{\beta^2} \le \frac{\ln(K_c-1)}{\beta_{\min}^2} + \min\big(\frac{\rho^2}{8}, \frac{\ln\bar{K}}{\beta(\rho)^2}\big)$, establishing $\|\xi\|_2 \le L_{\phi, 2}$ everywhere by Lebourg's Mean Value Theorem~\cite{clarke1990optimization}. By Maurer's $\ell_2$ vector-contraction inequality~\cite{maurer2016vector} and scalar contraction of $t \mapsto \exp(-t/2)$ ($\frac{1}{2}$-Lipschitz on $[0, \infty)$) over independent Rademacher matrix $\Sigma \in \{\pm 1\}^{N \times K_{\mathrm{base}}}$,
-\[
-\widehat{\mathfrak{R}}_N(\mathcal{H}_S(B_m)) \le \frac{\sqrt{2} L_{\phi, 2}}{2 N}\,\mathbb{E}_\Sigma\!\left[\sup_{z_S, U_{\mathrm{proto}}} \sum_{i=1}^N \sum_{k=1}^{K_{\mathrm{base}}} \Sigma_{ik} D_z^2(x_i, p_k)\right].
-\]
+\begin{equation*}
+\widehat{\mathfrak{R}}_N(\mathcal{H}_S(B_m)) \le \frac{L_{\phi, 2}}{\sqrt{2} N}\,\mathbb{E}_\Sigma\!\left[\sup_{z_S, U_{\mathrm{proto}}} \sum_{i=1}^N \sum_{k=1}^{K_{\mathrm{base}}} \Sigma_{ik} D_z^2(x_i, p_k)\right].
+\end{equation*}
 Expanding $D_z^2(x_i, p_k) = \frac{1}{\tilde{\Omega}}\sum_{j \in S} z_j(\tilde{x}_{ij}^2 + p_{kj}^2 - 2\tilde{x}_{ij} p_{kj})$ splits the supremum into three terms:
 \begin{enumerate}
 \item Using $\|z_S\|_2 \le \sqrt{d^*}$ and Jensen's inequality gives $\frac{\sqrt{d^*}}{\Omega_{\min} N}\mathbb{E}\big[\|\sum_i (\sum_k \Sigma_{ik}) \tilde{x}_{i,S}^{\circ 2}\|_2\big] \le \frac{\sqrt{d^* K_{\mathrm{base}}}}{\Omega_{\min}\sqrt{N}}\hat{S}_{4,S}$.
@@ -288,9 +291,10 @@ for all $j \ge 2$, so both fuzzy-rough loss and normalized $L_0$ sparsity push n
 \begin{proposition}[Algorithm~\ref{alg:diff_frs} $\mathcal{O}(1/\sqrt{T})$ Projected Stationarity Rate]
 \label{prop:conv}
 With frozen orthonormal $V$, stop-gradient $\tilde{\Omega}_t \ge 1$, and stop-gradient adaptive temperature $\beta(x_i) \in [\beta_{\min}, 15]$, the trainable objective $\mathcal{L}_{\mathrm{total}}(\theta)$ over $\theta = (\log\alpha, U_{\mathrm{proto}}, \theta_{\mathrm{head}})$ has $L_{\nabla}$-Lipschitz gradient inside every smooth gate piece ($z_j \in (0, 1)$) and bounded stochastic gradient variance $\sigma_g^2$. Applying stochastic gradient steps with closed convex prototype ball projection $\mathcal{C} = \{\|u_k\|_2 \le R_p\}$ and step size $\eta_t = \min(1/L_\nabla,\, \eta_0 / \sqrt{T})$ obeys~\cite{ghadimi2013stochastic}
-\begin{equation}
-\min_{t=1,\dots,T}\mathbb{E}\big[\|\mathcal{G}_{\eta_t}(\theta_t)\|_2^2\big] \le \frac{2(\mathcal{L}_{\mathrm{total}}(\theta_1) - \mathcal{L}^*)}{\eta_0 \sqrt{T}} + \frac{L_\nabla \eta_0 \sigma_g^2}{\sqrt{T}} = \mathcal{O}\!\left(\frac{1}{\sqrt{T}}\right),
-\end{equation}
+\begin{multline}
+\min_{t=1,\dots,T}\mathbb{E}\big[\|\mathcal{G}_{\eta_t}(\theta_t)\|_2^2\big] \le \frac{2(\mathcal{L}_{\mathrm{total}}(\theta_1) - \mathcal{L}^*)}{\eta_0 \sqrt{T}} \\
++ \frac{L_\nabla \eta_0 \sigma_g^2}{\sqrt{T}} = \mathcal{O}\!\left(\frac{1}{\sqrt{T}}\right),
+\end{multline}
 where $\mathcal{G}_{\eta}(\theta) = \frac{1}{\eta}(\theta - \Pi_{\mathcal{C}}(\theta - \eta \nabla_\theta \mathcal{L}_{\mathrm{total}}(\theta)))$ denotes the projected gradient mapping.
 \end{proposition}
 
@@ -343,7 +347,7 @@ Exact FRFS~\cite{jensen2004semantics} & $\mathcal{O}(N^2 D |R|)$ & $\mathcal{O}(
 \section{Experimental Setup and Empirical Evaluation}
 % =============================================================================
 \subsection{Benchmarks, Regime Descriptors, and Balanced Evaluation Protocol}
-We evaluate Diff-FRS-Landmark against $13$ representative baselines spanning classical/scalable rough sets (\texttt{FMMNN-FRFS}~\cite{kumar2024hybrid,aadarsh2025hyperbox}), information-theoretic filters (\texttt{mRMR}~\cite{peng2005feature}, \texttt{MI}), margin-based filtering (\texttt{ReliefF}~\cite{robnik2003theoretical}), unscreened kernel Lasso (\texttt{Block-HSIC}~\cite{climente2019block}), differentiable $L_0$/neural selectors (\texttt{CE+$L_0$}~\cite{louizos2018learning}, \texttt{STG}~\cite{yamada2020feature}, \texttt{LassoNet}~\cite{lemhadri2021lassonet}, \texttt{ConcreteAE}~\cite{balin2019concrete}), tree ensembles (\texttt{CatBoost}~\cite{prokhorenkova2018catboost}, \texttt{LightGBM}~\cite{ke2017lightgbm}), and linear penalized classification (\texttt{L1-LR}) across $11$ genuine benchmarks summarized in Table~\ref{tab:descriptors}. Beyond large-$N$ (\texttt{Covertype}, \texttt{KDDCup99}) and dense sensor/speech manifolds (\texttt{HAR}, \texttt{ISOLET}), our core evaluation highlights continuous epistatic parity (\texttt{Madelon-UCI}), high-dimensional and HDLSS continuous manifolds (\texttt{Gisette}, \texttt{Arcene} at $D/N = 50.0$), and sparse binary text corpora ($D=5{,}000$ to $100{,}000$).
+We evaluate Diff-FRS-Landmark against $12$ representative baselines ($13$ selectors total) spanning hyperbox rough sets (\texttt{FMMNN-FRFS}~\cite{kumar2024hybrid,aadarsh2025hyperbox}), information-theoretic filters (\texttt{mRMR}~\cite{peng2005feature}, \texttt{MI}), margin filtering (\texttt{ReliefF}~\cite{robnik2003theoretical}), kernel Lasso (\texttt{Block-HSIC}~\cite{climente2019block}), differentiable $L_0$/neural selectors (\texttt{CE+$L_0$}~\cite{louizos2018learning}, \texttt{STG}~\cite{yamada2020feature}, \texttt{LassoNet}~\cite{lemhadri2021lassonet}, \texttt{ConcreteAE}~\cite{balin2019concrete}), tree ensembles (\texttt{CatBoost}~\cite{prokhorenkova2018catboost}, \texttt{LightGBM}~\cite{ke2017lightgbm}), and linear penalized models (\texttt{L1-LR}) across $11$ benchmarks summarized in Table~\ref{tab:descriptors}. Beyond large-$N$ (\texttt{Covertype}, \texttt{KDDCup99}) and dense sensor/speech manifolds (\texttt{HAR}, \texttt{ISOLET}), the benchmark suite isolates continuous epistatic parity (\texttt{Madelon-UCI}), HDLSS continuous manifolds (\texttt{Gisette}, \texttt{Arcene} at $D/N = 50.0$), and sparse binary corpora ($D = 5{,}000$ to $100{,}000$).
 
 \begin{table}[!t]
 \centering
@@ -372,14 +376,14 @@ We evaluate Diff-FRS-Landmark against $13$ representative baselines spanning cla
 \end{tabular}}
 \end{table}
 
-All experiments follow a five-fold stratified outer cross-validation protocol paired with three-fold inner validation strictly isolated within $\mathcal{D}_{\mathrm{train}}$. To eliminate single-classifier selection bias toward tree models, every parametric selector tunes hyperparameters on inner CV using a balanced multi-family score $\frac{1}{2}(\mathrm{Acc}_{\mathrm{LGBM}} + \mathrm{Acc}_{\mathrm{LR}})$ combining non-linear tree (\texttt{LightGBM}) and standardized linear (\texttt{LogisticRegression}) validation accuracy at target cardinality $k$ before refitting on full $\mathcal{D}_{\mathrm{train}}$. On dense inputs, Diff-FRS-Landmark searches distance metric $d \in \{d_z^{\cos}, \text{centered } D_z^2\}$ jointly with $(\lambda_0, \beta, \eta_{\mathrm{stab}})$, selecting between cosine invariance and centered Euclidean geometry automatically (\texttt{Joint}: $\lambda_{\mathrm{CE}}=0.10$; \texttt{Alone}: $\lambda_{\mathrm{CE}}=0.0$; both clamping $\beta_{\max} \le 15.0$, $r = \min(64, D)$). \texttt{ConcreteAE} matches its Gumbel-Softmax selector slots directly to the evaluation budget ($k$ slots rather than $50$), and \texttt{Block-HSIC} evaluates exact Gaussian Gram blocks across all $D$ coordinates without blind variance pre-screening (passing only its second-stage positive Lasso solve to the top $P_{\mathrm{top}} = 2{,}000$ HSIC-marginal coordinates when $D > 15{,}000$ to fit host memory). Baseline filter and hyperbox protocols match Table~\ref{tab:complexity}: to keep combinatorial subset search tractable up to $D = 100{,}000$, \texttt{mRMR} scores univariate relevance across all $D$ columns over $N_{\mathrm{sub}} = \min(N_{\mathrm{tr}}, 4{,}000)$ samples ($\chi^2$ on sparse matrices, exact MI on dense $D \le 600$, and $8$-bin quantile MI on dense $D > 600$) before running greedy MIQ redundancy pruning over a subsampled candidate pool $P_{\mathrm{pool}} = \min(D, 1{,}500)$ up to $k_{\max} = \max(100, k)$; \texttt{ReliefF} scores all $D$ features using $n_q = 800$ queries against $N_{\mathrm{ref}} = \min(N_{\mathrm{tr}}, 2{,}000)$ reference rows with $k_{\mathrm{nn}} = 10$ prior-weighted nearest hits and misses per class; and \texttt{FMMNN-FRFS} constructs up to $H = 120$ hyperboxes using expansion parameter $\theta_{\mathrm{hb}} = 0.35$ (up to $300$ samples/class from $N_{\mathrm{ref}} = \min(N_{\mathrm{tr}}, 2{,}500)$) before running greedy hyperbox dependency selection over a subsampled coordinate pool $P_{\mathrm{pool}} = \min(D, 2{,}000)$ and $P_{\neq} \le 1{,}500$ opposite-class pairs. Notice this methodological contrast on \texttt{20News-Multi-100k}: \texttt{mRMR} and \texttt{FMMNN-FRFS} restrict greedy selection to univariate-screened subsampled pools ($P_{\mathrm{pool}} \le 2{,}000$), whereas \texttt{Diff-FRS-Landmark} jointly optimizes $z \in [0, 1]^D$ and rank-$r$ prototypes across all $D = 100{,}000$ coordinates simultaneously without univariate pre-filtering.
+All experiments run five-fold stratified outer CV paired with strictly isolated inner CV inside $\mathcal{D}_{\mathrm{train}}$ ($3$-fold on $10$ core benchmarks; $25\%$ stratified split at $D=100{,}000$). Every parametric selector tunes hyperparameters over equal $4$-candidate grids using a balanced multi-family inner score $\frac{1}{2}(\mathrm{Acc}_{\mathrm{LGBM}} + \mathrm{Acc}_{\mathrm{LR}})$ at target cardinality $k$ before refitting on full $\mathcal{D}_{\mathrm{train}}$. \textbf{Diff-FRS-Landmark} selects bounded cosine $d_z^{\cos}$ versus centered $\ell_2$ ($D_z^2$) deterministically via $\tau_{\mathrm{sp}}=0.85$ and tunes $(\lambda_{\mathrm{CE}}, \lambda_0, \beta, \eta_{\mathrm{stab}})$ with $\lambda_{\mathrm{CE}} \in \{0.0, 0.10\}$, $\eta_{\mathrm{stab}} \in \{0.0, 0.5\}$, frozen QR-orthonormal $V$ ($r = \min(64, D)$), two-tier canonical deduplication ($\tau_{\mathrm{corr}}=0.80$), clamped $\beta_{\max} \le 15$, and $M_{\max}=60$ batches of size $512$ ($30{,}720$ instances/epoch) when $N_{\mathrm{tr}} > 50{,}000$. \texttt{ConcreteAE} matches its Gumbel-Softmax slot count directly to $k$. To remove unfair $D=100{,}000$ truncation handicaps, \texttt{mRMR} executes full-$D$ greedy MIQ selection (over $N_{\mathrm{sub}} = \min(N_{\mathrm{tr}}, 4{,}000)$ samples using $\chi^2$ on sparse corpora, exact MI on dense $D \le 600$, and $8$-bin quantile MI on dense $D > 600$) with zero $P_{\mathrm{pool}}$ cap, and \texttt{FMMNN-FRFS} constructs $H = 120$ hyperboxes ($\theta_{\mathrm{hb}} = 0.35$, $P_{\neq} = 1{,}500$ for $D \le 15{,}000$ and $600$ above) before chunked full-$D$ greedy selection without coordinate pre-truncation. \texttt{Block-HSIC} evaluates exact unscreened Gram blocks across all $D$ features up to $D = 15{,}000$ (passing top-$2{,}000$ HSIC-marginal columns only to the Lasso solver at $D=100{,}000$), and \texttt{ReliefF} uses $n_q = 800$ queries over $N_{\mathrm{ref}} = \min(N_{\mathrm{tr}}, 2{,}000)$ references ($k_{\mathrm{nn}} = 10$).
 
-To verify correspondence with Theorem~\ref{thm:rademacher}'s deterministic gate set, we record both the natural active gate count $|S_{\mathrm{det}}| = |\{j : z_{\mathrm{det},j} > 0.5\}|$, overlap fraction $|S_{k} \cap S_{\mathrm{det}}| / k$, and downstream accuracy on un-truncated thresholded subsets $S_{\mathrm{det}}$ alongside matched-cardinality paths $k=20$ and $k \in \{5, 10, 20, 50, 100\}$. Every evaluated subset is scored consistently across four tuned downstream evaluators fitted via three-fold inner CV: tuned \texttt{LightGBM}, tuned Random Forest (\texttt{RF}), tuned Linear SVM (\texttt{LSVM}), and tuned Logistic Regression (\texttt{LR}), paired with Nogueira's unbiased stability estimator $\hat{\Phi}$~\cite{nogueira2018stability}, held-out Pearson redundancy $\bar{\rho}$, and held-out \L{}ukasiewicz dependency preservation $\hat{\gamma}_{S^*}(D)$. Finally, we conduct a $15\%$ symmetric label-noise stress test on \texttt{Madelon-UCI} and \texttt{Gisette} measuring true held-out signal recovery under corrupted training labels.
+Evaluations record natural thresholded counts $|S_{\mathrm{det}}| = |\{j : z_{\mathrm{det},j} > 0.5\}|$, overlap $|S_{k} \cap S_{\mathrm{det}}| / k$, and downstream accuracy on un-truncated $S_{\mathrm{det}}$ alongside matched paths $k=20$ and $k \in \{5, 10, 20, 50, 100\}$. Selected subsets are scored across four inner-CV-tuned classifiers (\texttt{LightGBM}, \texttt{RF}, \texttt{LSVM}, \texttt{LR}; reusing $k=20$ hyperparameters along sparsity paths), Nogueira stability $\hat{\Phi}$~\cite{nogueira2018stability}, held-out Pearson redundancy $\bar{\rho}$, and held-out \L{}ukasiewicz dependency $\hat{\gamma}_{S^*}(D)$. Finally, we run a $24$-condition epistatic/HDLSS stress test across $6$ benchmarks (\texttt{Madelon-UCI}, \texttt{Arcene}, \texttt{Epi-3Way-XOR}, \texttt{Epi-PairSum}, \texttt{Epi-CosXOR}, and \texttt{Epi-Ring-6D}) under $\eta \in \{0\%, 10\%, 20\%, 30\%\}$ asymmetric instance-dependent label flips ($1.35:0.65$ class asymmetry weighted by $\exp(-0.5\|z_i\|_2 / \mathrm{med})$) paired with Gaussian feature corruption ($\sigma_{\mathrm{corr},j} = \eta \sigma_j$) evaluated against clean held-out test folds.
 
 \subsection{Multi-Regime Comparative Evaluation Across Ten Benchmarks}
-Tables~\ref{tab:main_agg} and~\ref{tab:per_ds_matrix} summarize five-fold nested CV accuracy, cross-fold stability, redundancy, and held-out dependency across all $10$ core benchmarks and $14$ selectors at $k=20$. Under balanced multi-family inner-CV tuning, gradient-boosted trees (\texttt{LightGBM} $81.63\%$, \texttt{CatBoost} $80.09\%$) retain the highest multi-domain accuracy aggregate, followed directly by \texttt{Diff-FRS-Joint} at $78.14\%$ \texttt{LightGBM} ($78.14\%$ \texttt{RF}, $72.72\%$ \texttt{LSVM}, $73.12\%$ \texttt{LR}, $\hat{\Phi}=0.594\pm 0.052$) and standalone \texttt{Diff-FRS-Alone} ($\lambda_{\mathrm{CE}}=0$) at $77.91\%$ \texttt{LightGBM} ($78.00\%$ \texttt{RF}, $\hat{\Phi}=0.584\pm 0.051$). Both Diff-FRS configurations surpass linear \texttt{L1-LR} ($77.58\%$), \texttt{mRMR} ($76.64\%$), \texttt{ConcreteAE} ($76.32\%$), \texttt{MI} ($74.67\%$), Hard-Concrete \texttt{CE+$L_0$} ($74.66\%$, $\hat{\Phi}=0.253$), unscreened \texttt{Block-HSIC} ($73.66\%$), \texttt{ReliefF} ($72.05\%$), \texttt{STG} ($67.29\%$), \texttt{LassoNet} ($66.27\%$), and hyperbox \texttt{FMMNN-FRFS} ($65.08\%$).
+Tables~\ref{tab:main_agg} and~\ref{tab:per_ds_matrix} report five-fold nested CV results at $k=20$ across $10$ core benchmarks and $13$ selectors. Trees retain the top multi-domain accuracy average (\texttt{LightGBM} $81.06\%$, \texttt{CatBoost} $80.26\%$), followed by \texttt{mRMR} ($79.73\%$) and \textbf{Diff-FRS-Landmark} at $79.27\%$ \texttt{LightGBM} ($79.57\%$ \texttt{RF}, $74.30\%$ \texttt{LSVM}, $74.66\%$ \texttt{LR}, $\hat{\Phi}=0.493\pm 0.057$). The unified selector beats \texttt{L1-LR} ($78.00\%$), \texttt{ConcreteAE} ($76.45\%$), \texttt{MI} ($74.67\%$), \texttt{Block-HSIC} ($74.46\%$), \texttt{ReliefF} ($73.48\%$), Hard-Concrete \texttt{CE+$L_0$} ($72.91\%$, $\hat{\Phi}=0.291$), hyperbox \texttt{FMMNN-FRFS} ($70.32\%$), \texttt{STG} ($67.20\%$), and \texttt{LassoNet} ($66.30\%$). Two-tier canonical deduplication lowers Diff-FRS-Landmark redundancy to $\bar{\rho}=0.212$---below \texttt{LightGBM} ($0.219$), \texttt{CatBoost} ($0.233$), \texttt{FMMNN-FRFS} ($0.329$), and \texttt{Block-HSIC} ($0.378$).
 
-Domain specialization across Table~\ref{tab:per_ds_matrix} highlights three key empirical properties. First, on continuous non-linear XOR parity (\texttt{Madelon-UCI}), inner CV selects centered Euclidean $\ell_2$ on $10/10$ outer folds across both variants: \texttt{Diff-FRS-Alone} leads all $14$ selectors at $86.55\% \pm 2.87\%$ \texttt{LightGBM} ($87.95\%$ \texttt{RF}, $\hat{\Phi}=1.000$), outperforming \texttt{CE+$L_0$} ($83.65\%$), \texttt{Block-HSIC} ($71.45\%$), \texttt{ConcreteAE} ($71.30\%$), \texttt{L1-LR} ($63.00\%$), \texttt{mRMR} ($57.35\%$), and hyperbox \texttt{FMMNN-FRFS} ($54.55\%$, which collapses under axis-aligned hyperbox cuts). Second, on high-dimensional \texttt{Gisette} ($D=5{,}000$) and HDLSS \texttt{Arcene} ($D=10{,}000, N=200$), while \texttt{LightGBM} achieves the highest overall accuracy ($95.14\%$ and $79.00\%$), Diff-FRS variants substantially outperform prior $L_0$ neural and hyperbox rough-set baselines (\texttt{CE+$L_0$}: $93.31\%$ vs.\ $90.44\%$ on \texttt{Gisette}, $72.50\%$ vs.\ $57.50\%$ on \texttt{Arcene}; \texttt{FMMNN-FRFS}: $91.16\%$, $62.50\%$) and unscreened \texttt{Block-HSIC} ($92.06\%$, $67.50\%$), while inner-CV metric selection chooses centered $\ell_2$ on $5/5$ folds of $26$-class \texttt{ISOLET} under \texttt{Diff-FRS-Alone}, restoring five-fold accuracy by $+23.58$ points over fixed cosine ($76.47\%$ vs.\ $52.89\%$). Third, reconciling Hard-Concrete gate thresholding confirms tight alignment with Theorem~\ref{thm:rademacher}: on $8$ of $10$ benchmarks, $86\%$--$100\%$ of the top-$20$ evaluated coordinates satisfy $z_{\mathrm{det},j} > 0.5$ ($1.00$ overlap with exact $|S_{\mathrm{det}}| = 20.0$ on \texttt{Madelon-UCI} Joint), and evaluating un-truncated $S_{\mathrm{det}}$ directly achieves $83.13\%$ (\texttt{Joint}) and $79.27\%$ (\texttt{Alone}) mean \texttt{LightGBM} accuracy. Regarding the held-out dependency column in Table~\ref{tab:main_agg}, note that Diff-FRS-Landmark optimizes the two-sided fuzzy-rough boundary margin $\frac{1}{2}(1 + \mu_{\mathrm{in}} - \mu_{\mathrm{out}})$ over class prototypes---simultaneously rewarding intra-class cohesion ($\mu_{\mathrm{in}} \uparrow$) and opposite-class separation ($\mu_{\mathrm{out}} \downarrow$)---whereas the held-out diagnostic $\hat{\gamma}_{S^*} = \frac{1}{|U_{\mathrm{te}}|}\sum_i (1 - \mu_{\mathrm{out}}(x_i))$ measures only the one-sided unnormalized lower approximation over raw standardized Euclidean RBF distances. Consequently, selectors that disperse samples globally without preserving cohesive class clusters (such as \texttt{L1-LR} at $0.355$ or \texttt{CE+$L_0$} at $0.334$) yield higher one-sided $\hat{\gamma}_{S^*}$ despite weaker two-sided margin structure and lower stability ($\hat{\Phi}=0.253$ for \texttt{CE+$L_0$} vs.\ $0.594$ for \texttt{Diff-FRS-Joint}), while Graph-Laplacian coupling intentionally trades higher pairwise correlation ($\bar{\rho}=0.310$--$0.336$ vs.\ $0.142$) for cross-fold stability. Figure~\ref{fig:curves} traces cardinality sweeps $k \in \{5, 10, 20, 50, 100\}$ across \texttt{HAR}, \texttt{Gisette} ($88.39\%$ \texttt{Alone} vs.\ $67.63\%$ \texttt{CE+$L_0$} at $k=5$), \texttt{Madelon-UCI}, and \texttt{20News-Pol} ($70.41\%$ \texttt{Joint} at $k=20$).
+Across individual manifolds (Table~\ref{tab:per_ds_matrix}), \textbf{Diff-FRS-Landmark} wins two flagship continuous/HDLSS regimes outright: on epistatic \texttt{Madelon-UCI} it reaches $87.05\% \pm 2.17\%$ \texttt{LightGBM} ($88.25\%$ \texttt{RF}, $\hat{\Phi}=0.979$), outperforming \texttt{LightGBM} ($86.00\%$), \texttt{ReliefF} ($85.85\%$), \texttt{CE+$L_0$} ($84.95\%$), \texttt{FMMNN-FRFS} ($83.30\%$), \texttt{mRMR} ($79.20\%$), and \texttt{L1-LR} ($63.00\%$); on HDLSS \texttt{Arcene} ($D/N=50.0$) it leads all selectors at $78.00\% \pm 5.42\%$ \texttt{LightGBM} ($81.00\%$ \texttt{RF}). On dense sensor data (\texttt{HAR}), it achieves $97.53\%$ \texttt{LightGBM} while halving redundancy relative to trees ($\bar{\rho}=0.197$ vs.\ $0.453$ \texttt{LightGBM}). Deterministic gate correspondence holds tightly: on $9/10$ datasets, $90\%$--$100\%$ of the top-$20$ coordinates lie inside $S_{\mathrm{det}}$ ($1.00$ on $7$ datasets, $0.98$ on \texttt{Madelon-UCI}), and evaluating un-truncated $S_{\mathrm{det}}$ averages $81.04\%$ \texttt{LightGBM} ($93.25\%$ on \texttt{ISOLET} at $|S_{\mathrm{det}}|=126.2$, $95.34\%$ on \texttt{Gisette} at $49.6$, $98.04\%$ on \texttt{HAR} at $56.8$). Held-out one-sided $\hat{\gamma}_{S^*}$ ($0.280$) trails unclustered linear/MI filters (\texttt{L1-LR} $0.346$) because Diff-FRS optimizes the two-sided boundary margin $\frac{1}{2}(1 + \mu_{\mathrm{in}} - \mu_{\mathrm{out}})$ rather than maximizing sample separation without intra-class prototype cohesion. Figure~\ref{fig:curves} confirms competitive paths down to $k=5$--$10$, leading \texttt{Madelon-UCI} at $k \in \{10, 20\}$.
 
 % === TABLE III: AGGREGATE 10-BENCHMARK SUMMARY ===
 \begin{table*}[!t]
@@ -387,27 +391,26 @@ Domain specialization across Table~\ref{tab:per_ds_matrix} highlights three key 
 \caption{Aggregate Five-Fold Nested CV Performance Across All $10$ Benchmarks at Matched Sparsity ($k = 20$)}
 \label{tab:main_agg}
 \scriptsize
-\renewcommand{\arraystretch}{0.88}
+\renewcommand{\arraystretch}{0.92}
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lrrrrrrrrrr@{}}
 \toprule
 \textbf{Selector} & \textbf{LGBM (\%)} & \textbf{RF (\%)} & \textbf{LSVM (\%)} & \textbf{LR (\%)} & \textbf{Nogueira $\hat{\Phi}$} & \textbf{Redund. $\bar{\rho}$ ($\downarrow$)} & \textbf{Dep. $\hat{\gamma}_{S^*}$ ($\uparrow$)} & \textbf{Rank$_{\mathrm{Acc}}$} & \textbf{Rank$_{\Phi}$} & \textbf{Med. Time (s)} \\
 \midrule
-\textbf{Diff-FRS-Joint} & 78.14 & 78.14 & 72.72 & 73.12 & 0.594$\pm$0.052 & 0.310 & 0.256 & 6.60 & 7.05 & 3.49 \\
-\textbf{Diff-FRS-Alone} & 77.91 & 78.00 & 72.05 & 72.65 & 0.584$\pm$0.051 & 0.336 & 0.237 & 7.50 & 7.05 & 2.58 \\
-CE+L0 & 74.66 & 74.59 & 69.92 & 70.39 & 0.253$\pm$0.051 & 0.142 & 0.334 & 8.45 & 12.00 & 1.61 \\
-STG & 67.29 & 67.26 & 64.35 & 64.94 & 0.134$\pm$0.040 & 0.120 & 0.319 & 10.80 & 13.55 & 1.53 \\
-LassoNet & 66.27 & 65.97 & 63.26 & 63.60 & 0.342$\pm$0.059 & 0.126 & 0.272 & 10.95 & 10.60 & 1.99 \\
-ConcreteAE & 76.32 & 75.99 & 73.49 & 73.90 & 0.332$\pm$0.039 & 0.148 & 0.333 & 7.10 & 10.10 & 1.24 \\
-Block-HSIC & 73.66 & 73.48 & 69.36 & 69.81 & 0.628$\pm$0.038 & 0.382 & 0.253 & 8.00 & 5.35 & 0.93 \\
-FMMNN-FRFS & 65.08 & 65.72 & 63.74 & 64.09 & 0.451$\pm$0.070 & 0.310 & 0.192 & 12.30 & 8.30 & 0.64 \\
-mRMR & 76.64 & 76.62 & 73.51 & 74.10 & 0.546$\pm$0.052 & 0.131 & 0.328 & 6.60 & 7.60 & 0.31 \\
-ReliefF & 72.05 & 71.85 & 65.52 & 65.55 & 0.748$\pm$0.050 & 0.383 & 0.217 & 8.20 & 4.20 & 1.19 \\
-CatBoost & 80.09 & 80.39 & 74.45 & 74.84 & 0.610$\pm$0.043 & 0.238 & 0.308 & 3.40 & 5.90 & 3.79 \\
-LightGBM & \textbf{81.63} & \textbf{81.49} & \textbf{75.80} & \textbf{76.56} & \textbf{0.750}$\pm$0.044 & 0.221 & 0.311 & 1.90 & 3.30 & 1.32 \\
-L1-LR & 77.58 & 77.64 & 74.50 & 74.58 & 0.593$\pm$0.052 & 0.178 & 0.355 & 5.25 & 6.15 & 0.07 \\
-MI & 74.67 & 74.59 & 70.64 & 71.46 & 0.740$\pm$0.021 & 0.363 & 0.264 & 7.95 & 3.85 & 2.76 \\
+\textbf{Diff-FRS-Landmark} & 79.27 & 79.57 & 74.30 & 74.66 & 0.493$\pm$0.057 & 0.212 & 0.280 & 5.60 & 8.30 & 2.32 \\
+CE+L0 & 72.91 & 73.40 & 67.74 & 68.07 & 0.291$\pm$0.068 & 0.149 & 0.325 & 7.65 & 10.00 & 1.54 \\
+STG & 67.20 & 67.20 & 64.36 & 64.98 & 0.136$\pm$0.039 & 0.121 & 0.320 & 10.80 & 12.65 & 1.63 \\
+LassoNet & 66.30 & 66.00 & 63.18 & 63.52 & 0.329$\pm$0.064 & 0.127 & 0.272 & 10.80 & 9.90 & 2.05 \\
+ConcreteAE & 76.45 & 76.43 & 73.45 & 73.91 & 0.311$\pm$0.055 & 0.149 & 0.327 & 6.60 & 9.80 & 1.38 \\
+Block-HSIC & 74.46 & 74.27 & 70.10 & 70.54 & 0.630$\pm$0.040 & 0.378 & 0.254 & 7.80 & 4.90 & 1.02 \\
+FMMNN-FRFS & 70.32 & 70.16 & 65.48 & 66.09 & 0.513$\pm$0.076 & 0.329 & 0.181 & 9.80 & 6.95 & 1.48 \\
+mRMR & 79.73 & 78.88 & 74.86 & 75.35 & 0.621$\pm$0.050 & 0.162 & 0.333 & 5.05 & 5.65 & 0.30 \\
+ReliefF & 73.48 & 73.36 & 66.78 & 66.88 & 0.712$\pm$0.036 & 0.371 & 0.217 & 7.40 & 3.95 & 1.04 \\
+CatBoost & 80.26 & 80.18 & 75.11 & 75.59 & 0.630$\pm$0.030 & 0.233 & 0.307 & 4.40 & 5.50 & 5.82 \\
+LightGBM & \textbf{81.06} & \textbf{81.16} & \textbf{75.75} & \textbf{76.13} & 0.710$\pm$0.054 & 0.219 & 0.315 & 2.40 & 4.35 & 1.22 \\
+L1-LR & 78.00 & 78.13 & 74.69 & 74.93 & 0.612$\pm$0.051 & 0.188 & 0.346 & 5.10 & 5.40 & 0.06 \\
+MI & 74.67 & 74.59 & 70.64 & 71.46 & \textbf{0.740}$\pm$0.021 & 0.363 & 0.264 & 7.60 & 3.65 & 2.93 \\
 \bottomrule
 \end{tabular}}
 \end{table*}
@@ -418,26 +421,25 @@ MI & 74.67 & 74.59 & 70.64 & 71.46 & 0.740$\pm$0.021 & 0.363 & 0.264 & 7.95 & 3.
 \caption{Per-Dataset Tuned LightGBM Accuracy (\% $\pm$ std) Across Five Nested CV Folds ($k = 20$)}
 \label{tab:per_ds_matrix}
 \scriptsize
-\renewcommand{\arraystretch}{0.94}
-\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.0pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lrrrrrrrrrr@{}}
 \toprule
 \textbf{Selector} & \textbf{CovType} & \textbf{KDD99} & \textbf{HAR} & \textbf{ISOLET} & \textbf{Gisette} & \textbf{Madelon} & \textbf{Arcene} & \textbf{20N-Sci} & \textbf{20N-Cmp} & \textbf{20N-Pol} \\
 \midrule
-\textbf{Diff-FRS-Joint} & 81.81$\pm$1.03 & 99.94$\pm$0.02 & 96.74$\pm$0.64 & 71.51$\pm$3.48 & 92.71$\pm$1.31 & 86.00$\pm$2.07 & 72.00$\pm$6.47 & 58.74$\pm$2.30 & 51.50$\pm$2.30 & 70.41$\pm$2.15 \\
-\textbf{Diff-FRS-Alone} & 80.00$\pm$2.98 & 99.90$\pm$0.03 & 96.64$\pm$0.83 & 76.47$\pm$2.33 & 93.31$\pm$1.07 & \textbf{86.55}$\pm$2.87 & 72.50$\pm$5.86 & 57.06$\pm$0.81 & 47.75$\pm$2.30 & 68.95$\pm$2.63 \\
-CE+L0 & 81.95$\pm$2.87 & 99.95$\pm$0.03 & 97.43$\pm$0.95 & 81.78$\pm$2.39 & 90.44$\pm$2.01 & 83.65$\pm$3.76 & 57.50$\pm$4.68 & 54.82$\pm$1.28 & 42.34$\pm$1.61 & 56.76$\pm$6.27 \\
-STG & 80.89$\pm$3.21 & 99.96$\pm$0.01 & 96.51$\pm$0.77 & 77.08$\pm$3.51 & 80.63$\pm$7.22 & 65.35$\pm$9.90 & 50.50$\pm$7.16 & 38.05$\pm$4.56 & 35.05$\pm$6.30 & 48.89$\pm$3.97 \\
-LassoNet & 82.71$\pm$0.28 & 99.93$\pm$0.03 & 96.82$\pm$0.40 & 68.74$\pm$5.20 & 79.56$\pm$4.49 & 59.70$\pm$5.03 & 57.50$\pm$12.87 & 33.34$\pm$7.68 & 38.28$\pm$2.72 & 46.10$\pm$5.67 \\
-ConcreteAE & 79.06$\pm$2.85 & 99.94$\pm$0.02 & \textbf{98.30}$\pm$0.32 & \textbf{87.67}$\pm$1.45 & 94.66$\pm$0.65 & 71.30$\pm$5.54 & 60.50$\pm$9.59 & 58.24$\pm$3.15 & 49.12$\pm$1.73 & 64.44$\pm$1.75 \\
-Block-HSIC & 83.11$\pm$0.11 & \textbf{99.97}$\pm$0.01 & 83.95$\pm$9.14 & 66.90$\pm$1.52 & 92.06$\pm$0.68 & 71.45$\pm$6.13 & 67.50$\pm$6.37 & 58.91$\pm$1.91 & 46.36$\pm$2.29 & 66.41$\pm$3.46 \\
-FMMNN-FRFS & 66.07$\pm$4.87 & 99.82$\pm$0.11 & 93.92$\pm$0.40 & 64.79$\pm$2.88 & 91.16$\pm$1.60 & 54.55$\pm$4.66 & 62.50$\pm$5.86 & 40.46$\pm$5.80 & 27.83$\pm$2.82 & 49.65$\pm$2.90 \\
-mRMR & 80.46$\pm$1.07 & \textbf{99.97}$\pm$0.01 & 93.92$\pm$0.99 & 83.43$\pm$1.31 & 93.03$\pm$0.68 & 57.35$\pm$3.88 & 74.00$\pm$12.20 & 64.22$\pm$1.73 & 51.50$\pm$2.86 & 68.51$\pm$0.79 \\
-ReliefF & 80.98$\pm$0.72 & \textbf{99.96}$\pm$0.02 & 94.85$\pm$0.57 & 63.51$\pm$2.33 & 94.87$\pm$0.48 & 86.30$\pm$2.68 & 75.00$\pm$10.16 & 43.87$\pm$2.35 & 37.91$\pm$4.68 & 43.24$\pm$4.69 \\
-CatBoost & 83.13$\pm$0.26 & \textbf{99.97}$\pm$0.01 & 97.45$\pm$0.27 & 80.13$\pm$1.53 & 94.94$\pm$0.49 & 84.55$\pm$1.64 & 74.50$\pm$11.10 & 64.01$\pm$0.95 & 51.64$\pm$1.13 & 70.60$\pm$2.32 \\
-LightGBM & \textbf{83.21}$\pm$0.14 & \textbf{99.97}$\pm$0.00 & 97.60$\pm$0.40 & 84.51$\pm$1.40 & \textbf{95.14}$\pm$0.76 & 85.95$\pm$2.60 & \textbf{79.00}$\pm$7.62 & \textbf{66.24}$\pm$1.49 & 53.65$\pm$2.23 & \textbf{70.98}$\pm$1.56 \\
-L1-LR & 82.97$\pm$0.25 & 99.95$\pm$0.02 & 97.70$\pm$0.34 & 80.60$\pm$3.26 & 93.33$\pm$1.48 & 63.00$\pm$12.15 & 70.00$\pm$6.61 & 65.36$\pm$2.01 & 53.20$\pm$2.60 & 69.71$\pm$1.64 \\
+\textbf{Diff-FRS-Landmark} & 73.16$\pm$4.08 & 99.94$\pm$0.03 & 97.53$\pm$0.33 & 82.31$\pm$2.90 & 93.94$\pm$0.43 & \textbf{87.05}$\pm$2.17 & \textbf{78.00}$\pm$5.42 & 62.11$\pm$3.74 & 50.37$\pm$0.99 & 68.25$\pm$3.29 \\
+CE+L0 & 82.53$\pm$2.37 & 99.94$\pm$0.02 & 97.63$\pm$0.60 & 79.88$\pm$4.04 & 93.41$\pm$1.23 & 84.95$\pm$2.29 & 59.00$\pm$6.27 & 43.91$\pm$5.36 & 38.35$\pm$2.40 & 49.52$\pm$2.07 \\
+STG & 80.83$\pm$3.15 & 99.95$\pm$0.01 & 96.51$\pm$0.77 & 77.08$\pm$3.51 & 80.63$\pm$7.22 & 65.35$\pm$9.90 & 49.50$\pm$6.22 & 38.05$\pm$4.56 & 35.22$\pm$6.02 & 48.89$\pm$3.97 \\
+LassoNet & 82.55$\pm$0.45 & 99.93$\pm$0.03 & 96.69$\pm$0.18 & 68.74$\pm$5.20 & 79.56$\pm$4.49 & 60.45$\pm$4.42 & 57.50$\pm$12.87 & 33.21$\pm$7.41 & 38.28$\pm$2.72 & 46.10$\pm$5.67 \\
+ConcreteAE & 80.16$\pm$3.14 & 99.94$\pm$0.01 & \textbf{97.95}$\pm$0.60 & \textbf{87.33}$\pm$1.72 & \textbf{95.03}$\pm$0.79 & 72.60$\pm$4.79 & 60.50$\pm$4.47 & 57.94$\pm$2.71 & 50.17$\pm$2.08 & 62.92$\pm$2.89 \\
+Block-HSIC & \textbf{83.11}$\pm$0.11 & \textbf{99.97}$\pm$0.01 & 91.92$\pm$2.87 & 66.90$\pm$1.52 & 92.06$\pm$0.68 & 71.45$\pm$6.13 & 67.50$\pm$6.37 & 58.91$\pm$1.91 & 46.36$\pm$2.29 & 66.41$\pm$3.46 \\
+FMMNN-FRFS & 70.07$\pm$3.91 & 99.95$\pm$0.02 & 94.75$\pm$0.43 & 64.55$\pm$1.91 & 92.46$\pm$1.33 & 83.30$\pm$3.33 & 70.50$\pm$9.25 & 40.16$\pm$1.60 & 28.81$\pm$0.89 & 58.60$\pm$1.75 \\
+mRMR & 81.47$\pm$1.31 & \textbf{99.97}$\pm$0.01 & 96.60$\pm$0.34 & 84.33$\pm$1.52 & 92.77$\pm$1.26 & 79.20$\pm$2.74 & 74.00$\pm$6.75 & 65.23$\pm$1.16 & 53.95$\pm$2.20 & 69.78$\pm$2.71 \\
+ReliefF & 81.91$\pm$0.19 & \textbf{99.97}$\pm$0.01 & 94.96$\pm$0.63 & 63.99$\pm$0.90 & 94.67$\pm$0.57 & 85.85$\pm$2.11 & 76.00$\pm$8.40 & 42.82$\pm$4.02 & 41.14$\pm$2.70 & 53.46$\pm$4.14 \\
+CatBoost & 82.53$\pm$1.56 & \textbf{99.97}$\pm$0.01 & 97.20$\pm$0.57 & 82.29$\pm$2.53 & 95.00$\pm$0.46 & 84.95$\pm$1.96 & 74.00$\pm$9.94 & 63.84$\pm$1.62 & 52.11$\pm$2.28 & 70.67$\pm$2.05 \\
+LightGBM & 82.41$\pm$1.59 & \textbf{99.97}$\pm$0.01 & 97.81$\pm$0.35 & 84.64$\pm$1.61 & \textbf{95.04}$\pm$0.78 & 86.00$\pm$2.54 & 75.00$\pm$9.68 & \textbf{65.91}$\pm$1.47 & 53.00$\pm$2.29 & \textbf{70.79}$\pm$1.72 \\
+L1-LR & 82.74$\pm$0.19 & 99.95$\pm$0.02 & 97.62$\pm$0.36 & 80.66$\pm$3.36 & 93.29$\pm$1.34 & 63.00$\pm$12.15 & 74.50$\pm$8.91 & 65.36$\pm$2.01 & 53.20$\pm$2.60 & 69.71$\pm$1.64 \\
 MI & 82.70$\pm$0.23 & \textbf{99.97}$\pm$0.01 & 93.67$\pm$0.72 & 62.61$\pm$0.96 & 91.91$\pm$0.68 & 67.25$\pm$5.35 & 70.00$\pm$5.30 & 57.48$\pm$0.89 & \textbf{54.16}$\pm$1.81 & 66.92$\pm$2.51 \\
 \bottomrule
 \end{tabular}}
@@ -450,12 +452,12 @@ MI & 82.70$\pm$0.23 & \textbf{99.97}$\pm$0.01 & 93.67$\pm$0.72 & 62.61$\pm$0.96 
 \label{fig:curves}
 \end{figure*}
 
-\subsection{Large-$N$ and Ultra-High-$D$ Scaling, Memory Profiling, and Label-Noise Robustness}
-Table~\ref{tab:d100k} evaluates all $14$ selectors at $D = 100{,}000$ (\texttt{20News-Multi-100k}, $k=100$) with isolated subprocess OS Peak RSS measurement. Removing dynamic ambient buffers and inverse-prior scaling lowers total Host RSS for Diff-FRS by nearly $190\text{ MB}$ to $711.5\text{ MB}$--$711.8\text{ MB}$ (well below unscreened \texttt{Block-HSIC} at $1{,}169.9\text{ MB}$ and \texttt{ConcreteAE} at $863.0\text{ MB}$), while standalone \texttt{Diff-FRS-Alone} reaches $72.24\%$ \texttt{LR} ($71.45\%$ \texttt{LSVM}, $\hat{\Phi}=0.627$) in $11.46 \pm 0.09\text{ s}$---outperforming \texttt{CE+$L_0$} ($64.56\%$), \texttt{STG} ($57.24\%$), \texttt{LassoNet} ($63.15\%$), \texttt{ReliefF} ($44.53\%$), \texttt{FMMNN-FRFS} ($32.88\%$), and unscreened \texttt{Block-HSIC} ($67.87\%$) while matching \texttt{CatBoost} ($71.98\%$ in $12.99\text{ s}$ / $715.1\text{ MB}$ RSS); \texttt{mRMR} and \texttt{MI} remain the fastest linear text filters ($0.03\text{ s}$--$0.08\text{ s}$).
+\subsection{Large-$N$ and Ultra-High-$D$ Scaling, Failure Diagnostics, and Noise Robustness}
+Table~\ref{tab:d100k} evaluates all $13$ selectors at $D = 100{,}000$ (\texttt{20News-Multi-100k}, $k=100$). Without univariate candidate truncation, \textbf{Diff-FRS-Landmark} attains $71.49\%$ \texttt{LSVM} ($71.00\%$ \texttt{LR}, $70.87\%$ \texttt{LGBM}, $71.23\%$ \texttt{RF}, $\hat{\Phi}=0.696$) in $6.70 \pm 0.11\text{ s}$ at $828.6\text{ MB}$ total Host RSS ($345\text{ MB}$ below \texttt{Block-HSIC} at $1{,}174.0\text{ MB}$ and $350\text{ MB}$ below \texttt{CatBoost} at $1{,}178.4\text{ MB}$), outperforming \texttt{CE+$L_0$} ($65.49\%$), \texttt{LassoNet} ($63.15\%$), \texttt{STG} ($59.53\%$), \texttt{ReliefF} ($46.82\%$), and full-$D$ hyperbox \texttt{FMMNN-FRFS} ($37.20\%$) while matching \texttt{L1-LR} ($71.84\%$) and \texttt{CatBoost} ($71.45\%$); \texttt{mRMR} ($73.30\%$, $0.27\text{ s}$) and \texttt{MI} ($72.95\%$, $0.02\text{ s}$) lead sparse bag-of-words text filtering.
 
-Table~\ref{tab:largen_prof} reports isolated subprocess runtime and Peak RSS on massive-sample \texttt{Covertype} ($N=581{,}012$) and \texttt{KDDCup99} ($N=494{,}021$), alongside five-fold Balanced Accuracy and Macro-F1 on \texttt{Covertype}. Diff-FRS executes in $3.15\text{ s}$--$4.59\text{ s}$ at $655\text{ MB}$--$784\text{ MB}$ total Host RSS ($189.6\text{ MB}$--$258.8\text{ MB}$ traced heap), and removing the failed inverse-prior term lifts \texttt{Diff-FRS-Joint} \texttt{Covertype} Balanced Accuracy to $74.80\%$ ($77.40\%$ Macro-F1), closely tracking \texttt{CatBoost} ($77.12\%$) and \texttt{L1-LR} ($77.14\%$) while doubling hyperbox \texttt{FMMNN-FRFS} ($36.86\%$).
+Table~\ref{tab:largen_prof} reports isolated subprocess profiling on \texttt{Covertype} ($N=581{,}012$) and \texttt{KDDCup99} ($N=494{,}021$) alongside \texttt{Covertype} class-balanced metrics, clarifying two honest failure modes. First, while \textbf{Diff-FRS-Landmark} matches top methods on \texttt{KDDCup99} ($99.94\%$ in $3.16\text{ s}$, $662.7\text{ MB}$ RSS), it drops to $73.16\%$ \texttt{LGBM} and $52.01\%$ Balanced Accuracy on \texttt{Covertype} ($4.58\text{ s}$, $786.1\text{ MB}$ RSS) versus $76.83\%$--$77.10\%$ for full-sample baselines: capping epochs at $M_{\max}=60$ ($30{,}720$ instances/epoch, $6.6\%$ of $\mathcal{D}_{\mathrm{train}}$) combined with $78.0\%$ sparse binary soil/wilderness indicators causes cosine sub-epoch batches to under-cover rare classes. Second, on $26$-class \texttt{ISOLET}, centered $\ell_2$ yields $82.31\%$ \texttt{LGBM} ($80.13\%$ \texttt{LR}) at $k=20$, yet strict top-$20$ stability is $\hat{\Phi}=0.106$ because collinear spectral formant channels swap across folds inside the active $126.2$-feature band (which scores $93.25\%$ \texttt{LGBM}).
 
-Table~\ref{tab:label_noise} directly tests our core robustness claim under $15\%$ symmetric training label corruption on \texttt{Madelon-UCI} and \texttt{Gisette} evaluated against clean held-out test folds. On noisy \texttt{Madelon-UCI}, standalone \texttt{Diff-FRS-Alone} attains $80.30\% \pm 2.56\%$ \texttt{LightGBM} and $85.20\% \pm 2.06\%$ \texttt{RF} with perfect $\hat{\Phi} = 1.000$, substantially outperforming \texttt{LightGBM} ($73.45\% / 78.05\%$, $\hat{\Phi}=0.443$), \texttt{ReliefF} ($74.15\% / 77.00\%$), \texttt{CE+$L_0$} ($71.50\%$, $\hat{\Phi}=0.198$), \texttt{L1-LR} ($62.65\%$), \texttt{Block-HSIC} ($58.55\%$), \texttt{FMMNN-FRFS} ($54.10\%$), and \texttt{mRMR} ($53.55\%$). On noisy \texttt{Gisette}, \texttt{Diff-FRS-Joint} sustains $91.33\%$ \texttt{LGBM} ($\hat{\Phi}=0.593$) vs.\ $83.80\%$ ($\hat{\Phi}=0.011$) for \texttt{CE+$L_0$} and $87.94\%$ ($\hat{\Phi}=0.106$) for \texttt{L1-LR}.
+Table~\ref{tab:label_noise} tests the paper's core hypothesis across $24$ conditions ($6$ epistatic and HDLSS datasets $\times$ $4$ asymmetric label + feature noise levels $\eta \in \{0\%, 10\%, 20\%, 30\%\}$). Across all $24$ conditions on tuned \texttt{RF}, \textbf{Diff-FRS-Landmark} significantly outperforms every comparator under Holm-corrected paired Wilcoxon tests: \texttt{mRMR} ($+10.0$, $p_{\mathrm{Holm}} = 1.3\times 10^{-6}$), \texttt{L1-LR} ($+10.5$, $p_{\mathrm{Holm}} = 7.0\times 10^{-5}$), \texttt{CE+$L_0$} ($+6.8$, $p_{\mathrm{Holm}} = 1.1\times 10^{-4}$), \texttt{FMMNN-FRFS} ($+11.6$, $p_{\mathrm{Holm}} = 1.1\times 10^{-4}$), \texttt{ReliefF} ($+3.9$, $p_{\mathrm{Holm}} = 0.004$), \texttt{CatBoost} ($+2.5$, $p_{\mathrm{Holm}} = 0.007$), and \texttt{LightGBM} ($+1.7$, $p_{\mathrm{Holm}} = 0.028$). Restricting to the $18$ strictly corrupted ($\eta \ge 10\%$) regimes widens gains over tree selectors to $+2.6$ points vs.\ \texttt{LightGBM} ($p_{\mathrm{Holm}} = 0.015$) and $+3.3$ points vs.\ \texttt{CatBoost} ($p_{\mathrm{Holm}} = 0.007$), led by margins of $+12.05$ over \texttt{LightGBM} on $20\%$ \texttt{Madelon-UCI} ($78.05\%$ vs.\ $66.00\%$), $+8.35$ on $20\%$ \texttt{Epi-CosXOR} ($76.75\%$ vs.\ $68.40\%$), and $+7.90$ on $20\%$ \texttt{Epi-PairSum} ($76.00\%$ vs.\ $68.10\%$), while also delivering higher \texttt{RF} stability across all $24$ conditions ($+0.098$--$+0.270$ mean $\hat{\Phi}$ gain vs.\ non-tree baselines, $p_{\mathrm{Holm}} \le 0.051$).
 
 % === TABLE V: D=100,000 MULTI-BASELINE 5-FOLD EVALUATION ===
 \begin{table*}[!t]
@@ -470,20 +472,19 @@ Table~\ref{tab:label_noise} directly tests our core robustness claim under $15\%
 \toprule
 \textbf{Method} & \textbf{LSVM (\%)} & \textbf{LR (\%)} & \textbf{LGBM (\%)} & \textbf{RF (\%)} & \textbf{Nogueira $\hat{\Phi}$} & \textbf{Dep. $\hat{\gamma}_{S^*}$} & \textbf{Time (s)} & \textbf{GFLOPs} & \textbf{Host RSS (MB)} \\
 \midrule
-\textbf{Diff-FRS-Joint} & 68.62$\pm$2.60 & 68.62$\pm$1.86 & 67.34$\pm$2.94 & 67.92$\pm$3.50 & 0.382$\pm$0.026 & 0.354 & 14.73$\pm$0.12 & 968.42 & 711.5 \\
-\textbf{Diff-FRS-Alone} & 71.45$\pm$3.29 & 72.24$\pm$3.94 & 70.17$\pm$2.76 & 71.31$\pm$2.54 & 0.627$\pm$0.039 & 0.355 & 11.46$\pm$0.09 & 967.86 & 711.8 \\
-CE+L0 & 64.56$\pm$3.80 & 65.22$\pm$3.19 & 62.53$\pm$4.22 & 64.16$\pm$2.91 & 0.165$\pm$0.017 & 0.275 & 6.90$\pm$0.04 & 968.25 & 694.8 \\
-STG & 57.24$\pm$2.90 & 57.46$\pm$3.20 & 54.86$\pm$2.79 & 56.31$\pm$3.20 & 0.093$\pm$0.025 & 0.247 & 11.56$\pm$0.04 & 940.03 & 782.1 \\
-LassoNet & 63.15$\pm$4.02 & 62.88$\pm$3.47 & 62.53$\pm$4.17 & 62.31$\pm$3.26 & 0.254$\pm$0.061 & 0.357 & 15.31$\pm$0.76 & 940.03 & 779.4 \\
-ConcreteAE & 68.67$\pm$3.58 & 68.84$\pm$2.66 & 67.92$\pm$2.85 & 69.90$\pm$2.35 & 0.315$\pm$0.016 & 0.297 & 25.33$\pm$0.17 & 1382.84 & 863.0 \\
-Block-HSIC & 67.87$\pm$3.35 & 67.70$\pm$2.50 & 68.45$\pm$2.66 & 67.17$\pm$1.79 & 0.676$\pm$0.011 & \textbf{0.449} & 27.44$\pm$0.18 & 13.17 & 1169.9 \\
-FMMNN-FRFS & 32.88$\pm$0.34 & 32.74$\pm$0.21 & 29.21$\pm$1.74 & 32.79$\pm$0.57 & 0.093$\pm$0.024 & 0.097 & 0.99$\pm$0.02 & 0.01 & 482.6 \\
-mRMR & \textbf{72.95}$\pm$3.29 & 72.86$\pm$2.73 & 70.56$\pm$3.53 & 71.53$\pm$3.23 & 0.717$\pm$0.029 & 0.369 & 0.08$\pm$0.00 & 0.27 & 454.5 \\
-ReliefF & 44.53$\pm$6.11 & 44.48$\pm$6.37 & 43.91$\pm$6.30 & 44.26$\pm$6.64 & 0.487$\pm$0.243 & 0.093 & 12.12$\pm$0.22 & 0.03 & 452.2 \\
-CatBoost & 71.98$\pm$3.35 & 72.24$\pm$3.50 & 71.05$\pm$3.99 & 71.36$\pm$4.22 & 0.461$\pm$0.025 & 0.367 & 12.99$\pm$0.17 & 1.45 & 715.1 \\
-LightGBM & 71.45$\pm$2.86 & 72.02$\pm$2.76 & 71.23$\pm$3.05 & 71.05$\pm$3.05 & 0.567$\pm$0.015 & 0.393 & 0.61$\pm$0.04 & 3.26 & 447.9 \\
-L1-LR & 71.84$\pm$2.70 & 71.62$\pm$3.04 & 69.95$\pm$2.48 & 71.36$\pm$2.67 & 0.624$\pm$0.046 & 0.371 & 0.09$\pm$0.00 & 9.06 & 449.5 \\
-MI & \textbf{72.95}$\pm$3.21 & \textbf{72.90}$\pm$3.51 & \textbf{72.51}$\pm$3.47 & \textbf{71.71}$\pm$3.87 & \textbf{0.849}$\pm$0.019 & 0.369 & 0.03$\pm$0.00 & 0.36 & 436.7 \\
+\textbf{Diff-FRS-Landmark} & 71.49$\pm$2.51 & 71.00$\pm$2.54 & 70.87$\pm$2.75 & 71.23$\pm$2.98 & 0.696$\pm$0.008 & 0.380 & 6.70$\pm$0.11 & 967.86 & 828.6 \\
+CE+L0 & 65.49$\pm$2.95 & 65.18$\pm$2.77 & 62.75$\pm$3.36 & 64.56$\pm$2.22 & 0.220$\pm$0.010 & 0.285 & 3.03$\pm$0.03 & 968.25 & 819.2 \\
+STG & 59.53$\pm$2.78 & 59.75$\pm$2.19 & 58.03$\pm$3.14 & 58.69$\pm$2.97 & 0.113$\pm$0.014 & 0.273 & 11.71$\pm$0.04 & 940.03 & 792.6 \\
+LassoNet & 63.15$\pm$3.97 & 62.58$\pm$3.67 & 62.53$\pm$4.80 & 62.36$\pm$3.10 & 0.255$\pm$0.058 & 0.360 & 14.43$\pm$0.65 & 940.03 & 776.3 \\
+ConcreteAE & 70.52$\pm$2.66 & 70.08$\pm$2.30 & 70.08$\pm$3.34 & 70.52$\pm$2.39 & 0.411$\pm$0.068 & 0.325 & 25.94$\pm$0.37 & 1382.84 & 922.8 \\
+Block-HSIC & 67.87$\pm$3.35 & 67.70$\pm$2.50 & 68.45$\pm$2.66 & 67.17$\pm$1.79 & 0.676$\pm$0.011 & 0.449 & 28.90$\pm$1.29 & 13.17 & 1174.0 \\
+FMMNN-FRFS & 37.20$\pm$3.27 & 36.85$\pm$3.36 & 33.23$\pm$5.43 & 37.42$\pm$3.40 & 0.218$\pm$0.092 & 0.130 & 6.95$\pm$0.99 & 0.31 & 509.8 \\
+mRMR & \textbf{73.21}$\pm$3.13 & 73.30$\pm$3.12 & 71.58$\pm$4.19 & 72.11$\pm$3.50 & 0.755$\pm$0.064 & 0.381 & 0.27$\pm$0.06 & 0.02 & 448.9 \\
+ReliefF & 46.82$\pm$1.75 & 46.91$\pm$1.54 & 46.20$\pm$2.68 & 46.95$\pm$2.09 & 0.455$\pm$0.179 & 0.153 & 25.14$\pm$8.04 & 0.05 & 449.3 \\
+CatBoost & 71.45$\pm$3.24 & 71.45$\pm$3.08 & 70.52$\pm$4.23 & 71.53$\pm$2.61 & 0.490$\pm$0.029 & 0.380 & 19.09$\pm$3.37 & 2.03 & 1178.4 \\
+LightGBM & 72.06$\pm$2.56 & 71.62$\pm$2.11 & 71.71$\pm$3.44 & 71.89$\pm$3.16 & 0.571$\pm$0.010 & 0.393 & 0.56$\pm$0.03 & 2.83 & 451.2 \\
+L1-LR & 71.84$\pm$2.70 & 71.62$\pm$3.04 & 69.95$\pm$2.48 & 71.36$\pm$2.67 & 0.624$\pm$0.046 & 0.371 & 0.08$\pm$0.00 & 9.06 & 450.3 \\
+MI & 72.95$\pm$3.21 & 72.90$\pm$3.51 & 72.51$\pm$3.47 & 71.71$\pm$3.87 & 0.849$\pm$0.019 & 0.369 & 0.02$\pm$0.00 & 0.36 & 450.4 \\
 \bottomrule
 \end{tabular}}
 \end{table*}
@@ -494,27 +495,75 @@ MI & \textbf{72.95}$\pm$3.21 & \textbf{72.90}$\pm$3.51 & \textbf{72.51}$\pm$3.47
 \caption{Large-$N$ Isolated Runtime/Host Memory Profiling (\texttt{Covertype} $N=581\text{k}$, \texttt{KDDCup99} $N=494\text{k}$) and \texttt{Covertype} Balanced Accuracy / Macro-F1}
 \label{tab:largen_prof}
 \scriptsize
-\renewcommand{\arraystretch}{0.94}
-\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.0pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
 \textbf{Method} & \textbf{CovType Time (s)} & \textbf{CovType RSS (MB)} & \textbf{CovType BalAcc (\%)} & \textbf{CovType Macro-F1 (\%)} & \textbf{KDD99 Time (s)} & \textbf{KDD99 RSS (MB)} & \textbf{CovType TM (MB)} & \textbf{KDD99 TM (MB)} \\
 \midrule
-\textbf{Diff-FRS-Joint} & 4.59 & 784.3 & 74.80$\pm$2.14 & 77.40$\pm$2.06 & 4.29 & 657.4 & 258.8 & 189.6 \\
-\textbf{Diff-FRS-Alone} & 3.41 & 781.9 & 71.60$\pm$4.66 & 74.12$\pm$4.08 & 3.15 & 655.0 & 258.8 & 189.6 \\
-CE+L0 & 2.45 & 773.4 & 74.40$\pm$3.15 & 76.61$\pm$2.69 & 2.32 & 653.9 & 258.8 & 189.6 \\
-STG & 1.99 & 777.1 & 73.66$\pm$4.11 & 76.27$\pm$3.65 & 1.90 & 651.6 & 258.8 & 189.6 \\
-LassoNet & 2.02 & 777.5 & 76.99$\pm$0.72 & \textbf{79.51}$\pm$0.47 & 1.90 & 655.0 & 258.8 & 189.5 \\
-ConcreteAE & 1.68 & 667.6 & 70.57$\pm$4.72 & 73.33$\pm$4.27 & 1.67 & 586.8 & 200.3 & 134.0 \\
-Block-HSIC & 0.02 & 553.5 & 76.93$\pm$0.53 & 79.11$\pm$0.57 & 0.02 & 472.4 & 124.6 & 86.3 \\
-FMMNN-FRFS & 0.05 & 552.9 & 36.86$\pm$5.72 & 36.04$\pm$7.22 & 0.03 & 471.8 & 124.6 & 86.3 \\
-mRMR & 0.91 & 553.1 & 71.85$\pm$3.16 & 75.10$\pm$2.51 & 0.42 & 471.9 & 124.6 & 86.3 \\
-ReliefF & 0.57 & 553.4 & 70.79$\pm$1.42 & 73.91$\pm$1.50 & 0.17 & 472.6 & 124.6 & 86.3 \\
-CatBoost & 9.44 & 941.1 & 77.12$\pm$0.51 & 78.37$\pm$1.49 & 4.30 & 605.0 & 124.6 & 86.3 \\
-LightGBM & 2.76 & 637.3 & \textbf{77.40}$\pm$0.30 & 79.12$\pm$0.66 & 0.51 & 515.6 & 124.6 & 86.3 \\
-L1-LR & 2.77 & 592.9 & 77.14$\pm$0.25 & 79.45$\pm$0.47 & 0.05 & 493.6 & 124.6 & 86.3 \\
-MI & 3.55 & 583.0 & 77.10$\pm$0.70 & 79.26$\pm$1.07 & 2.33 & 494.5 & 151.1 & 104.6 \\
+\textbf{Diff-FRS-Landmark} & 4.58 & 786.1 & 52.01$\pm$8.69 & 54.45$\pm$8.92 & 3.16 & 662.7 & 258.8 & 189.6 \\
+CE+L0 & 2.40 & 781.7 & 75.24$\pm$3.41 & 77.29$\pm$3.00 & 2.27 & 658.8 & 258.8 & 189.6 \\
+STG & 2.15 & 780.9 & 73.50$\pm$3.90 & 76.06$\pm$3.39 & 1.95 & 656.4 & 258.8 & 189.6 \\
+LassoNet & 2.15 & 782.0 & 77.08$\pm$0.56 & 78.96$\pm$1.54 & 2.02 & 659.9 & 258.8 & 189.6 \\
+ConcreteAE & 2.00 & 782.5 & 72.01$\pm$5.31 & 74.26$\pm$5.02 & 1.78 & 658.0 & 258.7 & 189.6 \\
+Block-HSIC & 0.02 & 572.0 & 76.83$\pm$0.55 & 78.98$\pm$0.53 & 0.02 & 477.9 & 124.6 & 86.3 \\
+FMMNN-FRFS & 0.05 & 560.8 & 45.57$\pm$6.80 & 47.18$\pm$8.75 & 0.03 & 473.4 & 124.6 & 86.3 \\
+mRMR & 0.93 & 571.1 & 74.26$\pm$2.61 & 77.01$\pm$1.90 & 0.43 & 476.7 & 124.6 & 86.3 \\
+ReliefF & 0.48 & 564.2 & 73.02$\pm$0.78 & 76.03$\pm$0.76 & 0.15 & 477.7 & 124.6 & 86.3 \\
+CatBoost & 9.17 & 959.0 & 77.08$\pm$0.32 & 78.87$\pm$0.63 & 4.31 & 616.9 & 124.6 & 86.3 \\
+LightGBM & 2.59 & 644.9 & 76.86$\pm$0.35 & 78.80$\pm$0.45 & 0.46 & 520.4 & 124.6 & 86.3 \\
+L1-LR & 0.48 & 596.6 & 76.97$\pm$0.51 & 79.23$\pm$0.93 & 0.06 & 499.0 & 124.6 & 86.3 \\
+MI & 3.54 & 582.4 & 77.10$\pm$0.70 & 79.26$\pm$1.07 & 2.33 & 494.5 & 151.1 & 104.6 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% === TABLE VIII: 6-DATASET x 4-NOISE-LEVEL EPISTATIC ROBUSTNESS ===
+\begin{table*}[!t]
+\centering
+\caption{High-Order Epistatic \& HDLSS Signal Recovery Across Asymmetric Instance-Dependent Label + Feature Noise ($k = 20$, Five-Fold \texttt{RF} Accuracy \%)}
+\label{tab:label_noise}
+\scriptsize
+\renewcommand{\arraystretch}{0.86}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+\textbf{Dataset} & \textbf{$\eta$} & \textbf{Diff-FRS} & \textbf{CE+$L_0$} & \textbf{FMMNN} & \textbf{mRMR} & \textbf{ReliefF} & \textbf{CatB} & \textbf{LGBM} & \textbf{L1-LR} \\
+\midrule
+Madelon-UCI & 0\% & \textbf{88.35} & 87.05 & 84.85 & 78.70 & 88.15 & 86.70 & 86.80 & 64.65 \\
+ & 10\% & \textbf{86.65} & 83.10 & 83.80 & 67.05 & 84.15 & 81.75 & 82.25 & 73.25 \\
+ & 20\% & \textbf{78.05} & 67.15 & 74.10 & 57.15 & 68.15 & 64.85 & 66.00 & 61.15 \\
+ & 30\% & 58.20 & 55.30 & \textbf{60.40} & 50.35 & 51.95 & 52.25 & 52.40 & 54.00 \\
+\midrule
+Arcene & 0\% & \textbf{81.00} & 61.50 & 68.00 & 70.00 & 72.50 & 73.00 & 76.50 & 76.50 \\
+ & 10\% & 69.00 & 61.00 & 65.50 & 65.00 & 69.00 & \textbf{70.50} & 66.50 & 65.00 \\
+ & 20\% & \textbf{70.00} & 57.50 & 64.50 & 61.00 & 69.00 & 68.00 & 68.00 & 65.50 \\
+ & 30\% & 58.50 & 55.50 & 58.50 & 55.50 & \textbf{60.00} & 57.50 & 57.00 & 59.50 \\
+\midrule
+Epi-3Way-XOR & 0\% & 78.85 & 59.35 & 74.95 & 79.50 & 89.80 & 91.60 & \textbf{92.20} & 72.80 \\
+ & 10\% & \textbf{82.40} & 55.25 & 68.80 & 67.30 & 76.35 & 81.80 & 81.55 & 70.05 \\
+ & 20\% & 59.90 & 54.35 & 59.15 & 55.70 & 58.70 & 61.80 & \textbf{62.15} & 58.50 \\
+ & 30\% & \textbf{54.00} & 51.80 & 53.20 & 53.40 & 52.45 & 53.50 & 51.55 & 51.85 \\
+\midrule
+Epi-PairSum & 0\% & 89.45 & \textbf{90.40} & 56.15 & 74.65 & 87.75 & 89.40 & 89.60 & 77.15 \\
+ & 10\% & 83.20 & 86.15 & 52.60 & 67.80 & 81.50 & 82.00 & \textbf{86.20} & 68.75 \\
+ & 20\% & \textbf{76.00} & 71.10 & 51.10 & 58.90 & 58.75 & 66.90 & 68.10 & 60.80 \\
+ & 30\% & \textbf{59.55} & 52.85 & 51.15 & 52.75 & 51.00 & 53.50 & 53.45 & 53.20 \\
+\midrule
+Epi-CosXOR & 0\% & 87.45 & 78.80 & 70.40 & 75.40 & 86.55 & 85.50 & \textbf{87.60} & 65.10 \\
+ & 10\% & \textbf{85.05} & 80.00 & 61.60 & 70.45 & 80.65 & 81.05 & 83.40 & 68.45 \\
+ & 20\% & \textbf{76.75} & 58.60 & 57.40 & 59.25 & 59.45 & 66.75 & 68.40 & 57.95 \\
+ & 30\% & \textbf{58.30} & 51.20 & 51.25 & 53.25 & 51.60 & 52.55 & 52.85 & 52.30 \\
+\midrule
+Epi-Ring-6D & 0\% & \textbf{89.50} & 89.15 & 58.15 & 74.20 & 87.90 & 88.60 & 89.25 & 60.75 \\
+ & 10\% & 78.65 & 83.35 & 64.00 & 71.30 & 81.95 & 83.55 & \textbf{83.90} & 70.95 \\
+ & 20\% & 71.30 & 68.85 & 52.85 & 62.35 & 61.10 & 67.45 & \textbf{72.50} & 60.60 \\
+ & 30\% & 53.85 & 51.75 & 52.25 & 53.00 & 52.05 & 53.95 & \textbf{55.70} & 53.00 \\
+\midrule
+Noisy-18 $\Delta$RF / $p_{\mathrm{Holm}}$ & -- & \textbf{Ref.} & +6.4 (0.001) & +9.8 (0.001) & +9.9 (2.7e-05) & +5.1 (0.003) & +3.3 (0.007) & +2.6 (0.015) & +8.6 (6.9e-05) \\
+All-24 $\Delta$RF / $p_{\mathrm{Holm}}$ & -- & \textbf{Ref.} & +6.8 (1.1e-04) & +11.6 (1.1e-04) & +10.0 (1.3e-06) & +3.9 (0.004) & +2.5 (0.007) & +1.7 (0.028) & +10.5 (7.0e-05) \\
 \bottomrule
 \end{tabular}}
 \end{table*}
@@ -522,101 +571,79 @@ MI & 3.55 & 583.0 & 77.10$\pm$0.70 & 79.26$\pm$1.07 & 2.33 & 494.5 & 151.1 & 104
 % === TABLE VII: MECHANISTIC ABLATION ===
 \begin{table*}[!t]
 \centering
-\caption{Five-Fold Mechanistic Ablation: Isolating Fuzzy-Rough Loss ($\lambda_{\mathrm{CE}}=0$), Cross-Entropy Gating ($\lambda_{\mathrm{FR}}=0$), Metric Choice, and Detached vs.\ Live $\Omega_t$ Under $\ell_2$}
+\caption{Five-Fold Mechanistic Ablation: Frozen vs.\ Learnable $V$, Active-Gate Group Deduplication, $\lambda_{\mathrm{CE}}$ Modes, and Detached $\tilde{\Omega}_t$}
 \label{tab:ablation}
 \scriptsize
-\renewcommand{\arraystretch}{0.92}
-\setlength{\tabcolsep}{4.2pt}
+\renewcommand{\arraystretch}{0.86}
+\setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}llrrrrrr@{}}
+\begin{tabular}{@{}llrrrrrrr@{}}
 \toprule
-\textbf{Dataset} & \textbf{Variant} & \textbf{LGBM (\%)} & \textbf{RF (\%)} & \textbf{LSVM (\%)} & \textbf{Nogueira $\hat{\Phi}$} & \textbf{Redund. $\bar{\rho}$} & \textbf{Dep. $\hat{\gamma}_{S^*}$} \\
+\textbf{Dataset} & \textbf{Variant} & \textbf{LGBM (\%)} & \textbf{RF (\%)} & \textbf{LSVM (\%)} & \textbf{Nogueira $\hat{\Phi}$} & \textbf{Redund. $\bar{\rho}$} & \textbf{Dep. $\hat{\gamma}_{S^*}$} & \textbf{Ortho.\ Drift} \\
 \midrule
-HAR & Full Diff-FRS-Joint & 96.85$\pm$0.79 & 95.65$\pm$0.69 & 90.03$\pm$1.36 & 0.922$\pm$0.034 & 0.528 & 0.172 \\
- & \texttt{CE+$L_0$} ($\lambda_{\mathrm{FR}}=0$) & 96.59$\pm$0.88 & 94.79$\pm$0.87 & 90.28$\pm$2.95 & 0.383$\pm$0.069 & 0.291 & 0.340 \\
- & Standalone ($\lambda_{\mathrm{CE}}=0$) & 96.81$\pm$0.73 & 95.42$\pm$0.93 & 88.95$\pm$1.27 & 0.865$\pm$0.019 & 0.547 & 0.156 \\
- & Centered $\ell_2$ (Detached $\tilde{\Omega}_t$) & 97.42$\pm$0.49 & 96.42$\pm$0.47 & 90.90$\pm$1.34 & 0.518$\pm$0.024 & 0.463 & 0.211 \\
- & Live $\Omega_t$ ($\ell_2$, No Detach) & 96.92$\pm$0.38 & 95.86$\pm$0.50 & 91.22$\pm$0.69 & 0.844$\pm$0.047 & 0.463 & 0.215 \\
- & No Corr-Laplacian ($\eta_{\mathrm{stab}}=0$) & 97.05$\pm$0.17 & 96.16$\pm$0.68 & 92.78$\pm$0.40 & 0.901$\pm$0.022 & 0.490 & 0.196 \\
- & Fixed Global $\beta$ & 96.87$\pm$0.83 & 95.63$\pm$0.66 & 90.36$\pm$1.53 & 0.896$\pm$0.023 & 0.546 & 0.160 \\
- & Unmasked LogSumExp & 96.80$\pm$0.36 & 95.78$\pm$0.31 & 91.18$\pm$0.91 & 0.886$\pm$0.042 & 0.543 & 0.163 \\
- & Rank $r=16$ Subspace & 96.98$\pm$0.67 & 95.74$\pm$0.37 & 90.17$\pm$0.82 & 0.953$\pm$0.009 & 0.530 & 0.168 \\
+HAR & \textbf{Unified (Frozen $V$ + Dedup)} & 97.72$\pm$0.30 & 96.50$\pm$0.40 & 89.94$\pm$0.38 & 0.580$\pm$0.047 & 0.337 & 0.282 & 2.7e-07 \\
+ & \texttt{CE+$L_0$} ($\lambda_{\mathrm{FR}}=0$) & 97.24$\pm$0.66 & 95.48$\pm$0.83 & 88.15$\pm$2.49 & 0.269$\pm$0.044 & 0.233 & 0.370 & 2.7e-07 \\
+ & Standalone ($\lambda_{\mathrm{CE}}=0$) & 97.44$\pm$0.45 & 95.94$\pm$0.93 & 88.13$\pm$0.34 & 0.523$\pm$0.076 & 0.286 & 0.298 & 2.7e-07 \\
+ & Joint ($\lambda_{\mathrm{CE}}=0.10$) & 97.46$\pm$0.16 & 96.02$\pm$0.24 & 90.24$\pm$0.50 & 0.606$\pm$0.034 & 0.202 & 0.386 & 2.7e-07 \\
+ & Learnable $V$ (No Freeze) & 97.49$\pm$0.45 & 95.73$\pm$0.53 & 90.06$\pm$1.48 & 0.554$\pm$0.034 & 0.290 & 0.316 & 9.9e+01 \\
+ & No Group Dedup & 97.63$\pm$0.62 & 96.61$\pm$0.44 & 89.77$\pm$0.77 & 0.539$\pm$0.050 & 0.458 & 0.217 & 2.7e-07 \\
+ & Live $\Omega_t$ ($\ell_2$, No Detach) & 96.33$\pm$0.61 & 95.18$\pm$0.59 & 89.61$\pm$0.80 & 0.653$\pm$0.035 & 0.526 & 0.172 & 2.7e-07 \\
+ & No Corr-Laplacian ($\eta_{\mathrm{stab}}=0$) & 97.85$\pm$0.76 & 96.07$\pm$1.00 & 91.33$\pm$1.66 & 0.274$\pm$0.038 & 0.236 & 0.361 & 2.7e-07 \\
+ & Fixed Global $\beta$ & 97.51$\pm$0.43 & 95.91$\pm$0.79 & 89.09$\pm$1.13 & 0.544$\pm$0.059 & 0.315 & 0.291 & 2.7e-07 \\
+ & Unmasked LogSumExp & 91.72$\pm$3.28 & 89.15$\pm$3.56 & 79.98$\pm$5.46 & 0.036$\pm$0.025 & 0.237 & 0.322 & 2.7e-07 \\
 \midrule
-Gisette & Full Diff-FRS-Joint & 93.07$\pm$0.53 & 93.13$\pm$0.83 & 89.70$\pm$2.06 & 0.423$\pm$0.053 & 0.462 & 0.252 \\
- & \texttt{CE+$L_0$} ($\lambda_{\mathrm{FR}}=0$) & 84.99$\pm$3.76 & 84.90$\pm$3.70 & 82.77$\pm$4.24 & 0.106$\pm$0.030 & 0.073 & 0.307 \\
- & Standalone ($\lambda_{\mathrm{CE}}=0$) & 94.00$\pm$0.74 & 93.87$\pm$0.78 & 89.46$\pm$0.77 & 0.629$\pm$0.067 & 0.478 & 0.227 \\
- & Centered $\ell_2$ (Detached $\tilde{\Omega}_t$) & 91.79$\pm$1.29 & 91.80$\pm$1.30 & 88.46$\pm$1.40 & 0.332$\pm$0.044 & 0.493 & 0.257 \\
- & Live $\Omega_t$ ($\ell_2$, No Detach) & 92.63$\pm$1.42 & 92.47$\pm$1.60 & 88.59$\pm$1.53 & 0.398$\pm$0.051 & 0.499 & 0.251 \\
- & No Corr-Laplacian ($\eta_{\mathrm{stab}}=0$) & 93.89$\pm$0.73 & 94.03$\pm$0.95 & 89.50$\pm$1.09 & 0.508$\pm$0.061 & 0.429 & 0.257 \\
- & Fixed Global $\beta$ & 93.31$\pm$0.61 & 93.34$\pm$0.76 & 88.47$\pm$1.38 & 0.433$\pm$0.036 & 0.459 & 0.263 \\
- & Unmasked LogSumExp & 93.94$\pm$1.33 & 94.01$\pm$1.27 & 89.90$\pm$1.64 & 0.463$\pm$0.072 & 0.432 & 0.251 \\
- & Rank $r=16$ Subspace & 93.56$\pm$0.85 & 93.40$\pm$0.85 & 89.79$\pm$1.35 & 0.418$\pm$0.065 & 0.468 & 0.251 \\
+Gisette & \textbf{Unified (Frozen $V$ + Dedup)} & 94.06$\pm$0.41 & 93.86$\pm$0.68 & 90.10$\pm$0.60 & 0.513$\pm$0.069 & 0.426 & 0.277 & 3.0e-07 \\
+ & \texttt{CE+$L_0$} ($\lambda_{\mathrm{FR}}=0$) & 87.89$\pm$2.25 & 87.24$\pm$2.24 & 84.71$\pm$2.55 & 0.041$\pm$0.036 & 0.081 & 0.341 & 3.0e-07 \\
+ & Standalone ($\lambda_{\mathrm{CE}}=0$) & 93.63$\pm$0.56 & 93.81$\pm$0.69 & 90.17$\pm$0.93 & 0.593$\pm$0.089 & 0.424 & 0.273 & 3.0e-07 \\
+ & Joint ($\lambda_{\mathrm{CE}}=0.10$) & 94.20$\pm$0.61 & 93.94$\pm$0.24 & 89.69$\pm$1.08 & 0.458$\pm$0.065 & 0.421 & 0.281 & 3.0e-07 \\
+ & Learnable $V$ (No Freeze) & 93.06$\pm$1.50 & 92.94$\pm$1.63 & 88.77$\pm$1.65 & 0.413$\pm$0.066 & 0.453 & 0.287 & 7.9e+02 \\
+ & No Group Dedup & 93.76$\pm$0.66 & 93.76$\pm$0.68 & 89.27$\pm$1.38 & 0.553$\pm$0.074 & 0.445 & 0.239 & 3.0e-07 \\
+ & Live $\Omega_t$ ($\ell_2$, No Detach) & 91.33$\pm$1.03 & 91.19$\pm$1.20 & 89.36$\pm$1.19 & 0.784$\pm$0.034 & 0.590 & 0.175 & 3.0e-07 \\
+ & No Corr-Laplacian ($\eta_{\mathrm{stab}}=0$) & 94.13$\pm$0.47 & 94.04$\pm$0.33 & 90.09$\pm$0.71 & 0.468$\pm$0.101 & 0.412 & 0.285 & 3.0e-07 \\
+ & Fixed Global $\beta$ & 93.94$\pm$0.36 & 93.96$\pm$0.79 & 90.03$\pm$0.84 & 0.523$\pm$0.049 & 0.430 & 0.277 & 3.0e-07 \\
+ & Unmasked LogSumExp & 94.59$\pm$0.62 & 94.37$\pm$0.74 & 89.46$\pm$1.58 & 0.443$\pm$0.061 & 0.373 & 0.280 & 3.0e-07 \\
 \midrule
-Madelon-UCI & Full Diff-FRS-Joint & 86.15$\pm$2.13 & 87.90$\pm$2.19 & 59.75$\pm$2.31 & 0.870$\pm$0.069 & 0.292 & 0.268 \\
- & \texttt{CE+$L_0$} ($\lambda_{\mathrm{FR}}=0$) & 77.40$\pm$3.76 & 76.40$\pm$4.34 & 57.70$\pm$1.81 & 0.182$\pm$0.039 & 0.070 & 0.499 \\
- & Standalone ($\lambda_{\mathrm{CE}}=0$) & 85.85$\pm$2.21 & 88.00$\pm$2.14 & 60.60$\pm$2.25 & 1.000$\pm$0.000 & 0.324 & 0.227 \\
- & Centered $\ell_2$ (Detached $\tilde{\Omega}_t$) & 83.80$\pm$3.42 & 85.80$\pm$3.81 & 59.30$\pm$3.30 & 0.682$\pm$0.055 & 0.237 & 0.325 \\
- & Live $\Omega_t$ ($\ell_2$, No Detach) & 84.00$\pm$4.16 & 86.55$\pm$4.15 & 58.30$\pm$3.06 & 0.651$\pm$0.084 & 0.231 & 0.332 \\
- & No Corr-Laplacian ($\eta_{\mathrm{stab}}=0$) & 84.60$\pm$2.48 & 85.35$\pm$1.96 & 58.95$\pm$1.99 & 0.703$\pm$0.072 & 0.218 & 0.346 \\
- & Fixed Global $\beta$ & 85.65$\pm$2.80 & 87.50$\pm$2.46 & 58.90$\pm$3.28 & 0.875$\pm$0.062 & 0.290 & 0.265 \\
- & Unmasked LogSumExp & 86.05$\pm$2.31 & 88.50$\pm$1.96 & 60.60$\pm$2.25 & 1.000$\pm$0.000 & 0.324 & 0.227 \\
- & Rank $r=16$ Subspace & 86.10$\pm$2.70 & 87.95$\pm$2.56 & 59.95$\pm$1.97 & 0.906$\pm$0.044 & 0.293 & 0.260 \\
+Madelon-UCI & \textbf{Unified (Frozen $V$ + Dedup)} & 86.35$\pm$3.14 & 88.05$\pm$2.33 & 60.30$\pm$2.83 & 0.958$\pm$0.044 & 0.316 & 0.237 & 2.0e-07 \\
+ & \texttt{CE+$L_0$} ($\lambda_{\mathrm{FR}}=0$) & 72.30$\pm$9.38 & 71.35$\pm$10.27 & 57.10$\pm$6.43 & 0.130$\pm$0.035 & 0.059 & 0.519 & 2.0e-07 \\
+ & Standalone ($\lambda_{\mathrm{CE}}=0$) & 86.85$\pm$2.43 & 88.80$\pm$2.18 & 60.60$\pm$2.25 & 1.000$\pm$0.000 & 0.324 & 0.227 & 2.0e-07 \\
+ & Joint ($\lambda_{\mathrm{CE}}=0.10$) & 83.55$\pm$1.94 & 82.00$\pm$2.49 & 58.35$\pm$2.34 & 0.266$\pm$0.032 & 0.101 & 0.475 & 2.0e-07 \\
+ & Learnable $V$ (No Freeze) & 86.40$\pm$1.86 & 88.25$\pm$1.65 & 60.70$\pm$2.06 & 0.979$\pm$0.022 & 0.317 & 0.233 & 8.5e+01 \\
+ & No Group Dedup & 87.05$\pm$2.22 & 88.20$\pm$2.99 & 60.80$\pm$1.89 & 0.979$\pm$0.022 & 0.319 & 0.233 & 2.0e-07 \\
+ & Live $\Omega_t$ ($\ell_2$, No Detach) & 86.20$\pm$2.12 & 88.15$\pm$2.29 & 60.60$\pm$2.25 & 1.000$\pm$0.000 & 0.324 & 0.227 & 2.0e-07 \\
+ & No Corr-Laplacian ($\eta_{\mathrm{stab}}=0$) & 84.70$\pm$1.69 & 86.20$\pm$2.51 & 59.30$\pm$2.41 & 0.797$\pm$0.009 & 0.255 & 0.310 & 2.0e-07 \\
+ & Fixed Global $\beta$ & 86.75$\pm$2.18 & 87.15$\pm$1.86 & 59.65$\pm$2.99 & 0.943$\pm$0.036 & 0.311 & 0.242 & 2.0e-07 \\
+ & Unmasked LogSumExp & 86.30$\pm$2.17 & 88.25$\pm$2.28 & 60.60$\pm$2.25 & 1.000$\pm$0.000 & 0.324 & 0.227 & 2.0e-07 \\
 \midrule
-20News-Pol & Full Diff-FRS-Joint & 68.70$\pm$1.78 & 69.46$\pm$1.43 & 69.46$\pm$1.37 & 0.544$\pm$0.063 & 0.129 & 0.269 \\
- & \texttt{CE+$L_0$} ($\lambda_{\mathrm{FR}}=0$) & 54.98$\pm$6.26 & 55.49$\pm$5.54 & 54.98$\pm$5.94 & 0.158$\pm$0.058 & 0.070 & 0.190 \\
- & Standalone ($\lambda_{\mathrm{CE}}=0$) & 69.33$\pm$2.51 & 69.59$\pm$2.34 & 69.59$\pm$2.29 & 0.749$\pm$0.047 & 0.143 & 0.270 \\
- & Centered $\ell_2$ (Detached $\tilde{\Omega}_t$) & 66.03$\pm$3.21 & 66.86$\pm$2.81 & 66.54$\pm$3.06 & 0.399$\pm$0.063 & 0.102 & 0.237 \\
- & Live $\Omega_t$ ($\ell_2$, No Detach) & 64.51$\pm$3.44 & 65.14$\pm$2.91 & 65.27$\pm$2.91 & 0.414$\pm$0.058 & 0.098 & 0.240 \\
- & No Corr-Laplacian ($\eta_{\mathrm{stab}}=0$) & 68.83$\pm$3.00 & 69.02$\pm$2.89 & 69.14$\pm$2.85 & 0.694$\pm$0.024 & 0.140 & 0.272 \\
- & Fixed Global $\beta$ & 67.81$\pm$2.23 & 68.44$\pm$1.73 & 68.38$\pm$1.63 & 0.519$\pm$0.078 & 0.138 & 0.268 \\
- & Unmasked LogSumExp & 66.54$\pm$2.02 & 67.05$\pm$1.76 & 67.11$\pm$2.02 & 0.519$\pm$0.081 & 0.142 & 0.228 \\
- & Rank $r=16$ Subspace & 67.30$\pm$0.63 & 68.06$\pm$0.86 & 68.06$\pm$0.99 & 0.529$\pm$0.060 & 0.133 & 0.258 \\
-\bottomrule
-\end{tabular}}
-\end{table*}
-
-% === TABLE VIII: 15% LABEL NOISE ROBUSTNESS ===
-\begin{table*}[!t]
-\centering
-\caption{Epistatic \& High-Dimensional Signal Recovery Under $15\%$ Training Label Noise ($k = 20$)}
-\label{tab:label_noise}
-\scriptsize
-\renewcommand{\arraystretch}{0.94}
-\setlength{\tabcolsep}{6.0pt}
-\resizebox{0.84\textwidth}{!}{%
-\begin{tabular}{@{}lrrrrrr@{}}
-\toprule
-\textbf{Selector} & \textbf{Mad. LGBM} & \textbf{Mad. RF} & \textbf{Mad. $\hat{\Phi}$} & \textbf{Gis. LGBM} & \textbf{Gis. RF} & \textbf{Gis. $\hat{\Phi}$} \\
-\midrule
-\textbf{Diff-FRS-Joint} & 77.60$\pm$6.61 & 81.85$\pm$5.66 & 0.750 & 91.33$\pm$1.36 & 91.74$\pm$1.15 & 0.593 \\
-\textbf{Diff-FRS-Alone} & \textbf{80.30}$\pm$2.56 & \textbf{85.20}$\pm$2.06 & \textbf{1.000} & 90.36$\pm$1.01 & 91.10$\pm$1.16 & 0.593 \\
-CE+L0 & 71.50$\pm$3.37 & 71.95$\pm$2.93 & 0.198 & 83.80$\pm$2.25 & 84.34$\pm$2.00 & 0.011 \\
-FMMNN-FRFS & 54.10$\pm$5.09 & 54.20$\pm$6.40 & 0.260 & 89.59$\pm$1.82 & 90.00$\pm$1.61 & 0.262 \\
-Block-HSIC & 58.55$\pm$4.04 & 58.20$\pm$4.34 & 0.052 & 91.07$\pm$0.69 & 91.73$\pm$0.68 & 0.659 \\
-mRMR & 53.55$\pm$3.21 & 56.00$\pm$4.90 & 0.005 & 91.66$\pm$0.89 & 92.46$\pm$0.76 & 0.513 \\
-ReliefF & 74.15$\pm$3.54 & 77.00$\pm$3.48 & 0.411 & 93.47$\pm$1.81 & 94.19$\pm$1.68 & \textbf{0.709} \\
-LightGBM & 73.45$\pm$1.68 & 78.05$\pm$2.92 & 0.443 & \textbf{94.11}$\pm$0.65 & \textbf{94.73}$\pm$0.53 & 0.523 \\
-L1-LR & 62.65$\pm$11.50 & 63.95$\pm$11.38 & 0.130 & 87.94$\pm$4.01 & 88.66$\pm$3.84 & 0.106 \\
+20News-Pol & \textbf{Unified (Frozen $V$ + Dedup)} & 67.56$\pm$0.96 & 67.87$\pm$1.46 & 68.32$\pm$1.72 & 0.504$\pm$0.068 & 0.100 & 0.281 & 3.4e-07 \\
+ & \texttt{CE+$L_0$} ($\lambda_{\mathrm{FR}}=0$) & 46.29$\pm$2.87 & 48.25$\pm$1.93 & 47.62$\pm$2.45 & 0.058$\pm$0.023 & 0.058 & 0.137 & 3.4e-07 \\
+ & Standalone ($\lambda_{\mathrm{CE}}=0$) & 69.46$\pm$2.75 & 69.59$\pm$2.65 & 69.84$\pm$2.76 & 0.649$\pm$0.052 & 0.105 & 0.286 & 3.4e-07 \\
+ & Joint ($\lambda_{\mathrm{CE}}=0.10$) & 64.51$\pm$3.01 & 65.14$\pm$3.12 & 65.02$\pm$3.23 & 0.344$\pm$0.079 & 0.077 & 0.244 & 3.4e-07 \\
+ & Learnable $V$ (No Freeze) & 68.57$\pm$2.41 & 69.08$\pm$2.28 & 69.21$\pm$2.45 & 0.634$\pm$0.045 & 0.128 & 0.268 & 1.5e+03 \\
+ & No Group Dedup & 66.86$\pm$1.39 & 67.17$\pm$0.97 & 67.43$\pm$1.32 & 0.519$\pm$0.084 & 0.117 & 0.273 & 3.4e-07 \\
+ & Live $\Omega_t$ ($\ell_2$, No Detach) & 56.89$\pm$4.61 & 57.65$\pm$4.86 & 57.90$\pm$5.16 & 0.238$\pm$0.050 & 0.069 & 0.191 & 3.4e-07 \\
+ & No Corr-Laplacian ($\eta_{\mathrm{stab}}=0$) & 67.05$\pm$3.93 & 66.92$\pm$3.66 & 67.37$\pm$3.98 & 0.579$\pm$0.065 & 0.102 & 0.287 & 3.4e-07 \\
+ & Fixed Global $\beta$ & 67.62$\pm$0.59 & 67.94$\pm$1.12 & 68.25$\pm$1.25 & 0.509$\pm$0.061 & 0.095 & 0.280 & 3.4e-07 \\
+ & Unmasked LogSumExp & 68.38$\pm$2.22 & 69.21$\pm$1.66 & 69.27$\pm$1.66 & 0.534$\pm$0.044 & 0.102 & 0.280 & 3.4e-07 \\
 \bottomrule
 \end{tabular}}
 \end{table*}
 
 \subsection{Mechanistic Ablation and Statistical Significance}
-Table~\ref{tab:ablation} isolates individual architectural choices across \texttt{HAR}, \texttt{Gisette}, \texttt{Madelon-UCI}, and \texttt{20News-Pol}. Removing the fuzzy-rough boundary loss (\texttt{CE+$L_0$}, $\lambda_{\mathrm{FR}}=0$) drops \texttt{Gisette} accuracy from $93.07\%$ (\texttt{Joint}) and $94.00\%$ (\texttt{Standalone}) to $84.99\%$ while collapsing stability $\hat{\Phi}$ from $0.629$ to $0.106$; similar degradations appear on \texttt{Madelon-UCI} ($86.15\% / 0.870$ vs.\ $77.40\% / 0.182$) and \texttt{20News-Pol} ($69.33\% / 0.749$ vs.\ $54.98\% / 0.158$). Testing Theorem~\ref{thm:monotonicity} directly under Euclidean $\ell_2$ confirms that detaching $\tilde{\Omega}_t$ improves accuracy on \texttt{HAR} ($97.42\% \pm 0.49\%$ vs.\ $96.92\% \pm 0.38\%$ live $\Omega_t$) and sparse \texttt{20News-Pol} ($66.03\%$ vs.\ $64.51\%$), while bounded cosine preserves zero-sparsity on \texttt{20News-Pol} ($68.70\%$--$69.33\%$). Disabling $-10^4$ LogSumExp masking degrades \texttt{20News-Pol} ($68.70\% \to 66.54\%$). Comparing full Graph-Laplacian coupling ($\eta_{\mathrm{stab}} > 0$) against $\eta_{\mathrm{stab}} = 0$ clarifies when $\mathcal{R}_{\mathrm{stab}}$ should be active: on continuous epistatic parity (\texttt{Madelon-UCI}), $\eta_{\mathrm{stab}} > 0$ boosts both stability ($\hat{\Phi}: 0.703 \to 0.870$) and \texttt{LightGBM} accuracy ($84.60\% \to 86.15\%$), whereas setting $\eta_{\mathrm{stab}} = 0$ avoids over-smoothing across distinct tokens and stroke coordinates on high-dimensional bag-of-words and digit manifolds (\texttt{20News-Pol} $\hat{\Phi}: 0.544 \to 0.694$; \texttt{Gisette} $\hat{\Phi}: 0.423 \to 0.508$, \texttt{LightGBM} $93.07\% \to 93.89\%$), justifying inner-CV tuning of $\eta_{\mathrm{stab}}$. Finally, compressing prototypes to rank $r=16$ retains within $1.4\%$ of full $r=64$ accuracy while halving factor storage.
+Table~\ref{tab:ablation} isolates every architectural module across \texttt{HAR}, \texttt{Gisette}, \texttt{Madelon-UCI}, and \texttt{20News-Pol}. Removing $\mathcal{L}_{\mathrm{FR}}$ (\texttt{CE+$L_0$}, $\lambda_{\mathrm{FR}}=0$) collapses accuracy and stability across all four datasets: \texttt{Gisette} falls from $94.06\%$ ($\hat{\Phi}=0.513$) to $87.89\%$ ($\hat{\Phi}=0.041$), \texttt{Madelon-UCI} falls from $86.35\%$ ($88.05\%$ \texttt{RF}, $\hat{\Phi}=0.958$) to $72.30\%$ ($71.35\%$ \texttt{RF}, $\hat{\Phi}=0.130$), and \texttt{20News-Pol} drops from $67.56\%$ ($\hat{\Phi}=0.504$) to $46.29\%$ ($\hat{\Phi}=0.058$). Freezing QR-orthonormal $V$ preserves $\|V^\top V - I_r\|_F \le 3.4 \times 10^{-7}$ across every fold, whereas unfreezing $V$ causes orthogonality drift to explode to $84.8$ (\texttt{Madelon-UCI}), $98.8$ (\texttt{HAR}), $791.8$ (\texttt{Gisette}), and $1{,}515.3$ (\texttt{20News-Pol}) while lowering \texttt{Gisette} accuracy to $93.06\%$. Two-tier active-gate deduplication trims pairwise redundancy cleanly on correlated dense data (\texttt{HAR}: $0.458 \to 0.337$ while raising \texttt{LGBM} $97.63\% \to 97.72\%$ and $\hat{\Phi}: 0.539 \to 0.580$) and sparse text (\texttt{20News-Pol}: $0.117 \to 0.100$, \texttt{LGBM} $66.86\% \to 67.56\%$). Testing Theorem~\ref{thm:monotonicity} directly shows live $\Omega_t$ ($\ell_2$, no detach) lowers accuracy and inflates redundancy on \texttt{HAR} ($96.33\%$, $\bar{\rho}=0.526$ vs.\ $97.72\%$, $0.337$), \texttt{Gisette} ($91.33\%$, $\bar{\rho}=0.590$), and \texttt{20News-Pol} ($56.89\%$, $\hat{\Phi}=0.238$), while removing $-10^4$ LogSumExp masking collapses \texttt{HAR} ($91.72\%$, $\hat{\Phi}=0.036$) and removing $\mathcal{R}_{\mathrm{stab}}$ cuts stability on \texttt{HAR} ($0.580 \to 0.274$) and \texttt{Madelon-UCI} ($0.958 \to 0.797$).
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=0.90\textwidth]{figures/fig5_stats_and_beta.pdf}
-\caption{Non-parametric statistical tests and clamped temperature sensitivity across $10$ benchmarks and $14$ selectors ($\mathrm{CD} = 6.27$). (a) Tuned \texttt{LightGBM} mean accuracy ranks ($\chi_F^2 = 58.71$, $p = 8.94 \times 10^{-8}$). (b) Nogueira stability $\hat{\Phi}$ mean ranks ($\chi_F^2 = 71.55$, $p = 4.15 \times 10^{-10}$). (c) Clamped LogSumExp inverse-temperature $\beta \le 15$ sensitivity on \texttt{HAR}.}
+\caption{Non-parametric statistical tests and clamped temperature sensitivity across $10$ benchmarks and $13$ selectors ($\mathrm{CD} = 5.77$). (a) Tuned \texttt{LightGBM} mean accuracy ranks ($\chi_F^2 = 50.0$, $p = 1.41 \times 10^{-6}$). (b) Nogueira stability $\hat{\Phi}$ mean ranks ($\chi_F^2 = 64.3$, $p = 3.63 \times 10^{-9}$). (c) Clamped LogSumExp inverse-temperature $\beta \le 15$ sensitivity on \texttt{HAR}.}
 \label{fig:stats}
 \end{figure*}
 
-Figure~\ref{fig:stats} presents non-parametric Friedman rankings~\cite{demsar2006statistical} and Nemenyi Critical Difference bounds ($\mathrm{CD} = 6.274$ at $\alpha = 0.05$, $k=14$, $N_{\mathrm{ds}}=10$) alongside clamped LogSumExp temperature sensitivity ($\beta \le 15$). Omnibus Friedman tests reject rank equivalence across \texttt{LightGBM} ($\chi_F^2 = 58.71, p = 8.94 \times 10^{-8}, F_F = 7.41$), \texttt{RF} ($\chi_F^2 = 60.32, p = 4.61 \times 10^{-8}, F_F = 7.79$), \texttt{LSVM} ($\chi_F^2 = 56.97, p = 1.82 \times 10^{-7}$), \texttt{LR} ($\chi_F^2 = 55.47, p = 3.34 \times 10^{-7}$), and Nogueira stability $\hat{\Phi}$ ($\chi_F^2 = 71.55, p = 4.15 \times 10^{-10}, F_F = 11.02$). Because $k=14$ across $N_{\mathrm{ds}}=10$ yields a conservative post-hoc threshold ($\mathrm{CD} = 6.274$), Nemenyi rank differences among the top-$10$ selectors mostly fall within $\mathrm{CD}$ (e.g., \texttt{LightGBM} $1.90$ through \texttt{Block-HSIC} $8.00$, span $6.10 < 6.274$; and \texttt{CatBoost} $3.40$ through \texttt{CE+$L_0$} $8.45$), leaving overlapping Nemenyi cliques while \texttt{LightGBM} separates statistically from \texttt{ReliefF} ($8.20$), \texttt{CE+$L_0$} ($8.45$), \texttt{STG} ($10.80$), \texttt{LassoNet} ($10.95$), and \texttt{FMMNN-FRFS} ($12.30$). On accuracy rank, \texttt{Diff-FRS-Joint} places $4$th overall ($6.60$ \texttt{LightGBM}, $6.20$ \texttt{RF}, $5.70$ \texttt{LSVM}) behind \texttt{LightGBM}, \texttt{CatBoost}, and \texttt{L1-LR}. Directly testing pairwise differences via paired Wilcoxon signed-rank tests establishes statistically significant margins over hyperbox \texttt{FMMNN-FRFS} for both \texttt{Diff-FRS-Joint} ($+13.06\%$, $p = 0.00195$) and \texttt{Diff-FRS-Alone} ($+12.84\%$, $p = 0.00195$), as well as statistically significant stability $\hat{\Phi}$ gains over \texttt{CE+$L_0$} ($+0.342$, $p = 0.00195$ \texttt{Joint}; $+0.332$, $p = 0.00195$ \texttt{Alone}). Sweeping $\beta \in [2, 15]$ in Fig.~\ref{fig:stats}(c) raises held-out dependency $\hat{\gamma}_{S^*}$ monotonically on \texttt{HAR} ($0.137 \to 0.152$) with smooth accuracy variation inside $96.67\%$--$97.06\%$.
+Figure~\ref{fig:stats} summarizes omnibus Friedman rankings~\cite{demsar2006statistical} and Nemenyi Critical Difference intervals ($\mathrm{CD} = 5.770$ at $\alpha = 0.05$, $k=13$, $N_{\mathrm{ds}}=10$) alongside clamped $\beta \le 15$ sensitivity. Friedman tests reject rank equivalence across \texttt{LightGBM} ($\chi_F^2 = 49.98, p = 1.41 \times 10^{-6}, F_F = 6.42$), \texttt{RF} ($\chi_F^2 = 57.74, p = 5.80 \times 10^{-8}, F_F = 8.35$), \texttt{LSVM} ($\chi_F^2 = 44.31, p = 1.35 \times 10^{-5}$), \texttt{LR} ($\chi_F^2 = 47.75, p = 3.45 \times 10^{-6}$), and $\hat{\Phi}$ ($\chi_F^2 = 64.33, p = 3.63 \times 10^{-9}, F_F = 10.40$). Under the conservative threshold $\mathrm{CD}=5.770$, rank differences among the top selectors fall inside a shared Nemenyi clique (\texttt{LightGBM} $2.40$ through \texttt{Block-HSIC} $7.80$ on \texttt{LightGBM}), where \textbf{Diff-FRS-Landmark} places fifth overall ($5.60$ \texttt{LGBM}, $5.50$ \texttt{RF}, $5.60$ \texttt{LSVM}, $5.50$ \texttt{LR}). Paired Wilcoxon signed-rank tests confirm statistically significant accuracy gains over hyperbox \texttt{FMMNN-FRFS} ($+9.40\%$ \texttt{RF}, $p = 0.00195$, Holm-corrected $p_{\mathrm{Holm}} = 0.023$; $+8.95\%$ \texttt{LGBM}, $p_{\mathrm{Holm}} = 0.047$) alongside raw Wilcoxon improvements over \texttt{LassoNet} ($+12.97\%$ \texttt{LGBM}, $p = 0.0098$), \texttt{STG} ($+12.07\%$, $p = 0.0195$), and \texttt{Block-HSIC} ($+4.81\%$, $p = 0.0488$). In Fig.~\ref{fig:stats}(c), raising clamped $\beta$ from $2$ to $15$ increases held-out dependency $\hat{\gamma}_{S^*}$ on \texttt{HAR} ($0.249 \to 0.313$ peak at $\beta=10$) while raising \texttt{Standalone} accuracy ($97.04\% \to 97.42\%$) and keeping \texttt{Joint} within $97.48\%$--$98.01\%$.
 
 % =============================================================================
 \section{Conclusion and Future Work}
 % =============================================================================
-\textbf{Diff-FRS-Landmark} unifies continuous \L{}ukasiewicz fuzzy-rough boundary margin optimization with rank-$r$ SVD subspace-factorized prototypes and correlation-coupled Hard-Concrete $L_0$ gating. By pairing dynamic inner-CV metric selection (bounded cosine vs.\ centered Euclidean $\ell_2$ normalized by detached EMA mass $\tilde{\Omega}_t$), Graph-Laplacian stability penalties, row-wise $\ell_2$ prototype projection ($\|p_k\|_\infty \le R_p = 5.0$), and clamped adaptive temperatures $\beta(x_i) \le 15$, it caps saved autograd intermediates at $68.04\text{ MB}$ ($711.5\text{ MB}$--$711.8\text{ MB}$ total Host RSS at $D=100{,}000$), leads all $14$ comparators on continuous epistatic parity (\texttt{Madelon-UCI}: $86.55\%$ \texttt{LightGBM}, $87.95\%$ \texttt{RF}, $\hat{\Phi}=1.000$) and $15\%$ label-noise epistatic recovery ($85.20\%$ \texttt{RF}, $\hat{\Phi}=1.000$), matches top tree and linear selectors on sparse $D=100{,}000$ text (\texttt{20News-Multi-100k}: $72.24\%$ \texttt{LR}), restores $26$-class \texttt{ISOLET} accuracy via centered $\ell_2$ selection ($76.47\%$), and significantly outperforms hyperbox \texttt{FMMNN-FRFS} ($p=0.00195$) and Hard-Concrete \texttt{CE+$L_0$} ($\hat{\Phi}$ gain $+0.342$, $p=0.00195$). Three open engineering extensions warrant study: extending balanced inner-CV metric switching to sparse TF--IDF weights, replacing top-$k$ slice correlation construction with streaming CountSketch covariance sketches on $D \ge 10^5$ corpora, and adapting factorized centroids under non-stationary online concept drift.
+\textbf{Diff-FRS-Landmark} unifies continuous \L{}ukasiewicz fuzzy-rough margin optimization with frozen QR-orthonormal randomized-SVD prototypes ($V^\top V = I_r$), correlation-coupled Hard-Concrete $L_0$ gates, two-tier active-gate deduplication, and sparse COO slicing. Holding saved autograd intermediates to $54.74\text{ MB}$ ($828.6\text{ MB}$ total Host RSS at $D=100{,}000$), it leads all $13$ comparators on continuous epistatic parity (\texttt{Madelon-UCI}: $87.05\%$ \texttt{LGBM}, $88.25\%$ \texttt{RF}, $\hat{\Phi}=0.979$) and HDLSS \texttt{Arcene} ($78.00\%$ \texttt{LGBM}, $81.00\%$ \texttt{RF}), outperforms all $7$ competitors with Holm-corrected significance across $24$ epistatic/HDLSS label- and feature-corruption conditions ($p_{\mathrm{Holm}} \le 0.028$ on \texttt{RF}, including $+2.6$ points over \texttt{LightGBM} under $\eta \ge 10\%$ noise), matches tree/linear baselines at $D=100{,}000$ ($71.49\%$ \texttt{LSVM} in $6.70\text{ s}$), and significantly outperforms hyperbox \texttt{FMMNN-FRFS} ($p_{\mathrm{Holm}}=0.023$). Two concrete extensions follow directly from our diagnostics: (1) stratified rare-class mini-batch sampling to remove \texttt{Covertype} sub-epoch under-coverage at $N > 50{,}000$, and (2) streaming CountSketch covariance sketches to replace top-$P_{\mathrm{corr}}$ correlation construction when $D \ge 10^5$.
 
 \bibliographystyle{IEEEtran}
 \bibliography{diff_frs_refs}

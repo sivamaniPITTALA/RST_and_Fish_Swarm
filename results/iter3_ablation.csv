@@ -1,0 +1,17 @@
+Dataset,Variant,Mean_|R|,Time_ms,Row_Insp,Kuncheva,RF_%
+Zoo,Full CC-NSB-FSA,4.9,6.0,4588,0.7851,92.0
+Zoo,No Impure Bincount (Hash Phase 1),4.9,8.63,6808,0.7899,96.09
+Zoo,No Wilson Voting (Uniform w=1/|X|^2),4.9,4.77,3978,0.7851,92.0
+Zoo,No Wilson Anchor (Exact Engine Only),5.2,7.14,2643,0.3837,94.09
+Wine,Full CC-NSB-FSA,5.3,6.68,9896,0.5099,97.22
+Wine,No Impure Bincount (Hash Phase 1),5.2,8.03,10770,0.5382,96.67
+Wine,No Wilson Voting (Uniform w=1/|X|^2),5.2,5.57,9034,0.5264,96.67
+Wine,No Wilson Anchor (Exact Engine Only),5.9,7.12,7496,0.0205,98.86
+Madelon (q=2),Full CC-NSB-FSA,7.7,90.37,6983264,0.8346,86.6
+Madelon (q=2),No Impure Bincount (Hash Phase 1),7.8,736.66,7127129,0.8181,86.7
+Madelon (q=2),No Wilson Voting (Uniform w=1/|X|^2),7.7,89.88,6978971,0.8346,86.6
+Madelon (q=2),No Wilson Anchor (Exact Engine Only),17.7,43.68,244411,0.0168,54.05
+Arcene,Full CC-NSB-FSA,10.5,78.92,47296,0.1051,77.5
+Arcene,No Impure Bincount (Hash Phase 1),10.5,92.74,50313,0.0745,77.5
+Arcene,No Wilson Voting (Uniform w=1/|X|^2),9.8,80.18,48131,0.0968,73.5
+Arcene,No Wilson Anchor (Exact Engine Only),10.1,86.6,24608,0.0486,73.0

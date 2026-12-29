@@ -1,0 +1,11 @@
+Regime,N,v2_unique_ms,v3_hashpeel_ms,Speedup,Peel_Rounds
+Clustered (N/5 blocks),500,0.206,0.109,1.9,4
+Clustered (N/5 blocks),2000,0.739,0.227,3.26,6
+Clustered (N/5 blocks),10000,4.089,0.669,6.11,6
+Clustered (N/5 blocks),50000,21.966,3.324,6.61,8
+Clustered (N/5 blocks),100000,46.504,7.84,5.93,8
+Worst-Case Singletons (N blocks),500,0.335,0.222,1.51,12
+Worst-Case Singletons (N blocks),2000,0.651,0.277,2.35,12
+Worst-Case Singletons (N blocks),10000,3.717,1.003,3.71,16
+Worst-Case Singletons (N blocks),50000,21.64,4.954,4.37,22
+Worst-Case Singletons (N blocks),100000,47.548,10.542,4.51,20

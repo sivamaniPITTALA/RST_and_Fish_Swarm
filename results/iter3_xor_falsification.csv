@@ -1,0 +1,9 @@
+Regime,Method,True_Hits,Mean_|R|,RF_%
+2-Way Zero-Marginal XOR,NSB-FSA v2,0.40/2,15.0,48.9
+2-Way Zero-Marginal XOR,CC-NSB-FSA (Adaptive),2.00/2,2.0,100.0
+2-Way Zero-Marginal XOR,mRMR,0.00/2,2.0,50.1
+2-Way Zero-Marginal XOR,L1-LR,0.00/2,2.0,47.7
+3-Way Zero-Marginal XOR,NSB-FSA v2,0.40/3,17.6,51.85
+3-Way Zero-Marginal XOR,CC-NSB-FSA (Adaptive),0.20/3,17.0,50.65
+3-Way Zero-Marginal XOR,mRMR,0.00/3,3.0,49.1
+3-Way Zero-Marginal XOR,L1-LR,0.00/3,3.0,51.55

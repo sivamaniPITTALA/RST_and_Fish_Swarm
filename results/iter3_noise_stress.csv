@@ -1,0 +1,13 @@
+Dataset,Noise_eta,Method,Mean_|R|,Kuncheva,CleanTest_RF_%,Time_ms
+Wine,0.0,NSB-FSA v2,5.8,0.0405,92.67,7.82
+Wine,0.0,CC-NSB-FSA (Adaptive),5.0,0.4475,96.08,6.08
+Wine,0.15,NSB-FSA v2,8.4,0.1198,94.95,7.55
+Wine,0.15,CC-NSB-FSA (Adaptive),8.0,0.0912,92.71,8.35
+Wine,0.3,NSB-FSA v2,9.4,0.0807,81.49,8.43
+Wine,0.3,CC-NSB-FSA (Adaptive),9.2,0.1084,84.86,9.17
+Madelon (q=2),0.0,NSB-FSA v2,17.2,0.0249,52.05,91.2
+Madelon (q=2),0.0,CC-NSB-FSA (Adaptive),7.6,0.7714,85.9,79.91
+Madelon (q=2),0.15,NSB-FSA v2,17.2,0.0066,51.8,97.41
+Madelon (q=2),0.15,CC-NSB-FSA (Adaptive),6.2,0.7042,79.9,72.12
+Madelon (q=2),0.3,NSB-FSA v2,17.2,0.001,49.95,93.14
+Madelon (q=2),0.3,CC-NSB-FSA (Adaptive),17.2,0.0432,60.5,70.88

@@ -17,6 +17,20 @@
 \usepackage{multirow}
 \usepackage{array}
 \usepackage{url}
+\usepackage{ragged2e}
+\usepackage[hidelinks]{hyperref}
+\usepackage{orcidlink}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+
+\makeatletter
+\def\ps@IEEEtitlepagestyle{%
+  \def\@oddhead{\scriptsize\hfil}%
+  \def\@evenhead{\scriptsize\hfil}%
+  \def\@oddfoot{\scriptsize\hfil\thepage\hfil}%
+  \def\@evenfoot{\scriptsize\hfil\thepage\hfil}%
+}
+\makeatother
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
@@ -27,14 +41,16 @@
 
 \title{Differentiable Fuzzy-Rough Feature Selection via Matrix-Factorized Prototype Surrogates}
 
-\author{Sivamani~Pittala%
-\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem S. Pittala is with the School of Computer and Information Sciences, University of Hyderabad, Hyderabad 500046, India. E-mail: sivamanipittala@gmail.com.}}
+\author{Pittala~Sivamani\,\orcidlink{0009-0005-8431-8183} and P.~S.~V.~S.~Sai~Prasad\,\orcidlink{0000-0002-4914-035X}\\[4pt]
+{\small School of Computer and Information Sciences, University of Hyderabad, Hyderabad 500046, India}\\[-1pt]
+{\small E-mail: sivamanipittala@gmail.com, saics@uohyd.ac.in}}
 
-\markboth{IEEE Transactions on Knowledge and Data Engineering}%
-{Pittala: Differentiable Fuzzy-Rough Feature Selection via Matrix-Factorized Prototype Surrogates}
+\markboth{P.~Sivamani and P.~S.~V.~S.~Sai~Prasad}%
+{P.~Sivamani and P.~S.~V.~S.~Sai~Prasad}
 
 \IEEEtitleabstractindextext{%
 \begin{abstract}
+\justifying
 Classical Rough Set Theory (RST) and Fuzzy-Rough Feature Selection (FRFS) identify informative attribute subsets through boundary consistency, yet exact discernibility evaluation scales poorly on high-dimensional data tables. Discrete wrappers partition equivalence classes at $\mathcal{O}(|R|\cdot |U|\log |U|)$ cost per candidate and fail on continuous epistatic manifolds, while continuous FRFS incurs $\mathcal{O}(N^2 |R|)$ pairwise similarity overhead and naive neural implementations allocate $(B, K_{\mathrm{base}}, D)$ broadcast tensors exceeding $2.56\text{ GB}$ at $D = 100{,}000$. We present \textbf{Diff-FRS-Landmark}, a unified differentiable selector operating in a Hard-Concrete $L_0$ metric space ($z \in [0, 1]^D$) backed by a frozen QR-orthonormal randomized-SVD subspace ($P_{\mathrm{base}} = U_{\mathrm{proto}} V^\top$) and sparse coordinate (COO) slicing. Computing factorized distances via sparse-dense matrix products and $r \times r$ Gram contractions caps saved autograd intermediates at $54.74\text{ MB}$ ($6.51\text{M}$ total parameters, $105{,}828$ trainable at $r=64$, $828.6\text{ MB}$ total Host RSS at $D=100{,}000$). A deterministic sparsity/class-count regime rule switches between zero-preserving bounded cosine similarity and centered Euclidean $\ell_2$ distance normalized by detached exponential moving average gate mass $\tilde{\Omega}_t$, paired with Graph-Laplacian gate coupling ($\mathcal{R}_{\mathrm{stab}}$), two-tier canonical gate deduplication, and clamped adaptive temperatures $\beta(x_i) \le 15$ inside $-10^4$-masked LogSumExp pooling. We prove an empirical-norm Rademacher generalization bound ($< 1$ at $N=2{,}000$), an orthogonality-preserving subspace approximation bound, and an $\mathcal{O}(1/\sqrt{T})$ stationarity rate. Evaluated across $11$ benchmarks ($N \le 581{,}012$, $D \le 100{,}000$) and $24$ epistatic/HDLSS corruption conditions (up to $30\%$ asymmetric label and feature noise) against $12$ baselines, \textbf{Diff-FRS-Landmark} leads all selectors on \texttt{Madelon-UCI} ($87.05\%$ \texttt{LightGBM}, $88.25\%$ \texttt{RF}, $\hat{\Phi}=0.979$) and \texttt{Arcene} ($78.00\%$ \texttt{LightGBM}, $81.00\%$ \texttt{RF}), outperforms all $7$ noise comparators with Holm-corrected significance across the $24$ conditions ($p_{\mathrm{Holm}} \le 0.028$ on \texttt{RF}, including $+2.6$ points over \texttt{LightGBM} at $p_{\mathrm{Holm}}=0.015$ under label corruption), matches top tree and linear selectors at $D=100{,}000$ ($71.49\%$ \texttt{LSVM}, $71.00\%$ \texttt{LR}, $\hat{\Phi}=0.696$ in $6.70\text{ s}$), and significantly outperforms hyperbox \texttt{FMMNN-FRFS} ($+9.40\%$ \texttt{RF}, $p_{\mathrm{Holm}}=0.023$).
 \end{abstract}
 
@@ -78,8 +94,184 @@ Let $\mathcal{D}_{\mathrm{train}} = \{(x_i, y_i)\}_{i=1}^{N_{\mathrm{tr}}}$ deno
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.94\textwidth]{figures/fig1_architecture.pdf}
-\caption{End-to-end execution graph of Diff-FRS-Landmark. Sparse COO slices pass through rank-$r$ SVD subspace projections ($P_{\mathrm{base}}=U_{\mathrm{proto}}V^\top$, $W_1=U_{\mathrm{head}}V^\top$), correlation-coupled Hard-Concrete $L_0$ gating ($\mathcal{L}_0 + \mathcal{R}_{\mathrm{stab}}$), inner-CV selected bounded cosine or $\tilde{\Omega}_t$-detached centered Euclidean $\ell_2$ distances without 3D tensors, and $-10^4$-masked LogSumExp pooling with calibrated adaptive temperature $\beta(x_i) \le 15$.}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=Stealth,
+  basebox/.style={
+    rectangle, rounded corners=2.5pt, draw=#1!75!black, fill=#1!5!white,
+    line width=0.65pt, align=center, inner xsep=5pt, inner ysep=4pt,
+    minimum height=11mm
+  },
+  frozenbox/.style={
+    rectangle, rounded corners=2.5pt, draw=#1!70!black, fill=#1!4!white,
+    dashed, line width=0.65pt, align=center, inner xsep=5pt, inner ysep=4pt,
+    minimum height=10.5mm
+  },
+  opnode/.style={
+    circle, draw=black!75, fill=white, line width=0.7pt,
+    minimum size=5.2mm, inner sep=0pt, font=\scriptsize\bfseries
+  },
+  switchnode/.style={
+    rectangle, rounded corners=5pt, draw=teal!75!black, fill=teal!7!white,
+    line width=0.65pt, align=center, inner xsep=5pt, inner ysep=4pt,
+    minimum height=10.5mm
+  },
+  zone/.style={
+    rectangle, rounded corners=3.5pt, draw=black!28, densely dashed,
+    fill=black!1.5, line width=0.5pt, inner xsep=7pt, inner ysep=9pt
+  },
+  zonelabel/.style={
+    font=\scriptsize\bfseries\sffamily, text=black!75,
+    fill=white, inner xsep=3pt, inner ysep=1pt, anchor=west
+  },
+  flow/.style={->, line width=0.75pt, color=black!82},
+  frozenflow/.style={->, dashed, line width=0.7pt, color=black!62},
+  auxflow/.style={->, line width=0.7pt, color=purple!70!black},
+  infflow/.style={->, dotted, line width=0.85pt, color=orange!75!black},
+  edgelab/.style={font=\scriptsize, text=black!82, fill=white, inner sep=1pt}
+]
+
+\colorlet{cblue}{blue!65!cyan}
+\colorlet{camber}{orange!80!brown}
+\colorlet{cteal}{teal!85!black}
+\colorlet{cplum}{violet!75!black}
+\colorlet{cgray}{black!60}
+
+% Fixed non-overlapping grid:
+% Column centers: C1=0.0, C2=5.2, C3=11.1, C4=17.1 (corridors at x=2.55, 8.05, 14.05)
+% Row centers:    R1=0.0, R2=-2.05, R3=-4.05 (inter-row corridors at y=-1.02, -3.05, -5.05)
+% Bottom strip:   R4=-6.00 (completely below all swimlanes)
+
+% --- Stage I: Fold Preprocessing ---
+\node[basebox=cblue, minimum width=3.55cm] (xcoo) at (0, 0)
+  {\textbf{Fold-Isolated Input}\\[1pt]
+   $\tilde{X}_{\mathrm{coo}} \in \mathbb{R}^{B \times D}$\\[-1pt]
+   {\scriptsize $\sigma_{\mathrm{tr}}^{-1/2}$ Sparse / $z$-Norm Dense}};
+
+\node[frozenbox=cgray, minimum width=3.55cm] (rsvd) at (0, -2.05)
+  {\textbf{Frozen QR-rSVD Basis}\\[1pt]
+   $V \in \mathbb{R}^{D \times r}$ ($r \le 64$)\\[-1pt]
+   {\scriptsize $V^\top V = I_r,\; \|v_j\|_2 \le 1$}};
+
+\node[frozenbox=cgray, minimum width=3.55cm] (cgraph) at (0, -4.05)
+  {\textbf{Fold Corr.\ Graph $E$}\\[1pt]
+   {\scriptsize Top-$k_{\mathrm{nbr}}{=}6$, $|\Sigma_{ab}| \ge 0.25$}};
+
+% --- Stage II: Correlated L0 Gating ---
+\node[basebox=camber, minimum width=3.95cm] (hcgate) at (5.2, 0)
+  {\textbf{Hard-Concrete $L_0$ Gate}\\[1pt]
+   $z_j = \mathrm{clip}(s_j(\zeta{-}\gamma){+}\gamma, 0, 1)$\\[-1pt]
+   {\scriptsize $\log\alpha \in \mathbb{R}^D,\; S_{\mathrm{det}}=\{z_{\mathrm{det}}>0.5\}$}};
+
+\node[frozenbox=camber, minimum width=3.95cm] (ema) at (5.2, -2.05)
+  {\textbf{Detached Mass Normalizer}\\[1pt]
+   $\tilde{\Omega}_t = \mathrm{stopgrad}(\eta_\Omega\tilde{\Omega}_{t-1} + \dots)$\\[-1pt]
+   {\scriptsize $\partial\tilde{\Omega}_t/\partial z_j \equiv 0$ (Thm.~\ref{thm:monotonicity})}};
+
+\node[basebox=camber, minimum width=3.95cm] (rstab) at (5.2, -4.05)
+  {\textbf{Sparsity \& Graph TV}\\[1pt]
+   $\mathcal{R}_{\mathrm{stab}}(\alpha) = \frac{\lambda_0}{D}\sum\pi_j + \frac{\eta_{\mathrm{stab}}}{D}\!\sum_E w_{ab}\Delta\pi^2$};
+
+% --- Stage III: 2D Subspace Contraction ---
+\node[basebox=cteal, minimum width=4.35cm] (spmmq) at (11.1, 0)
+  {\textbf{2D Subspace Query}\\[1pt]
+   $Q_{\mathrm{FR}} = \mathrm{spmm}(\tilde{X}_{\mathrm{coo}},\, V \odot z)$\\[-1pt]
+   {\scriptsize Shape $(B, r)$;\; Zero $(B, K_{\mathrm{base}}, D)$}};
+
+\node[basebox=cteal, minimum width=4.35cm] (uproto) at (11.1, -2.05)
+  {\textbf{Factorized Prototypes \& Gram}\\[1pt]
+   $U_{\mathrm{proto}} \in \mathbb{R}^{K_{\mathrm{base}}\times r}$,\; $\|u_k\|_2 \le R_p$\\[-1pt]
+   {\scriptsize $G_z = V_z^\top V_z \in \mathbb{R}^{r \times r},\; M = Q_{\mathrm{FR}} U_{\mathrm{proto}}^\top$}};
+
+\node[switchnode, minimum width=4.35cm] (regime) at (11.1, -4.05)
+  {\textbf{A-Priori Regime Switch}\\[1pt]
+   {\scriptsize $\mathrm{sp}{>}0.85 \lor K_c{\le}5 \Rightarrow d_z^{\cos}$, else $D_z^2 / \tilde{\Omega}_t$}};
+
+% --- Stage IV: Boundary Memory & Loss ---
+\node[basebox=cplum, minimum width=4.35cm] (temp) at (17.1, 0)
+  {\textbf{Detached Temp.\ \& Affinity}\\[1pt]
+   $A_{ik} = \exp(-d_{ik}) \in \mathbb{R}^{B \times K_{\mathrm{base}}}$\\[-1pt]
+   {\scriptsize $\beta(x_i) = \mathrm{stopgrad}(\mathrm{clip}(\dots)) \in [\beta_{\min}, 15]$}};
+
+\node[basebox=cplum, minimum width=4.35cm] (lse) at (17.1, -2.05)
+  {\textbf{$-10^4$-Masked LogSumExp}\\[1pt]
+   $\mu_{\mathrm{in}}(x_i)$ ($M_{\mathrm{same}}$),\; $\mu_{\mathrm{out}}(x_i)$ ($M_{\mathrm{diff}}$)\\[-1pt]
+   {\scriptsize NaN-Safe Margin $\mathcal{L}_{\mathrm{FR}}$ (Eq.~\ref{eq:lfr})}};
+
+\node[opnode] (sumloss) at (15.4, -4.05) {$+$};
+\node[basebox=black, minimum width=2.6cm] (ltotal) at (17.8, -4.05)
+  {\textbf{Joint Objective}\\[1pt]
+   $\mathcal{L}_{\mathrm{FR}} + \lambda_{\mathrm{CE}}\mathcal{L}_{\mathrm{CE}} + \mathcal{R}_{\mathrm{stab}}$};
+
+% --- Bottom Row (strictly below swimlanes, zero overlap) ---
+\node[basebox=purple, minimum width=6.6cm] (mlp) at (2.8, -6.05)
+  {\textbf{Auxiliary Subspace MLP Head} \;(Inner-CV $\lambda_{\mathrm{CE}} \in \{0, 0.10\}$)\\[1pt]
+   {\scriptsize $W_1 = U_{\mathrm{head}} V^\top$ via $\mathrm{spmm}(\tilde{X}_{\mathrm{coo}}\odot z,\, V)U_{\mathrm{head}}^\top \;\Rightarrow\; \lambda_{\mathrm{CE}}\mathcal{L}_{\mathrm{CE}}$}};
+
+\node[basebox=orange!80!black, minimum width=10.2cm] (dedup) at (13.9, -6.05)
+  {\textbf{Inference-Only Two-Tier Active-Gate Canonical Deduplication}\\[1pt]
+   {\scriptsize $S_{\mathrm{det}} \xrightarrow{|\Sigma_{ab}| > \theta_{\mathrm{dup}}=0.80}$ Tier-1 Non-Redundant Rank $\;\cup\;$ Deferred Twins $\;\succ\;$ Tier-2 Pruned Gates $\;\Rightarrow\;\mathbf{S^*}$}};
+
+% --- Background Swimlanes ---
+\begin{scope}[on background layer]
+  \node[zone, fit=(xcoo)(rsvd)(cgraph)] (z1) {};
+  \node[zonelabel] at ($(z1.north west)+(4pt,0)$) {I. FOLD PREPROCESSING};
+
+  \node[zone, fit=(hcgate)(ema)(rstab)] (z2) {};
+  \node[zonelabel] at ($(z2.north west)+(4pt,0)$) {II. CORRELATED $L_0$ GATING};
+
+  \node[zone, fit=(spmmq)(uproto)(regime)] (z3) {};
+  \node[zonelabel] at ($(z3.north west)+(4pt,0)$) {III. 2D SUBSPACE CONTRACTION};
+
+  \node[zone, fit=(temp)(lse)(ltotal)(sumloss)] (z4) {};
+  \node[zonelabel] at ($(z4.north west)+(4pt,0)$) {IV. BOUNDARY MEMORY \& LOSS};
+\end{scope}
+
+% --- Clean Corridor Routing (zero crossing over any box text) ---
+% Row 1 forward spine
+\draw[flow] (xcoo.east) -- node[edgelab, above] {$B{\times}D$} (hcgate.west);
+\draw[flow] (hcgate.east) -- node[edgelab, above] {$z$} (spmmq.west);
+
+% Frozen V -> clean bus in inter-row gap y=-1.04, then into Stage III boxes from left corridor x=8.25
+\draw[frozenflow] (rsvd.east) -- (2.55, -2.05) -- (2.55, -1.04) -- (8.25, -1.04)
+  |- ($(spmmq.west)+(0,-0.22)$);
+\draw[frozenflow] (8.25, -1.04) |- (uproto.west);
+
+% Frozen graph E -> Sparsity TV
+\draw[frozenflow] (cgraph.east) -- node[edgelab, above] {$E$} (rstab.west);
+
+% Stage II: z -> EMA, alpha/pi around left side of EMA -> Sparsity TV
+\draw[flow] (hcgate.south) -- (ema.north);
+\draw[flow] ($(hcgate.west)+(0,-0.25)$) -- (2.75, -0.25) -- (2.75, -3.85) -- ($(rstab.west)+(0,0.2)$);
+
+% Detached EMA -> Regime via inter-row gap y=-3.05 into Regime left corridor x=8.25
+\draw[frozenflow] (ema.east) -- (8.05, -2.05) -- (8.05, -3.05) -- (8.25, -3.05) |- ($(regime.west)+(0,0.12)$);
+
+% Stage III vertical spine -> Stage IV via corridor x=14.10
+\draw[flow] (spmmq.south) -- node[edgelab, right] {$Q_{\mathrm{FR}}$} (uproto.north);
+\draw[flow] (uproto.south) -- (regime.north);
+\draw[flow] (regime.east) -- (14.10, -4.05) -- (14.10, 0) -- node[edgelab, near end, above] {$d_{ik}$} (temp.west);
+
+% Stage IV vertical -> sumloss -> ltotal
+\draw[flow] (temp.south) -- node[edgelab, right] {$A_{ik}$} (lse.north);
+\draw[flow] (lse.south) -| (sumloss.north);
+\draw[flow] (sumloss.east) -- (ltotal.west);
+
+% R_stab -> sumloss cleanly along lower corridor y=-4.95
+\draw[flow] (rstab.south) -- (5.2, -4.95) -- (14.95, -4.95) |- node[edgelab, pos=0.12, above] {$\mathcal{R}_{\mathrm{stab}}$} (sumloss.south west);
+
+% Auxiliary MLP connections cleanly along outer left (x=-2.25) and lower track (y=-5.22)
+\draw[auxflow] ($(xcoo.west)+(0,-0.25)$) -- (-2.25, -0.25) |- ($(mlp.west)+(0,0.18)$);
+\draw[auxflow] ($(hcgate.west)+(0,-0.42)$) -- (2.35, -0.42) |- ($(mlp.north)+(0,0.22)$) -- (mlp.north);
+\draw[auxflow] (mlp.east) -- (7.65, -6.05) -- (7.65, -5.22) -| node[edgelab, pos=0.35, above] {$\lambda_{\mathrm{CE}}\mathcal{L}_{\mathrm{CE}}$} (sumloss.south);
+
+% Inference-only dotted path via inter-stage corridor x=7.95 directly into Dedup top
+\draw[infflow] ($(hcgate.east)+(0,-0.32)$) -- (7.95, -0.32) -- (7.95, -5.22) -| ($(dedup.north)+(-1.6, 0)$);
+\end{tikzpicture}%
+}
+\vspace{2pt}
+\caption{End-to-end computational architecture of \textbf{Diff-FRS-Landmark}. Solid paths carry differentiable gradients with peak autograd intermediates capped at $54.74\text{ MB}$ ($D=100{,}000$); dashed paths denote frozen QR-rSVD projections ($V$) and stop-gradient quantities ($\tilde{\Omega}_t$, $\beta(x_i)$); dotted path marks inference-time canonical deduplication.}
 \label{fig:arch}
 \end{figure*}
 
@@ -645,11 +837,20 @@ Figure~\ref{fig:stats} summarizes omnibus Friedman rankings~\cite{demsar2006stat
 % =============================================================================
 \textbf{Diff-FRS-Landmark} unifies continuous \L{}ukasiewicz fuzzy-rough margin optimization with frozen QR-orthonormal randomized-SVD prototypes ($V^\top V = I_r$), correlation-coupled Hard-Concrete $L_0$ gates, two-tier active-gate deduplication, and sparse COO slicing. Holding saved autograd intermediates to $54.74\text{ MB}$ ($828.6\text{ MB}$ total Host RSS at $D=100{,}000$), it leads all $13$ comparators on continuous epistatic parity (\texttt{Madelon-UCI}: $87.05\%$ \texttt{LGBM}, $88.25\%$ \texttt{RF}, $\hat{\Phi}=0.979$) and HDLSS \texttt{Arcene} ($78.00\%$ \texttt{LGBM}, $81.00\%$ \texttt{RF}), outperforms all $7$ competitors with Holm-corrected significance across $24$ epistatic/HDLSS label- and feature-corruption conditions ($p_{\mathrm{Holm}} \le 0.028$ on \texttt{RF}, including $+2.6$ points over \texttt{LightGBM} under $\eta \ge 10\%$ noise), matches tree/linear baselines at $D=100{,}000$ ($71.49\%$ \texttt{LSVM} in $6.70\text{ s}$), and significantly outperforms hyperbox \texttt{FMMNN-FRFS} ($p_{\mathrm{Holm}}=0.023$). Two concrete extensions follow directly from our diagnostics: (1) stratified rare-class mini-batch sampling to remove \texttt{Covertype} sub-epoch under-coverage at $N > 50{,}000$, and (2) streaming CountSketch covariance sketches to replace top-$P_{\mathrm{corr}}$ correlation construction when $D \ge 10^5$.
 
+\vspace{-8pt}
 \bibliographystyle{IEEEtran}
+\begingroup
+\setlength{\itemsep}{1pt plus 0.5pt}
 \bibliography{diff_frs_refs}
+\endgroup
 
-\begin{IEEEbiographynophoto}{Sivamani Pittala}
-received the M.Tech.\ degree in Computer Science and Information Technology and is currently pursuing the Ph.D.\ degree with the School of Computer and Information Sciences, University of Hyderabad, Hyderabad, India. His research focuses on scalable rough set theory, differentiable fuzzy-rough feature selection, sparse matrix-factorized learning, and large-scale high-dimensional tabular representation learning.
-\end{IEEEbiographynophoto}
+\vspace{-10pt}
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{figures/pittala_sivamani_profile.jpg}}]{Pittala Sivamani}
+is currently pursuing the M.Tech.\ degree in Computer Science (2025--2027 batch) with the School of Computer and Information Sciences, University of Hyderabad, Hyderabad, India. His research focuses on scalable rough set theory, differentiable fuzzy-rough feature selection, and sparse high-dimensional representation learning.
+\end{IEEEbiography}
+\vspace{-14pt}
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{figures/sai_prasad_profile.jpg}}]{P. S. V. S. Sai Prasad}
+received the M.Sc.\ (Mathematics, 1997) and M.Tech.\ (Computer Science, 2001) degrees from Sri Sathya Sai University, and the Ph.D.\ degree in Computer Science from the University of Hyderabad in 2014. He is currently a Professor with the School of Computer and Information Sciences, University of Hyderabad, India, working on rough sets, fuzzy-rough sets, big data analytics, and scalable feature selection.
+\end{IEEEbiography}
 
 \end{document}

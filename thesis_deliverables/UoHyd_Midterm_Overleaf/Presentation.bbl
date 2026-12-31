@@ -1,0 +1,46 @@
+\begin{thebibliography}{1}
+
+\bibitem{pawlak1982rough}
+Zdzis{\l}aw Pawlak.
+\newblock Rough sets.
+\newblock {\em International Journal of Computer \& Information Sciences},
+  11(5):341--356, 1982.
+
+\bibitem{skowron1992discernibility}
+Andrzej Skowron and Cecylia Rauszer.
+\newblock The discernibility matrices and functions in information systems.
+\newblock In {\em Intelligent Decision Support}, pages 331--362. Springer,
+  1992.
+
+\bibitem{su2017novel}
+Yan Su and Jinhong Guo.
+\newblock A novel strategy for minimum attribute reduction based on rough set
+  theory and fish swarm algorithm.
+\newblock {\em Computational Intelligence and Neuroscience}, 2017:6573623,
+  2017.
+
+\bibitem{wang2007feature}
+Xiangyang Wang, Jie Yang, Xiaolong Teng, Weijun Xia, and Richard Jensen.
+\newblock Feature selection based on rough sets and particle swarm
+  optimization.
+\newblock {\em Pattern Recognition Letters}, 28(4):459--471, 2007.
+
+\bibitem{kumar2024hybrid}
+Anil Kumar and P.~S. V.~S. Sai~Prasad.
+\newblock Scalable feature subset selection with fuzzy rough sets and fuzzy
+  min--max neural network in hybrid decision system.
+\newblock {\em IEEE Transactions on Fuzzy Systems}, 33(2):669--679, 2024.
+
+\bibitem{aadarsh2025hyperbox}
+Vadlamudi Aadarsh, Anil Kumar, and P.~S. V.~S. Sai~Prasad.
+\newblock Scalable fuzzy rough approximate reduct computation in hyperbox
+  space.
+\newblock {\em Applied Soft Computing}, 177:113148, 2025.
+
+\bibitem{sowkuntla2025parallel}
+Pandu Sowkuntla and P.~S. V.~S. Sai~Prasad.
+\newblock Parallel attribute reduction in high-dimensional data: An efficient
+  {MapReduce} strategy with fuzzy discernibility matrix.
+\newblock {\em Applied Soft Computing}, 2025.
+
+\end{thebibliography}

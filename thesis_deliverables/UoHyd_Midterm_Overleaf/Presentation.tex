@@ -1,0 +1,621 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% School of Computer and Information Sciences,
+%%%%%% University of Hyderabad, Hyderabad, India - 500046
+%%%%%% Based on UoH Beamer Presentation Template (Madrid + Whale)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{beamer}
+\hypersetup{pdfpagemode=FullScreen}
+\setbeamertemplate{navigation symbols}{}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{booktabs,array,multirow}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{listings}
+
+\setbeamertemplate{caption}[numbered]
+
+\mode<presentation> {
+  \usetheme{Madrid}
+  \usecolortheme{whale}
+}
+
+\setbeamercovered{transparent}
+\setbeamertemplate{bibliography item}[text]
+\setbeamertemplate{theorems}[numbered]
+\setbeamerfont{title}{size=\large}
+\setbeamerfont{date}{size=\scriptsize}
+\setbeamertemplate{itemize items}[ball]
+\setbeamertemplate{itemize subitem}[circle]
+\setbeamertemplate{itemize subsubitem}[triangle]
+
+\definecolor{CodeBg}{HTML}{F1F5F9}
+\definecolor{CodeKw}{HTML}{1D4ED8}
+\definecolor{CodeStr}{HTML}{047857}
+\definecolor{CodeCmt}{HTML}{64748B}
+\definecolor{UoHBlue}{HTML}{003366}
+
+\lstdefinestyle{pycode}{
+  language=Python,
+  backgroundcolor=\color{CodeBg},
+  basicstyle=\ttfamily\fontsize{6.2}{7.1}\selectfont,
+  keywordstyle=\color{CodeKw}\bfseries,
+  stringstyle=\color{CodeStr},
+  commentstyle=\color{CodeCmt}\itshape,
+  numbers=none,
+  frame=single,
+  rulecolor=\color{UoHBlue!35},
+  breaklines=true,
+  showstringspaces=false,
+  aboveskip=2pt,
+  belowskip=2pt
+}
+
+%----------------------------------------------------------------------------------------
+% TITLE PAGE
+%----------------------------------------------------------------------------------------
+\title[RST \& Fish Swarm]{Rough Set Theory \& Fish Swarm Optimization for High-Dimensional Feature Selection}
+
+\author[P. Sivamani]{\texorpdfstring{Pittala Sivamani\newline{\scriptsize M.Tech.\ CSE (2025--2027 Batch) \textbar{} ORCID: 0009-0005-8431-8183}}{Pittala Sivamani}}
+
+\institute[SCIS, UoH]{%
+{\small Supervisor}\\[2pt]
+{\normalsize \textbf{Prof.\ P.\ S.\ V.\ S.\ Sai Prasad}}\\[14pt]
+School of Computer and Information Sciences\\
+University of Hyderabad, Hyderabad--500046, India
+}
+
+\titlegraphic{%
+  \begin{picture}(0,0)
+    \put(158,125){\makebox(0,0)[rt]{\includegraphics[width=1.55cm]{uoh.png}}}
+  \end{picture}}
+
+\date{Dec.\ 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}
+  \frametitle{Contents}
+  \tableofcontents
+\end{frame}
+
+\AtBeginSection[]{
+  \begin{frame}<beamer>
+    \frametitle{Current Section}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+% =============================================================================
+\section{Introduction}
+% =============================================================================
+
+\begin{frame}[fragile]{Problem Statement \& Motivation}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{block}{High-Dimensional RST Challenge}
+\scriptsize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Classical Rough Set Theory (RST) \cite{pawlak1982rough} seeks a minimal reduct $R \subseteq C$ preserving dependency:
+  \[
+    \gamma_R(D) = \frac{|POS_R(D)|}{|U|} = \gamma_C(D)
+  \]
+  \item Equivalence partitioning costs $\mathcal{O}(|R|\cdot|U|\log|U|)$ per candidate subset \cite{skowron1992discernibility}.
+  \item High-dimensional data tables stress discrete search:
+  \begin{itemize}\scriptsize
+    \item \textbf{Madelon:} $|U|=2{,}600$, $|C|=500$ features.
+    \item \textbf{Arcene:} $|U|=200$, $|C|=10{,}000$ features.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\end{column}
+\hspace{0.02\textwidth}
+\begin{column}{0.47\textwidth}
+\begin{alertblock}{Fatal Flaw: 64-Bit \texttt{DetoCo} Overflow}
+\scriptsize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Literature \texttt{RFSA-RST} \cite{su2017novel} unranks subsets as 64-bit integers via combinadics $T(i,j) = \binom{n-j}{m-i}$.
+  \item Signed \texttt{int64} max is $9.22 \times 10^{18}$; at $|C|=500, m=10$, $\binom{500}{10} \approx 2.46 \times 10^{20}$ overflows immediately!
+\end{itemize}
+\vspace{2pt}
+\begin{lstlisting}[style=pycode]
+# algorithms/rst_core.py
+self.T = np.zeros((m + 1, n + 1), dtype=np.int64)
+self.T[i, j] = int(comb(n - j, m - i)) # Overflow!
+\end{lstlisting}
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Research Objectives \& Strict Midterm Scope}
+\begin{frame}{Research Objectives \& Strict Midterm Scope}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Validated Objectives (Up to \texttt{NSB-FSA})}
+\scriptsize
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item \textbf{Baseline Auditing:} Verify exact $\gamma_R(D)$ and swarm/evolutionary algorithms (\texttt{GA}, \texttt{PSO} \cite{wang2007feature}, \texttt{ASO}, \texttt{ACO}, \texttt{RFSA-RST} \cite{su2017novel}).
+  \item \textbf{Bottleneck Profiling:} Trace call counts and execution shares using \texttt{cProfile}.
+  \item \textbf{Architecture Progression:}
+  \begin{itemize}\scriptsize
+    \item \texttt{RFSA-Memory}: Hash memoization + tuple state.
+    \item \texttt{RFSA-MG}: Modified greedy backward minimality.
+    \item \texttt{DIPC-SR}: Incremental boundary + Trie LRU.
+    \item \textbf{\texttt{NSB-FSA}}: Negative-state bitmask + Hamming lookup + boundary refinement + consensus voting.
+  \end{itemize}
+  \item \textbf{Downstream Validation:} 10-fold CV (\texttt{SVM}, \texttt{RF}, \texttt{KNN}) up to $D=10{,}000$.
+\end{enumerate}
+\end{block}
+\end{column}
+\hspace{0.02\textwidth}
+\begin{column}{0.45\textwidth}
+\begin{exampleblock}{Midterm Scope Boundary}
+\begin{center}
+\begin{tikzpicture}[node distance=0.22cm,
+  done/.style={draw=UoHBlue, fill=blue!6, rounded corners=2pt, font=\scriptsize\bfseries, minimum width=4.2cm, minimum height=0.45cm, align=center},
+  wip/.style={draw=orange!80!black, fill=orange!8, dashed, rounded corners=2pt, font=\scriptsize\bfseries, minimum width=4.2cm, minimum height=0.45cm, align=center},
+  arr/.style={-{Stealth[length=1.8mm]}, thick}]
+\node[done] (a) {Literature Baselines (\texttt{GA/PSO/RFSA})};
+\node[done, below=of a] (b) {\texttt{RFSA-Memory} \& \texttt{RFSA-MG}};
+\node[done, below=of b] (c) {\texttt{DIPC-SR} (Boundary + Trie)};
+\node[done, below=of c, fill=blue!14] (d) {\textbf{Midterm Milestone: \texttt{NSB-FSA}}};
+\node[wip, below=0.28cm of d] (e) {Ongoing / Future: Continuous FRFS};
+\draw[arr, UoHBlue] (a) -- (b);
+\draw[arr, UoHBlue] (b) -- (c);
+\draw[arr, UoHBlue] (c) -- (d);
+\draw[arr, orange!80!black, dashed] (d) -- (e);
+\end{tikzpicture}
+\end{center}
+\scriptsize All benchmark results in Sections 3--5 cover work completed \textbf{strictly up to \texttt{NSB-FSA}}.
+\end{exampleblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =============================================================================
+\section{Methodology \& NSB-FSA Architecture}
+% =============================================================================
+
+\begin{frame}{Baseline Progression Overview (Up to \texttt{NSB-FSA})}
+\begin{table}
+\centering
+\caption{Evolution of Feature-Selection Models Evaluated for Midterm Defense}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Architecture} & \textbf{State Encoding} & \textbf{Dependency Eval ($\gamma_R$)} & \textbf{Minimality} & \textbf{Key Characteristic / Bottleneck} \\
+\midrule
+\texttt{BE-C} / \texttt{QuickReduct} & Feature list & Full scratch partition & Backward / None & Deterministic greedy baselines \\
+\texttt{PSO} / \texttt{RGA} / \texttt{ASO} / \texttt{ACO} & Binary vector & Full scratch partition & None / Post (\texttt{-MG}) & Upstream metaheuristic comparators \\
+\texttt{RFSA-RST} \cite{su2017novel} & 64-bit \texttt{DetoCo} int & Level-by-level scratch & Level search & Overflows at $|C|\ge 500$; repeated scans \\
+\texttt{RFSA-Memory} & Tuple representation & 3-tier hash memoized $\gamma_R$ & Swarm search & Removes $>90\%$ redundant re-evals \\
+\texttt{RFSA-MG} (Hybrid) & Tuple representation & Hash memoized $\gamma_R$ & Backward greedy & Guarantees Pawlak minimality ($p=0.0000$) \\
+\texttt{DIPC-SR} & Sorted tuple & Incremental $B_P$ + Trie LRU & Built-in pass & Breaks 64-bit limit; Trie overhead \\
+\textbf{\texttt{NSB-FSA} (Proposed)} & \textbf{Arbitrary-prec.\ bitmask} & \textbf{$O(\text{cap})$ Hamming + $B_P$} & \textbf{Least-voted-first} & \textbf{Zero Trie pointers; scales to 10k feats} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\vspace{0.1cm}
+\begin{block}{Verified Wilcoxon Findings (\texttt{RESULT.md} Table 3)}
+\scriptsize
+\texttt{RFSA-MG} achieves mean size $7.50$ vs.\ \texttt{BE-C} $8.00$ ($p=0.0000$) and \texttt{PSO-MG} $7.72$ ($p=0.0027$), matching \texttt{DIPC-SR} ($7.50, p=1.0000$).
+\end{block}
+\end{frame}
+
+\subsection{NSB-FSA Complete Architecture}
+\begin{frame}{Complete \texttt{NSB-FSA} Architecture}
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  >=Stealth,
+  blk/.style={rectangle, rounded corners=2.5pt, line width=0.65pt, align=center, inner xsep=5pt, inner ysep=4pt, minimum height=9.5mm},
+  blkblue/.style={blk, draw=blue!75!black, fill=blue!5},
+  blkteal/.style={blk, draw=teal!80!black, fill=teal!6},
+  blkorange/.style={blk, draw=orange!80!black, fill=orange!6},
+  blkpurple/.style={blk, draw=purple!75!black, fill=purple!5},
+  blkgreen/.style={blk, draw=green!55!black, fill=green!6},
+  zone/.style={rectangle, rounded corners=3pt, draw=black!30, densely dashed,
+    fill=black!1.5, line width=0.5pt, inner xsep=6pt, inner ysep=8pt},
+  zlab/.style={font=\tiny\bfseries\sffamily, text=black!75, fill=white, inner xsep=2pt, anchor=west},
+  arr/.style={->, line width=0.7pt, color=black!80},
+  darr/.style={->, dashed, line width=0.65pt, color=UoHBlue},
+  elab/.style={font=\tiny, text=black!80, fill=white, inner sep=1pt}
+]
+% Row 1: Encoding & Hash Memory & Partition Refinement
+\node[blkblue, minimum width=2.8cm] (inp) at (0, 0)
+  {\textbf{Decision Table}\\$(U, C, D)$ + Core $K$\\$\gamma_C(D)$ Baseline};
+
+\node[blkblue, minimum width=3.1cm] (mask) at (3.85, 0)
+  {\textbf{Bitmask State}\\$M = \sum_{j\in P} 2^j$\\$\texttt{neg\_mask} = (\sim M)\&\mathrm{full}$};
+
+\node[blkteal, minimum width=3.1cm] (mem) at (7.95, 0)
+  {\textbf{Fixed Hash Memory}\\\texttt{OrderedDict} (\texttt{cap=2048})\\$\mathcal{O}(1)$ Hit / $\mathcal{O}(\text{cap})$ Scan};
+
+\node[blkorange, minimum width=3.2cm] (hit) at (12.15, 1.50)
+  {\textbf{Exact Hit} ($\mathcal{O}(1)$)\\Return Cached\\$(\texttt{pos\_count},\, \gamma_R)$};
+
+\node[blkorange, minimum width=3.2cm] (anc) at (12.15, 0)
+  {\textbf{Ancestor Scan} ($d_H \le 6$)\\Nearest $M_{\mathrm{base}} \subset M$\\Refine Only $B_P = U{\setminus}POS_{M_{\mathrm{base}}}$};
+
+\node[blkorange, minimum width=3.2cm] (miss) at (12.15, -1.50)
+  {\textbf{Cache Miss}\\Scratch Partition\\Over Full Universe $U$};
+
+% Row 2: Fish Swarm Loop + Elite Voting + Minimality
+\node[blkpurple, minimum width=3.4cm] (swarm) at (2.1, -2.75)
+  {\textbf{Fish Swarm Loop} ($t \le T_{\max}$)\\Follow $\cdot$ Swarm $\cdot$ Prey $\cdot$ Jump\\Bit-Flip Search in $C \setminus K$};
+
+\node[blkteal, minimum width=3.0cm] (elite) at (6.45, -2.75)
+  {\textbf{Elite Pool}\\$\gamma_R(D) = \gamma_C(D)$\\(or Top $1/3$ Swarm)};
+
+\node[blkblue, minimum width=3.2cm] (vote) at (10.55, -2.75)
+  {\textbf{Majority Voting}\\Retain $f$ if Votes\\$\ge |\text{Elite}| / 2$};
+
+\node[blkgreen, minimum width=2.8cm] (prune) at (14.45, -2.75)
+  {\textbf{Minimality Pass}\\Least-Voted-First\\Prune $\Rightarrow \mathbf{R^*}$};
+
+\begin{scope}[on background layer]
+  \node[zone, fit=(mem)(hit)(anc)(miss)] (zeval) {};
+  \node[zlab] at ($(zeval.north west)+(4pt,0)$) {NSB BOUNDARY EVALUATION ENGINE};
+  \node[zone, fit=(swarm)(elite)(vote)(prune)] (zopt) {};
+  \node[zlab] at ($(zopt.north west)+(4pt,0)$) {SWARM OPTIMIZATION \& CONSENSUS};
+\end{scope}
+
+% Top flow arrows
+\draw[arr] (inp.east) -- (mask.west);
+\draw[arr] (mask.east) -- (mem.west);
+\draw[arr] (mem.east) -- ++(0.35, 0) |- (hit.west);
+\draw[arr] (mem.east) -- (anc.west);
+\draw[arr] (mem.east) -- ++(0.35, 0) |- (miss.west);
+
+% Writeback dashed arrow cleanly in gap between anc and miss
+\draw[darr] ($(anc.south)+(-0.7,0)$) -- (11.45, -0.78) -| node[elab, pos=0.28] {Store $(M, \texttt{pos}, B_P)$} ($(mem.south)+(0.35,0)$);
+
+% Bidirectional Swarm <-> Evaluator feedback
+\draw[darr] (swarm.north) -- (2.1, -1.18) -| node[elab, pos=0.22] {\texttt{eval\_mask($M$)}} ($(mem.south)+(-0.35,0)$);
+
+% Bottom pipeline arrows
+\draw[arr] (swarm.east) -- (elite.west);
+\draw[arr] (elite.east) -- (vote.west);
+\draw[arr] (vote.east) -- (prune.west);
+\end{tikzpicture}%
+}
+\end{center}
+\vspace{-4pt}
+\begin{block}{\scriptsize End-to-End Execution Summary}
+\scriptsize Arbitrary-precision bitmasks route through an $\mathcal{O}(1)$ exact / $\mathcal{O}(\text{cap})$ Hamming memory to restrict partitioning strictly to shrinking boundary $B_P$, before majority consensus and least-voted-first backward elimination guarantee exact Pawlak minimality.
+\end{block}
+\end{frame}
+
+\subsection{NSB-FSA Core Innovations}
+\begin{frame}{Deep Dive: \texttt{NSB-FSA} Architecture (4 Core Innovations)}
+\vspace{-4pt}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{block}{1. Negative-State Bitmask Storage}
+\scriptsize
+\begin{itemize}\setlength\itemsep{0pt}
+  \item Stores state as \texttt{(neg\_mask, pos\_count)}: $\texttt{neg\_mask} = C \setminus P$, $\texttt{pos\_count} = |POS_P(D)|$.
+  \item Arbitrary-precision Python integers eliminate 64-bit \texttt{DetoCo} overflow up to $10{,}000+$ features.
+\end{itemize}
+\end{block}
+\vspace{1pt}
+\begin{block}{2. Fixed Hash Memory + Hamming Scan}
+\scriptsize
+\begin{itemize}\setlength\itemsep{0pt}
+  \item Bounded LRU cache (\texttt{capacity=2048}) with $\mathcal{O}(1)$ exact lookup.
+  \item $\mathcal{O}(\text{capacity})$ bitwise scan locates nearest ancestor $M_{\text{base}} \subset M$ minimizing $(M \oplus M_{\text{base}}).\texttt{bit\_count}()$.
+\end{itemize}
+\end{block}
+\end{column}
+\hspace{0.02\textwidth}
+\begin{column}{0.47\textwidth}
+\begin{block}{3. Cached Boundary Refinement}
+\scriptsize
+Monotonic Pawlak refinement runs strictly on unresolved boundary objects ($B_P = U \setminus POS_P(D)$); objects in $POS_{M_{\text{base}}}(D)$ are skipped and new hits increment \texttt{pos\_count}.
+\end{block}
+\vspace{1pt}
+\begin{block}{4. Elite Consensus \& Minimality}
+\scriptsize
+\begin{itemize}\setlength\itemsep{0pt}
+  \item Pools elite fish reaching $\gamma_C(D)$ (or top $1/3$).
+  \item Retains attributes with $\ge 50\%$ votes and prunes least-voted non-core features first for exact minimality.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Implementation Highlights}
+\begin{frame}[fragile]{Key Code Snippets (1/2): Bitmasks \& Hamming Ancestor Scan}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\textbf{\scriptsize A. Bitmask Encoders (\texttt{algorithms/nsb\_fsa.py})}
+\begin{lstlisting}[style=pycode, basicstyle=\ttfamily\fontsize{5.8}{6.6}\selectfont]
+def indices_to_mask(indices: List[int]) -> int:
+    m = 0
+    for idx in indices:
+        m |= (1 << int(idx))
+    return m
+
+def mask_to_indices(mask: int) -> List[int]:
+    indices, m = [], int(mask)
+    while m > 0:
+        low_bit = m & -m
+        indices.append(low_bit.bit_length() - 1)
+        m ^= low_bit
+    return sorted(indices)
+
+@dataclass
+class NSBStateRecord:
+    pos_mask: int; neg_mask: int
+    pos_count: int; boundary: np.ndarray
+\end{lstlisting}
+\end{column}
+\hspace{0.03\textwidth}
+\begin{column}{0.47\textwidth}
+\textbf{\scriptsize B. Nearest-Ancestor Lookup (\texttt{FixedHashMemory})}
+\begin{lstlisting}[style=pycode, basicstyle=\ttfamily\fontsize{5.8}{6.6}\selectfont]
+def find_nearest_ancestor(self, pos_mask: int, max_hamming: int = 6):
+    best_rec, min_dist = None, max_hamming + 1
+    target_m = int(pos_mask)
+    for mask, rec in reversed(self.cache.items()):
+        if mask != target_m and (mask & target_m) == mask:
+            dist = (target_m ^ mask).bit_count()
+            if dist < min_dist:
+                min_dist, best_rec = dist, rec
+                if dist == 1:
+                    break
+    return best_rec
+\end{lstlisting}
+\vspace{2pt}
+\begin{exampleblock}{\scriptsize Advantage Over \texttt{DetoCo} \& Trie}
+\scriptsize Bitwise inclusion \texttt{(mask \& target) == mask} and popcount execute natively without 64-bit integer overflow or Trie pointers.
+\end{exampleblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Key Code Snippets (2/2): Boundary Refinement \& Voting}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\textbf{\scriptsize C. Boundary Refinement (\texttt{NSBRSTEvaluator})}
+\vspace{3pt}
+\begin{lstlisting}[style=pycode]
+def eval_mask(self, pos_mask: int):
+    m = int(pos_mask)
+    cached = self.memory.get_exact(m)
+    if cached is not None:
+        return cached.pos_count, cached.pos_count / self.n_samples
+    cols = mask_to_indices(m)
+    neg_mask = (~m) & self.full_mask
+    anc = self.memory.find_nearest_ancestor(m, max_hamming=6)
+    if anc is not None and len(anc.boundary) > 0:
+        add_pos, new_bnd = self._partition_scratch(anc.boundary, cols)
+        new_pos = anc.pos_count + add_pos
+        self.memory.put(NSBStateRecord(m, neg_mask, new_pos, new_bnd))
+        return new_pos, new_pos / self.n_samples
+\end{lstlisting}
+\end{column}
+\hspace{0.03\textwidth}
+\begin{column}{0.47\textwidth}
+\textbf{\scriptsize D. Majority Consensus \& Backward Pruning}
+\vspace{3pt}
+\begin{lstlisting}[style=pycode]
+maj_thr = len(elite_pool) / 2.0
+consensus = set(self.core_indices)
+for f in range(self.n_features):
+    if vote_counts[f] >= maj_thr:
+        consensus.add(f)
+
+while improved:
+    improved = False
+    cands = sorted(
+        [a for a in final_reduct if a not in core_set],
+        key=lambda a: (vote_counts.get(a, 0), a))
+    for a in cands:
+        trial = [x for x in final_reduct if x != a]
+        if self.evaluator.eval_indices(trial) >= target_gamma - 1e-5:
+            final_reduct = trial; improved = True; break
+\end{lstlisting}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =============================================================================
+\section{Experiments \& Validated Results}
+% =============================================================================
+
+\begin{frame}{Experimental Setup \& Benchmarks}
+\begin{columns}[T]
+\begin{column}{0.51\textwidth}
+\begin{table}
+\centering
+\caption{Evaluated Rough-Set Datasets}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+\textbf{Dataset} & \textbf{$|U|$} & \textbf{$|C|$} & \textbf{$\gamma_C(D)$} & \textbf{Regime} \\
+\midrule
+\texttt{Iris} & 150 & 4 & 0.9133 & Small canonical baseline \\
+\texttt{Zoo} & 101 & 16 & 1.0000 & Multi-class nominal/binary \\
+\texttt{Wine} & 178 & 13 & 1.0000 & Continuous-discretized \\
+\texttt{SPECT Heart} & 267 & 22 & 0.8165 & Medical ($14$-feature Core) \\
+\texttt{Madelon} & 2,600 & 500 & 1.0000 & High-$D$; breaks \texttt{DetoCo} \\
+\texttt{Arcene} & 200 & 10,000 & 1.0000 & Ultra-high-$D$ spectrometry \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\end{column}
+\hspace{0.02\textwidth}
+\begin{column}{0.43\textwidth}
+\begin{block}{Protocol (\texttt{RESULT.md} Tables 6--7)}
+\scriptsize
+\begin{itemize}\setlength\itemsep{3pt}
+  \item \textbf{Swarm Stability:} 10 independent seeds (\texttt{42--51}), reporting $\text{mean} \pm \text{std}$ cardinality $|R|$, runtime (s), $\gamma_R(D)$, and validity (\%).
+  \item \textbf{Exclusive Comparison:} Against \texttt{RFSA-RST}, \texttt{RFSA-Memory}, \texttt{RFSA-MG}, and \texttt{DIPC-SR}.
+  \item \textbf{Downstream ML:} Stratified 10-fold CV (\texttt{Seed 42}) on \texttt{SVM} (RBF), \texttt{Random Forest} (100 trees), and \texttt{KNN} ($k=5$).
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Runtime \& Validity Speedups (Up to \texttt{NSB-FSA})}
+\begin{columns}[T]
+\begin{column}{0.53\textwidth}
+\begin{table}
+\centering
+\caption{\texttt{RESULT.md} Table 6: Exclusive Swarm Benchmarks (10 Trials)}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Dataset ($|C|$)} & \textbf{Algorithm} & \textbf{Size $|R|$} & \textbf{Time (s)} & \textbf{Valid} \\
+\midrule
+\texttt{Iris} (4) & \texttt{RFSA-MG} / \textbf{\texttt{NSB-FSA}} & $4.00$ / $4.00$ & $0.0002$ / $\mathbf{0.0000}$ & 100\% \\
+\texttt{Zoo} (16) & \texttt{RFSA-RST} / \textbf{\texttt{NSB-FSA}} & $5.00$ / $5.30$ & $0.0652$ / $\mathbf{0.0115}$ (\textbf{5.9x}) & 100\% \\
+\texttt{Wine} (13) & \texttt{RFSA-RST} / \textbf{\texttt{NSB-FSA}} & $5.00$ / $6.30$ & $0.1624$ / $\mathbf{0.0149}$ (\textbf{11.9x}) & 100\% \\
+\texttt{SPECT} (22) & \texttt{RFSA-RST} / \textbf{\texttt{NSB-FSA}} & $16.00$ / $16.00$ & $0.0579$ / $\mathbf{0.0121}$ (\textbf{5.3x}) & 100\% \\
+\midrule
+\multirow{3}{*}{\texttt{Madelon} (500)} & \texttt{RFSA-RST} & Timeout & $>120.0\text{ s}$ & 0\% \\
+ & \texttt{RFSA-MG} / \texttt{DIPC-SR} & $11.80$ / $12.00$ & $5.1898$ / $7.8722$ & 100\% \\
+ & \textbf{\texttt{NSB-FSA}} & $12.60\pm 0.55$ & $\mathbf{0.4300\pm 0.0590}$ (\textbf{$>$279x}) & \textbf{100\%} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\vspace{4pt}
+\begin{block}{\texttt{Arcene} ($200 \times 10{,}000$) Feasibility (Table 7.1)}
+\scriptsize
+\textbf{\texttt{NSB-FSA}:} $|R|=9.30\pm 0.82$, runtime $\mathbf{1.1000\pm 0.0843\text{ s}}$, $\gamma_R=\mathbf{1.0000}$ (\textbf{100\% valid}; \textbf{2.15x} faster than \texttt{DIPC-SR} $2.36\text{ s}$, \textbf{9.80x} vs.\ \texttt{RFSA-MG} $10.78\text{ s}$).
+\end{block}
+\end{column}
+\hspace{0.02\textwidth}
+\begin{column}{0.41\textwidth}
+\centering
+\includegraphics[width=\linewidth]{images/exclusive_fish_swarm_comparison_figure.png}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Downstream ML Validation (10-Fold Stratified CV)}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\begin{table}
+\centering
+\caption{\texttt{NSB-FSA} vs.\ Full $C$ (\%)}
+\vspace{-0.15cm}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Dataset} & \textbf{$|R| / |C|$} & \textbf{SVM} & \textbf{RF} & \textbf{KNN} \\
+\midrule
+\texttt{Iris} & 4 / 4 & 94.00 (94.00) & 92.67 (94.00) & 90.67 (90.67) \\
+\texttt{Zoo} & 6 / 16 & 90.18 (95.04) & 94.09 (96.00) & 85.18 (94.08) \\
+\texttt{Wine} & 7 / 13 & 91.67 (96.11) & 91.08 (95.56) & 89.90 (93.82) \\
+\texttt{SPECT} & 16 / 22 & 81.64 (82.39) & \textbf{83.58} (81.64) & 76.77 (76.81) \\
+\texttt{Madelon} & 13 / 500 & 49.81 (59.23) & 50.38 (61.69) & 48.23 (55.92) \\
+\texttt{Arcene} & 9 / 10k & 70.50 (73.50) & \textbf{70.00} (79.50) & 66.50 (82.00) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\vspace{2pt}
+\begin{block}{Key Downstream Insights}
+\scriptsize
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \texttt{SPECT Heart}: Beats Full $C$ on \texttt{RF} ($83.58\%$ vs.\ $81.64\%$).
+  \item \texttt{Arcene} ($-99.91\%$ feats): Beats \texttt{RFSA-Memory} on \texttt{RF} ($70.0\%$ vs.\ $61.5\%$) and \texttt{SVM} ($70.5\%$ vs.\ $65.5\%$).
+  \item \texttt{Madelon}: Reveals continuous XOR quantization collapse ($\approx 50\%$ CV despite $\gamma_R=1.0$).
+\end{itemize}
+\end{block}
+\end{column}
+\hspace{0.02\textwidth}
+\begin{column}{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{images/midterm_downstream_ml_chart.pdf}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =============================================================================
+\section{Work in Progress, Conclusions \& Future Work}
+% =============================================================================
+
+\begin{frame}{Current Work in Progress \& Future Scope}
+\begin{alertblock}{Ongoing Post-\texttt{NSB-FSA} Research (Excluded from Midterm Benchmarks)}
+\scriptsize Continuous fuzzy-rough / confidence-calibrated tracks remain under active development and evaluation.
+\end{alertblock}
+\vspace{6pt}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{block}{1. Solving Quantization \& Singleton Collapse}
+\scriptsize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Developing \textbf{Continuous Fuzzy-Rough Feature Selection} (\texttt{Diff-FRS-Landmark}) with Hard-Concrete $L_0$ gates and rank-$r$ SVD subspace prototypes \cite{kumar2024hybrid,aadarsh2025hyperbox}.
+  \item Investigating statistical Wilson-confidence granulation to prevent continuous singleton shattering on \texttt{Madelon}.
+\end{itemize}
+\end{block}
+\end{column}
+\hspace{0.02\textwidth}
+\begin{column}{0.47\textwidth}
+\begin{block}{2. Algorithmic Extensions Ahead}
+\scriptsize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Eliminating remaining $\mathcal{O}(|B_P|\log|B_P|)$ partition sorts via $\mathcal{O}(|B_P|)$ linear double-hash peeling.
+  \item Large-$N$ sparse COO scaling ($D \le 100{,}000$) and noise-stress robustness comparisons against MapReduce \cite{sowkuntla2025parallel} and hyperbox FRFS.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Conclusions}
+\begin{block}{Validated Midterm Contributions (Up to \texttt{NSB-FSA})}
+\scriptsize
+\begin{enumerate}\setlength\itemsep{3pt}
+  \item \textbf{Breaks the 64-Bit Bottleneck:} Replacing \texttt{DetoCo} integer unranking with arbitrary-precision \texttt{(neg\_mask, pos\_count)} bitmasks and $\mathcal{O}(\text{capacity})$ Hamming ancestor scanning eliminates overflow and Trie overhead.
+  \item \textbf{Substantial Validated Speedups:} Boundary-restricted refinement ($B_P = U \setminus POS_P(D)$) solves \texttt{Madelon} ($500$-D) in \textbf{$0.4300\pm 0.0590\text{ s}$} ($>279\times$ over \texttt{RFSA-RST}) and \texttt{Arcene} ($10{,}000$-D) in \textbf{$1.1000\pm 0.0843\text{ s}$} with $100\%$ validity.
+  \item \textbf{Strong Generalization \& Clear Direction:} Preserves 10-fold CV accuracy ($83.58\%$ RF on \texttt{SPECT Heart}; $70.50\%$ SVM at $99.91\%$ reduction on \texttt{Arcene}) while isolating continuous XOR quantization as the next challenge.
+\end{enumerate}
+\end{block}
+\end{frame}
+
+% =============================================================================
+\section{References}
+% =============================================================================
+\begin{frame}[allowframebreaks]{References}
+  \fontsize{6.8}{8.2}\selectfont
+  \nocite{*}
+  \bibliographystyle{unsrt}
+  \bibliography{References}
+\end{frame}
+
+% =============================================================================
+\section{Acknowledgement}
+% =============================================================================
+\begin{frame}{Acknowledgement}
+\begin{block}{Gratitude}
+\small
+I express my sincere gratitude to my research supervisor, \textbf{Prof.\ P.\ S.\ V.\ S.\ Sai Prasad}, School of Computer and Information Sciences, University of Hyderabad, for his continuous guidance, critical insights on scalable rough-set reduct computation, and research mentorship throughout this M.Tech.\ project.
+\end{block}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{center}
+\Huge\textcolor{UoHBlue}{\textbf{Thank You}}\\[12pt]
+\normalsize Questions and Panel Feedback Welcome
+\end{center}
+\end{frame}
+
+\end{document}

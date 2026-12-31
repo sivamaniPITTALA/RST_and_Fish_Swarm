@@ -1,0 +1,44 @@
+\frametitle{Key Code Snippets (2/2): Boundary Refinement \& Voting}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\textbf{\scriptsize C. Boundary Refinement (\texttt{NSBRSTEvaluator})}
+\vspace{3pt}
+\begin{lstlisting}[style=pycode]
+def eval_mask(self, pos_mask: int):
+    m = int(pos_mask)
+    cached = self.memory.get_exact(m)
+    if cached is not None:
+        return cached.pos_count, cached.pos_count / self.n_samples
+    cols = mask_to_indices(m)
+    neg_mask = (~m) & self.full_mask
+    anc = self.memory.find_nearest_ancestor(m, max_hamming=6)
+    if anc is not None and len(anc.boundary) > 0:
+        add_pos, new_bnd = self._partition_scratch(anc.boundary, cols)
+        new_pos = anc.pos_count + add_pos
+        self.memory.put(NSBStateRecord(m, neg_mask, new_pos, new_bnd))
+        return new_pos, new_pos / self.n_samples
+\end{lstlisting}
+\end{column}
+\hspace{0.03\textwidth}
+\begin{column}{0.47\textwidth}
+\textbf{\scriptsize D. Majority Consensus \& Backward Pruning}
+\vspace{3pt}
+\begin{lstlisting}[style=pycode]
+maj_thr = len(elite_pool) / 2.0
+consensus = set(self.core_indices)
+for f in range(self.n_features):
+    if vote_counts[f] >= maj_thr:
+        consensus.add(f)
+
+while improved:
+    improved = False
+    cands = sorted(
+        [a for a in final_reduct if a not in core_set],
+        key=lambda a: (vote_counts.get(a, 0), a))
+    for a in cands:
+        trial = [x for x in final_reduct if x != a]
+        if self.evaluator.eval_indices(trial) >= target_gamma - 1e-5:
+            final_reduct = trial; improved = True; break
+\end{lstlisting}
+\end{column}
+\end{columns}

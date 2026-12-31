@@ -17,3 +17,7 @@ Thumbs.db
 # Temporary scratch / training logs & local caches
 catboost_info/
 results/backup_before_*/
+
+# Local manuscript and thesis deliverable builds (kept locally, not pushed)
+paper_manuscript/
+thesis_deliverables/
